@@ -4,19 +4,20 @@
   --surface: #ffffff;
   --surface-2: #eef4fc;
   --text: #14233d;
-  --muted: #5f6f86;
+  --muted: #526178;
   --border: #dbe6f5;
   --brand: #1e63d6;
   --brand-strong: #154aa8;
   --brand-ink: #ffffff;
   --brand-soft: #e6effc;
-  --accent: #3b8cf0;
+  /* Text colours meet WCAG 2.0 AA (4.5:1) on their -soft tints and on white — IS 5568 */
+  --accent: #2366cc;
   --accent-soft: #eaf3fe;
-  --green: #2e8b57;
+  --green: #1b6e3f;
   --green-soft: #e3f3e8;
-  --orange: #e07a10;
+  --orange: #a14a00;
   --orange-soft: #fff1dc;
-  --red: #dc4444;
+  --red: #b8292b;
   --red-soft: #fde7e5;
   --shadow-sm: 0 1px 2px rgba(20, 50, 110, .06);
   --shadow: 0 2px 4px rgba(20, 50, 110, .04), 0 8px 24px rgba(20, 50, 110, .08);
@@ -63,7 +64,18 @@ body {
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 h1, h2, h3 { margin: 0; line-height: 1.2; }
-:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 55%, transparent); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+[tabindex="-1"]:focus { outline: none; }
+
+/* ---------- Accessibility helpers ---------- */
+.skip-link {
+  position: absolute; left: 12px; top: 12px; z-index: 50; transform: translateY(-200%);
+  background: var(--brand); color: var(--brand-ink); padding: 10px 16px; border-radius: 12px; font-weight: 800; text-decoration: none;
+}
+.skip-link:not(:focus) { clip-path: inset(50%); }
+.skip-link:focus { transform: none; clip-path: none; }
+.app-footer { text-align: center; padding: 8px 16px 16px; font-size: 14px; }
+.app-footer a { color: var(--brand); font-weight: 700; }
 
 .app { max-width: 640px; margin: 0 auto; min-height: 100vh; padding-bottom: 110px; }
 
@@ -179,7 +191,7 @@ main { padding: 0 16px; }
   background: var(--green-soft); color: var(--green); white-space: nowrap;
 }
 .badge.orange { background: var(--orange-soft); color: var(--orange); }
-.badge.red { background: var(--red); color: #fff; }
+.badge.red { background: var(--red); color: var(--bg); }
 .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
 .icon-btn {
   min-width: 40px; height: 40px; border-radius: 12px; border: 0;
@@ -254,7 +266,7 @@ main { padding: 0 16px; }
 .ing { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
 .ing.have { background: var(--green-soft); color: var(--green); }
 .ing.miss { background: var(--red-soft); color: var(--red); }
-.ing.opt { opacity: .7; font-weight: 600; }
+.ing.opt { font-style: italic; font-weight: 600; }
 .ing.staple { background: var(--surface-2); color: var(--muted); font-weight: 600; }
 .ing-label { font-size: 12px; font-weight: 800; color: var(--muted); margin: 12px 0 6px; }
 details { border-top: 1px solid var(--border); }
@@ -409,7 +421,7 @@ dialog.sheet::backdrop { background: rgba(10, 20, 45, .45); }
   width: 100%; border: 0; border-radius: 14px; padding: 11px 16px; font-weight: 800; font-size: 15px;
   background: var(--surface-2); color: var(--text);
 }
-.chef-card.ready .chef-btn { background: var(--accent); color: #fff; }
+.chef-card.ready .chef-btn { background: var(--accent); color: var(--brand-ink); }
 .chef-btn:active { transform: scale(.985); }
 
 .cooked-btn {
@@ -469,6 +481,22 @@ dialog.sheet::backdrop { background: rgba(10, 20, 45, .45); }
 }
 .toast button { background: none; border: 0; color: #8fbcff; font-weight: 800; }
 @media (prefers-color-scheme: dark) { .toast button { color: #1e63d6; } }
+
+/* ---------- Accessibility: 200% zoom / large text on narrow screens (WCAG 1.4.4) ---------- */
+.topbar { flex-wrap: wrap; gap: 8px; }
+.topbar > div:first-child { min-width: 0; }
+.stats { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+.toolbar { flex-wrap: wrap; }
+.search { min-width: 150px; }
+.item { flex-wrap: wrap; }
+.item-main { min-width: 120px; }
+.item-name { white-space: normal; overflow-wrap: anywhere; }
+.tab { min-width: 0; }
+@media (max-width: 300px) {
+  .tabbar { width: calc(100% - 16px); padding: 4px; }
+  .tab-add { width: 48px; height: 48px; margin: -20px 4px 0; font-size: 24px; }
+  .tab { font-size: 11px; padding: 4px 2px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

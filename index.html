@@ -12,25 +12,26 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <div class="app">
     <header class="topbar">
       <div>
         <p class="hello" id="hello">Hello 👋</p>
-        <h1 id="screen-heading">My Fridge</h1>
+        <h1 id="screen-heading" tabindex="-1">My Fridge</h1>
       </div>
       <div class="top-actions">
         <button type="button" class="voice-btn" id="voice-btn" aria-label="Talk to the voice assistant">
           <span aria-hidden="true">🎙️</span>
         </button>
-        <div class="brand-mark" aria-label="FridgeWise">
+        <div class="brand-mark" role="img" aria-label="FridgeWise">
           <span aria-hidden="true">🥗</span>
         </div>
       </div>
     </header>
 
-    <main>
+    <main id="main" tabindex="-1">
       <!-- FRIDGE SCREEN -->
-      <section id="screen-fridge" class="screen active" aria-labelledby="tab-fridge">
+      <section id="screen-fridge" class="screen active" aria-label="My Fridge">
         <div id="welcome" class="banner welcome" role="note">
           <span class="welcome-heart" aria-hidden="true">❤️</span>
           <span><b>Welcome to FridgeWise!</b> Cook smart, waste less and enjoy every meal.</span>
@@ -68,7 +69,7 @@
       </section>
 
       <!-- COOK SCREEN -->
-      <section id="screen-cook" class="screen" aria-labelledby="tab-cook">
+      <section id="screen-cook" class="screen" aria-label="What to cook">
         <div id="chef-card" class="chef-card"></div>
         <p class="lead" id="cook-intro">Ranked by what you have. Food that expires soon comes first.</p>
         <div class="chips" role="group" aria-label="Filters">
@@ -80,14 +81,18 @@
       </section>
     </main>
 
-    <nav class="tabbar" role="tablist" aria-label="Main">
-      <button role="tab" id="tab-fridge" class="tab active" data-screen="fridge" aria-selected="true">
+    <footer class="app-footer">
+      <a href="accessibility.html">♿ Accessibility statement</a>
+    </footer>
+
+    <nav class="tabbar" aria-label="Main navigation">
+      <button type="button" id="tab-fridge" class="tab active" data-screen="fridge" aria-current="page">
         <span class="tab-ico" aria-hidden="true">🧊</span><span>Fridge</span>
       </button>
       <button type="button" class="tab-add" data-action="open-add" aria-label="Add product">
         <span aria-hidden="true">＋</span>
       </button>
-      <button role="tab" id="tab-cook" class="tab" data-screen="cook" aria-selected="false">
+      <button type="button" id="tab-cook" class="tab" data-screen="cook">
         <span class="tab-ico" aria-hidden="true">🍳</span><span>Cook</span>
       </button>
     </nav>

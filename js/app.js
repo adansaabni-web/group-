@@ -269,10 +269,13 @@
     $$(".tab").forEach(function (t) {
       var on = t.dataset.screen === name;
       t.classList.toggle("active", on);
-      t.setAttribute("aria-selected", on);
+      if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
     });
-    $("#screen-heading").textContent = name === "cook" ? "What to cook" : "My Fridge";
+    var heading = $("#screen-heading");
+    heading.textContent = name === "cook" ? "What to cook" : "My Fridge";
     window.scrollTo(0, 0);
+    // Accessibility: move keyboard / screen-reader focus to the new screen's heading.
+    try { heading.focus({ preventScroll: true }); } catch (e) { heading.focus(); }
   }
 
   /* ---------- Toast ---------- */
@@ -286,6 +289,16 @@
     }
     undoTimer = setTimeout(function () { el.hidden = true; }, 5000);
   }
+  // Accessibility (WCAG 2.2.1): don't let the toast (and its Undo) vanish while it's being used.
+  (function () {
+    var el = document.getElementById("toast");
+    function pause() { clearTimeout(undoTimer); }
+    function resume() { clearTimeout(undoTimer); undoTimer = setTimeout(function () { el.hidden = true; }, 4000); }
+    el.addEventListener("mouseenter", pause);
+    el.addEventListener("focusin", pause);
+    el.addEventListener("mouseleave", resume);
+    el.addEventListener("focusout", resume);
+  })();
 
   /* ---------- Item actions ---------- */
   function findItem(id) {

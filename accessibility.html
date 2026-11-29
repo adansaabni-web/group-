@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessibility statement · FridgeWise</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥗</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .doc { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+    .doc h1 { font-size: 28px; font-weight: 800; margin: 12px 0 4px; }
+    .doc h2 { font-size: 20px; font-weight: 800; margin: 28px 0 8px; }
+    .doc p, .doc li { line-height: 1.6; }
+    .doc ul { padding-inline-start: 22px; }
+    .doc a { color: var(--brand); font-weight: 700; }
+    .doc .meta { color: var(--muted); font-weight: 600; }
+    .doc .back { display: inline-block; margin-bottom: 8px; }
+    .doc .card { background: var(--surface-2); border-radius: var(--radius-sm); padding: 14px 16px; }
+    .doc hr { border: 0; border-top: 1px solid var(--border); margin: 40px 0; }
+    [dir="rtl"] { text-align: right; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <main id="main" class="doc" tabindex="-1">
+    <a class="back" href="index.html">← Back to FridgeWise</a>
+    <p class="meta"><a href="#he" lang="he">לגרסה בעברית ↓</a></p>
+
+    <!-- ================= ENGLISH ================= -->
+    <section aria-labelledby="en-title">
+      <h1 id="en-title">Accessibility statement</h1>
+      <p class="meta">Last updated: 29 November 2026</p>
+
+      <p>FridgeWise is a student project: a web app for managing the food in your fridge, tracking expiry dates and suggesting recipes. We want everyone, including people with disabilities, to be able to use it independently and with ease.</p>
+
+      <h2>Standard</h2>
+      <p>We aim to meet Israeli Standard <b>IS 5568</b> (based on the international <b>WCAG 2.0</b> guidelines) at level <b>AA</b>, following the Equal Rights for Persons with Disabilities (Service Accessibility Adjustments) Regulations, 2013. The app was checked manually by the project team. It has not been audited by a certified accessibility expert.</p>
+
+      <h2>How the app was made accessible</h2>
+      <ul>
+        <li><b>Keyboard:</b> every action can be done with a keyboard alone (Tab, Shift+Tab, Enter, Space, Esc to close windows). A visible focus outline shows where you are.</li>
+        <li><b>Skip link:</b> "Skip to main content" is the first item you reach with Tab.</li>
+        <li><b>Screen readers:</b> buttons and fields have text labels, decorative emoji are hidden from screen readers, and messages (for example "Milk added" or the lucky spin result) are announced automatically. When you switch screens, focus moves to the new screen's title.</li>
+        <li><b>Colour and contrast:</b> text meets a contrast ratio of at least 4.5:1, in both light and dark mode. Expiry status is never shown by colour alone: every product also has a text label such as "Expires today" or "2 days left".</li>
+        <li><b>Zoom and text size:</b> the layout works when zoomed to 200%, and you can use your browser's or phone's text-size settings.</li>
+        <li><b>Motion:</b> if your device is set to "reduce motion", animations (including the spinning wheel) are turned off.</li>
+        <li><b>Time:</b> pop-up messages with an "Undo" button stay open while you hover over them or focus them.</li>
+        <li><b>Language:</b> the app is in English and declares its language, so screen readers use the right voice. This statement is also in Hebrew.</li>
+      </ul>
+
+      <h2>How to use the app</h2>
+      <ul>
+        <li>The bottom bar has three buttons: <b>Fridge</b> (your products), <b>＋</b> (add a product) and <b>Cook</b> (recipe ideas).</li>
+        <li>Each product row has <b>−1</b> (used one unit) and <b>✓</b> (used up or thrown away) buttons. Select the product name to edit it.</li>
+        <li>The <b>🎙️</b> button opens the voice assistant. Everything it does can also be done with the regular buttons.</li>
+      </ul>
+
+      <h2>Known limitations and alternatives</h2>
+      <ul>
+        <li><b>Voice assistant:</b> it needs speech and hearing, and it only works when the app is run with its local server. <i>Alternative:</i> every voice action (adding and removing products, finding recipes) is available with buttons and forms. The assistant also shows the conversation as on-screen text.</li>
+        <li><b>Lucky spin wheel:</b> the wheel itself is visual. <i>Alternative:</i> the prize is announced as text and listed in your prize history.</li>
+        <li><b>Date picker:</b> the expiry date uses your browser's built-in date field, whose accessibility depends on the browser. <i>Alternative:</i> use the quick buttons (Tomorrow, 3 days, 1 week, …) or type the date.</li>
+        <li><b>Emoji:</b> recipe and product emoji are decorative. Every item also has its name in text.</li>
+      </ul>
+
+      <h2>Report an accessibility problem</h2>
+      <div class="card">
+        <p>If something isn't accessible to you, or you need the information in another way, please tell us. Include the page, what you tried to do, and your browser or assistive technology if you can.</p>
+        <p><b>Contact:</b> open an issue at <a href="https://github.com/adansaabni-web/group-/issues">github.com/adansaabni-web/group-/issues</a>. Please put "Accessibility" in the title.</p>
+        <p>We'll reply as soon as we can.</p>
+      </div>
+    </section>
+
+    <hr>
+
+    <!-- ================= HEBREW ================= -->
+    <section id="he" lang="he" dir="rtl" aria-labelledby="he-title">
+      <h1 id="he-title">הצהרת נגישות</h1>
+      <p class="meta">עודכן לאחרונה: 29 בנובמבר 2026</p>
+
+      <p>FridgeWise הוא פרויקט סטודנטים: אפליקציית אינטרנט לניהול מוצרי המזון במקרר, מעקב אחר תאריכי תפוגה והצעת מתכונים. חשוב לנו שכל אחד ואחת, כולל אנשים עם מוגבלויות, יוכלו להשתמש בה באופן עצמאי ונוח.</p>
+
+      <h2>התקן</h2>
+      <p>אנו שואפים לעמוד בתקן הישראלי <b>ת"י 5568</b> (המבוסס על הנחיות <b>WCAG 2.0</b> הבינלאומיות) ברמה <b>AA</b>, בהתאם לתקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע"ג-2013. האפליקציה נבדקה ידנית על ידי צוות הפרויקט, ולא נבדקה על ידי מורשה נגישות.</p>
+
+      <h2>אופן ההנגשה</h2>
+      <ul>
+        <li><b>מקלדת:</b> אפשר לבצע כל פעולה באמצעות המקלדת בלבד (Tab, Shift+Tab, Enter, רווח, ו־Esc לסגירת חלונות). מסגרת ברורה מסמנת את המיקום הנוכחי.</li>
+        <li><b>דילוג לתוכן:</b> הקישור "Skip to main content" הוא הפריט הראשון שמגיעים אליו עם Tab.</li>
+        <li><b>קוראי מסך:</b> לכל הכפתורים והשדות יש תוויות טקסט, אימוג'י קישוטיים מוסתרים מקוראי מסך, והודעות (למשל "Milk added" או תוצאת גלגל המזל) מוקראות אוטומטית. במעבר בין מסכים, המיקוד עובר לכותרת המסך החדש.</li>
+        <li><b>צבע וניגודיות:</b> הטקסט עומד ביחס ניגודיות של 4.5:1 לפחות, במצב בהיר ובמצב כהה. מצב התוקף אף פעם לא מוצג בצבע בלבד: לכל מוצר יש גם תווית טקסט כמו "Expires today" או "2 days left".</li>
+        <li><b>הגדלה וגודל טקסט:</b> המבנה עובד גם בהגדלה של 200%, ואפשר להשתמש בהגדרות גודל הטקסט של הדפדפן או הטלפון.</li>
+        <li><b>תנועה:</b> אם במכשיר מוגדר "הפחתת תנועה", האנימציות (כולל סיבוב הגלגל) מבוטלות.</li>
+        <li><b>זמן:</b> הודעות קופצות עם כפתור "Undo" נשארות פתוחות כל עוד העכבר או המיקוד נמצאים עליהן.</li>
+        <li><b>שפה:</b> האפליקציה באנגלית ומגדירה את שפתה, כדי שקוראי מסך ישתמשו בקול הנכון. הצהרה זו קיימת גם בעברית.</li>
+      </ul>
+
+      <h2>דרך תפעול האפליקציה</h2>
+      <ul>
+        <li>בסרגל התחתון יש שלושה כפתורים: <b>Fridge</b> (המוצרים שלך), <b>＋</b> (הוספת מוצר) ו־<b>Cook</b> (רעיונות למתכונים).</li>
+        <li>בכל שורת מוצר יש כפתור <b>‎−1</b> (השתמשתי ביחידה אחת) וכפתור <b>✓</b> (נגמר או נזרק). בחירה בשם המוצר פותחת עריכה.</li>
+        <li>הכפתור <b>🎙️</b> פותח את העוזר הקולי. כל מה שהוא עושה אפשר לעשות גם בכפתורים הרגילים.</li>
+      </ul>
+
+      <h2>שירותים שלא הונגשו ודרכים חלופיות לקבלת המידע</h2>
+      <ul>
+        <li><b>עוזר קולי:</b> מחייב דיבור ושמיעה, ופועל רק כשמריצים את האפליקציה עם השרת המקומי שלה. <i>חלופה:</i> כל הפעולות שלו (הוספה והסרה של מוצרים, חיפוש מתכונים) זמינות בכפתורים ובטפסים. העוזר גם מציג את השיחה כטקסט על המסך.</li>
+        <li><b>גלגל המזל:</b> הגלגל עצמו ויזואלי. <i>חלופה:</i> הפרס מוקרא כטקסט ומופיע ברשימת הפרסים.</li>
+        <li><b>בחירת תאריך:</b> תאריך התפוגה משתמש בשדה התאריך המובנה של הדפדפן, שהנגישות שלו תלויה בדפדפן. <i>חלופה:</i> כפתורי הבחירה המהירה (מחר, 3 ימים, שבוע, …) או הקלדת התאריך.</li>
+        <li><b>אימוג'י:</b> אימוג'י של מוצרים ומתכונים הם קישוטיים, ולכל פריט יש גם שם בטקסט.</li>
+      </ul>
+
+      <h2>יצירת קשר בנושא נגישות</h2>
+      <div class="card">
+        <p>אם משהו לא נגיש לך, או שיש לך צורך לקבל את המידע בדרך אחרת, נשמח לשמוע. כדאי לציין את העמוד, מה ניסית לעשות, ואם אפשר גם את הדפדפן או הטכנולוגיה המסייעת שבהם השתמשת.</p>
+        <p><b>פנייה:</b> פתחו Issue בכתובת <a href="https://github.com/adansaabni-web/group-/issues" dir="ltr">github.com/adansaabni-web/group-/issues</a> וכתבו "Accessibility" בכותרת.</p>
+        <p>נחזור אליכם בהקדם האפשרי.</p>
+      </div>
+    </section>
+
+    <p style="margin-top:32px"><a href="index.html">← Back to FridgeWise</a></p>
+  </main>
+</body>
+</html>

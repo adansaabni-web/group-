@@ -47,6 +47,19 @@ Script load order matters: `data.js` → `storage.js` → `logic.js` → `app.js
 - Respect `prefers-reduced-motion` and keep tap targets at least 40px.
 - **CSS name clash to avoid:** `.urgent` is the note inside recipe cards. Don't reuse generic class names like that across components.
 
+## Accessibility (Israeli Standard IS 5568 = WCAG 2.0 AA, required by law)
+- **Contrast:** every text colour must reach at least **4.5:1** against its background (3:1 for large text), in both light and dark mode. The light-mode `--green`, `--orange`, `--red`, `--accent` and `--muted` were darkened for this, so check the ratio before changing any colour token.
+- **Never use colour alone:** expiry status always has a text badge too.
+- **Keyboard:** everything must be reachable and usable with Tab, Enter, Space and Esc. Use `<button>` for actions, not clickable `div`s, and never remove the `:focus-visible` outline.
+- **Screen readers:**
+  - every control needs an accessible name (visible text or `aria-label`)
+  - decorative emoji get `aria-hidden="true"`
+  - dynamic messages go in `role="status"` / `aria-live` regions
+- **Navigation:** the bottom bar uses plain buttons with `aria-current="page"`, not ARIA tabs. `showScreen()` moves focus to the `#screen-heading` `<h1>`, and the skip link targets `#main`.
+- **Timing:** toasts pause while hovered or focused.
+- **Motion:** honour `prefers-reduced-motion`.
+- **Statement:** `accessibility.html` is the accessibility statement (הצהרת נגישות), in English and Hebrew. When you add a feature that isn't fully accessible, list it under "Known limitations" in both languages with an alternative, and update the "Last updated" date. Keep it linked from the app footer.
+
 ## Common tasks
 - **Add a recipe:** append to `FW.RECIPES` in `js/data.js` with `{ id, name, minutes, tags, ingredients: [{ n, opt? }], steps }`. Ingredient names must be lowercase canonical names. If a product's name differs from the ingredient name, add an alias to `FW.ALIASES`.
 - **Add a product:** append to `FW.PRODUCTS` with `{ name, category, shelf, unit }`. `category` must be one of the entries in `FW.CATEGORIES`. Add its emoji to `FW.PRODUCT_EMOJI`, keyed by the lowercase name.
@@ -58,7 +71,7 @@ There's no test framework. To test manually, open `index.html`, click **Try a sa
 - The cottage cheese pan pie ranks first.
 - The pasta recipe lists pasta and garlic as missing.
 
-Also check at phone width (375px) and in dark mode.
+Also check at phone width (375px) and in dark mode, use the app with the keyboard only, and check contrast for any colour you changed.
 
 ## Out of scope for the MVP (spec §9–10)
 AI agent, barcode scanning, push notifications, automatic shopping list, shared fridge, cloud sync, calories. Don't add these unless asked.
