@@ -23,8 +23,9 @@ Guidance for Claude Code when working in this repository.
 | `js/storage.js` | `FW.storage.load()` / `save()` |
 | `js/logic.js` | Pure functions with no DOM access: `daysLeft`, `status`, `daysLabel`, `normalize`, `scoreRecipes`, `findProduct` |
 | `js/app.js` | Rendering and event wiring (one IIFE, delegated click handler using `data-*` attributes) |
+| `js/a11y.js` | Accessibility settings sheet (larger text, high contrast, stop animations, underline links), also loaded by `accessibility.html` |
 
-Script load order matters: `data.js` → `storage.js` → `logic.js` → `app.js`. Everything hangs off the global `window.FW`.
+Script load order matters: `data.js` → `storage.js` → `logic.js` → `voice.js` → `a11y.js` → `app.js`. Everything hangs off the global `window.FW`.
 
 ## Key rules (from the spec)
 - **Expiry colours (§6.3):** green when more than 3 days are left, orange at 1–3 days, red when it expires today or has already expired. The threshold is `SOON_DAYS` in `logic.js`.
@@ -60,6 +61,7 @@ Script load order matters: `data.js` → `storage.js` → `logic.js` → `app.js
 - **Timing:** don't auto-hide anything the user may need to act on while it has hover or focus. Toasts with Undo stay for 10 seconds and pause on hover or focus (see `toast()`).
 - **Zoom:** the layout must work at 200% zoom on a phone (about 187px wide) with no horizontal scrolling or clipped text. See the "200% zoom" block at the end of `styles.css`.
 - **Motion:** honour `prefers-reduced-motion`.
+- **Settings panel:** the ♿ button opens the settings sheet from `js/a11y.js`. It sets the `a11y-big`, `a11y-contrast`, `a11y-still` and `a11y-links` classes on `<html>`, saved under `fridgewise.a11y`. Give any new colour token a value in the `html.a11y-contrast` block.
 - **Statement:** `accessibility.html` is the accessibility statement (הצהרת נגישות), in English and Hebrew. When you add a feature that isn't fully accessible, list it under "Known limitations" in both languages with an alternative, and update the "Last updated" date. Keep it linked from the app (`.a11y-link` at the end of `<main>`).
 
 ## Common tasks

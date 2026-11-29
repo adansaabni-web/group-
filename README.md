@@ -23,6 +23,7 @@ FridgeWise is a simple web app that helps you manage the food in your fridge, ke
 | 👋 | **Gentle reminder** | A friendly nudge appears if you haven't updated your fridge for 3+ days. |
 | 🎡 | **Cook & win (lucky spin)** | Tap **🍳 I cooked this!** on a suggested recipe. Every 3 cooked dishes earn a spin of the lucky wheel with fun prizes (Chef badge, dessert treat, no-dishes pass, a free spin…). Each recipe counts once per day. |
 | 🌗 | **Light & dark mode** | Follows your device setting. Mobile-first design. |
+| ♿ | **Accessibility** | Follows Israeli Standard IS 5568 (WCAG 2.0 AA): keyboard use, screen reader labels and 4.5:1 contrast. The ♿ button adds larger text, high contrast, stop animations and underlined links. See the [accessibility statement](accessibility.html). |
 
 ---
 

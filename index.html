@@ -20,6 +20,9 @@
         <h1 id="screen-heading" tabindex="-1">My Fridge</h1>
       </div>
       <div class="top-actions">
+        <button type="button" class="voice-btn" id="a11y-btn" aria-label="Accessibility settings">
+          <span aria-hidden="true">♿</span>
+        </button>
         <button type="button" class="voice-btn" id="voice-btn" aria-label="Talk to the voice assistant">
           <span aria-hidden="true">🎙️</span>
         </button>
@@ -208,12 +211,42 @@
     </div>
   </dialog>
 
+  <!-- ACCESSIBILITY SETTINGS SHEET (saved on this device, see js/a11y.js) -->
+  <dialog id="a11y-dialog" class="sheet a11y-sheet" aria-labelledby="a11y-title">
+    <div class="a11y-wrap">
+      <div class="grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="a11y-title">Accessibility</h2>
+        <button type="button" class="icon-close" id="a11y-close" aria-label="Close">✕</button>
+      </div>
+      <div class="a11y-options" role="group" aria-label="Accessibility settings">
+        <button type="button" class="a11y-opt" role="switch" aria-checked="false" data-a11y="big">
+          <span aria-hidden="true">🔠</span><span>Larger text</span>
+        </button>
+        <button type="button" class="a11y-opt" role="switch" aria-checked="false" data-a11y="contrast">
+          <span aria-hidden="true">🌓</span><span>High contrast</span>
+        </button>
+        <button type="button" class="a11y-opt" role="switch" aria-checked="false" data-a11y="still">
+          <span aria-hidden="true">⏸️</span><span>Stop animations</span>
+        </button>
+        <button type="button" class="a11y-opt" role="switch" aria-checked="false" data-a11y="links">
+          <span aria-hidden="true">🔗</span><span>Underline links</span>
+        </button>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="btn" id="a11y-reset">Reset</button>
+        <a class="btn primary wide a11y-statement-link" href="accessibility.html">Accessibility statement</a>
+      </div>
+    </div>
+  </dialog>
+
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="js/data.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/logic.js"></script>
   <script src="js/voice.js"></script>
+  <script src="js/a11y.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
