@@ -4,21 +4,23 @@
   --surface: #ffffff;
   --surface-2: #eef4fc;
   --text: #14233d;
-  --muted: #526178;
+  --muted: #556479;
   --border: #dbe6f5;
   --brand: #1e63d6;
   --brand-strong: #154aa8;
   --brand-ink: #ffffff;
   --brand-soft: #e6effc;
-  /* Text colours meet WCAG 2.0 AA (4.5:1) on their -soft tints and on white — IS 5568 */
+  /* Text colours meet WCAG 2.0 AA (4.5:1) on white and on their -soft tints — IS 5568.
+     --accent is #2366cc because #2b74d9 was only 4.07:1 on --accent-soft (chef card). */
   --accent: #2366cc;
   --accent-soft: #eaf3fe;
-  --green: #1b6e3f;
+  --green: #217346;
   --green-soft: #e3f3e8;
-  --orange: #a14a00;
+  --orange: #a85600;
   --orange-soft: #fff1dc;
-  --red: #b8292b;
+  --red: #c42f2f;
   --red-soft: #fde7e5;
+  --on-red: #ffffff;
   --shadow-sm: 0 1px 2px rgba(20, 50, 110, .06);
   --shadow: 0 2px 4px rgba(20, 50, 110, .04), 0 8px 24px rgba(20, 50, 110, .08);
   --radius: 20px;
@@ -45,6 +47,7 @@
     --orange-soft: #3a2a17;
     --red: #f27777;
     --red-soft: #3c2020;
+    --on-red: #2a0b0b;
     --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
     --shadow: 0 2px 10px rgba(0,0,0,.35);
     color-scheme: dark;
@@ -65,17 +68,6 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 h1, h2, h3 { margin: 0; line-height: 1.2; }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
-[tabindex="-1"]:focus { outline: none; }
-
-/* ---------- Accessibility helpers ---------- */
-.skip-link {
-  position: absolute; left: 12px; top: 12px; z-index: 50; transform: translateY(-200%);
-  background: var(--brand); color: var(--brand-ink); padding: 10px 16px; border-radius: 12px; font-weight: 800; text-decoration: none;
-}
-.skip-link:not(:focus) { clip-path: inset(50%); }
-.skip-link:focus { transform: none; clip-path: none; }
-.app-footer { text-align: center; padding: 8px 16px 16px; font-size: 14px; }
-.app-footer a { color: var(--brand); font-weight: 700; }
 
 .app { max-width: 640px; margin: 0 auto; min-height: 100vh; padding-bottom: 110px; }
 
@@ -191,7 +183,7 @@ main { padding: 0 16px; }
   background: var(--green-soft); color: var(--green); white-space: nowrap;
 }
 .badge.orange { background: var(--orange-soft); color: var(--orange); }
-.badge.red { background: var(--red); color: var(--bg); }
+.badge.red { background: var(--red); color: var(--on-red); }
 .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
 .icon-btn {
   min-width: 40px; height: 40px; border-radius: 12px; border: 0;
@@ -266,7 +258,7 @@ main { padding: 0 16px; }
 .ing { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
 .ing.have { background: var(--green-soft); color: var(--green); }
 .ing.miss { background: var(--red-soft); color: var(--red); }
-.ing.opt { font-style: italic; font-weight: 600; }
+.ing.opt { font-weight: 600; box-shadow: inset 0 0 0 1px currentColor; }
 .ing.staple { background: var(--surface-2); color: var(--muted); font-weight: 600; }
 .ing-label { font-size: 12px; font-weight: 800; color: var(--muted); margin: 12px 0 6px; }
 details { border-top: 1px solid var(--border); }
@@ -500,4 +492,20 @@ dialog.sheet::backdrop { background: rgba(10, 20, 45, .45); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Accessibility helpers (IS 5568 / WCAG 2.0 AA) ---------- */
+.skip-link {
+  position: absolute; left: 12px; top: calc(10px + env(safe-area-inset-top)); z-index: 50;
+  background: var(--brand); color: var(--brand-ink); font-weight: 800;
+  padding: 10px 16px; border-radius: 12px; text-decoration: none; box-shadow: var(--shadow);
+  transform: translateY(-200%);
+}
+/* Fully hidden until focused, even when the label wraps on narrow screens / 200% zoom */
+.skip-link:not(:focus) { clip-path: inset(50%); }
+.skip-link:focus { transform: none; clip-path: none; }
+#screen-heading:focus, main:focus { outline: none; }
+.a11y-link {
+  display: block; width: fit-content; margin: 22px auto 0; padding: 10px 12px;
+  color: var(--muted); font-size: 14px; font-weight: 700;
 }

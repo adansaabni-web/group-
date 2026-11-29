@@ -45,20 +45,22 @@ Script load order matters: `data.js` → `storage.js` → `logic.js` → `app.js
   - Add/edit form: a bottom sheet with tap-to-fill tiles, a quantity stepper and quick expiry chips.
   - Recipe cards: emoji, match ring (`.ring` with `--p`), have/need chip lists, and collapsible steps.
 - Respect `prefers-reduced-motion` and keep tap targets at least 40px.
+- **Accessibility:** see the section below.
 - **CSS name clash to avoid:** `.urgent` is the note inside recipe cards. Don't reuse generic class names like that across components.
 
 ## Accessibility (Israeli Standard IS 5568 = WCAG 2.0 AA, required by law)
-- **Contrast:** every text colour must reach at least **4.5:1** against its background (3:1 for large text), in both light and dark mode. The light-mode `--green`, `--orange`, `--red`, `--accent` and `--muted` were darkened for this, so check the ratio before changing any colour token.
+- **Contrast:** every text colour must reach at least **4.5:1** against its background (3:1 for large text), in both light and dark mode. The light-mode `--green`, `--orange`, `--red`, `--accent` and `--muted` were darkened for this, and `--on-red` is the text colour on a red fill. Check the ratio before changing any colour token: for example, `--accent` must also pass on `--accent-soft` (chef card).
 - **Never use colour alone:** expiry status always has a text badge too.
 - **Keyboard:** everything must be reachable and usable with Tab, Enter, Space and Esc. Use `<button>` for actions, not clickable `div`s, and never remove the `:focus-visible` outline.
 - **Screen readers:**
   - every control needs an accessible name (visible text or `aria-label`)
   - decorative emoji get `aria-hidden="true"`
   - dynamic messages go in `role="status"` / `aria-live` regions
-- **Navigation:** the bottom bar uses plain buttons with `aria-current="page"`, not ARIA tabs. `showScreen()` moves focus to the `#screen-heading` `<h1>`, and the skip link targets `#main`.
-- **Timing:** toasts pause while hovered or focused.
+- **Navigation:** the bottom bar is a `<nav>` of plain buttons with `aria-current="page"`, not ARIA tabs. `showScreen(name, { focus: true })` moves focus to the `#screen-heading` `<h1>` and updates `document.title`. Pass `focus: true` only for user-initiated navigation. The skip link targets `#main`.
+- **Timing:** don't auto-hide anything the user may need to act on while it has hover or focus. Toasts with Undo stay for 10 seconds and pause on hover or focus (see `toast()`).
+- **Zoom:** the layout must work at 200% zoom on a phone (about 187px wide) with no horizontal scrolling or clipped text. See the "200% zoom" block at the end of `styles.css`.
 - **Motion:** honour `prefers-reduced-motion`.
-- **Statement:** `accessibility.html` is the accessibility statement (הצהרת נגישות), in English and Hebrew. When you add a feature that isn't fully accessible, list it under "Known limitations" in both languages with an alternative, and update the "Last updated" date. Keep it linked from the app footer.
+- **Statement:** `accessibility.html` is the accessibility statement (הצהרת נגישות), in English and Hebrew. When you add a feature that isn't fully accessible, list it under "Known limitations" in both languages with an alternative, and update the "Last updated" date. Keep it linked from the app (`.a11y-link` at the end of `<main>`).
 
 ## Common tasks
 - **Add a recipe:** append to `FW.RECIPES` in `js/data.js` with `{ id, name, minutes, tags, ingredients: [{ n, opt? }], steps }`. Ingredient names must be lowercase canonical names. If a product's name differs from the ingredient name, add an alias to `FW.ALIASES`.

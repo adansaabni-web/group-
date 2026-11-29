@@ -79,13 +79,11 @@
         </div>
         <div id="recipe-list"></div>
       </section>
+      <a class="a11y-link" href="accessibility.html">Accessibility statement</a>
     </main>
 
-    <footer class="app-footer">
-      <a href="accessibility.html">♿ Accessibility statement</a>
-    </footer>
+    <nav class="tabbar" aria-label="Main">
 
-    <nav class="tabbar" aria-label="Main navigation">
       <button type="button" id="tab-fridge" class="tab active" data-screen="fridge" aria-current="page">
         <span class="tab-ico" aria-hidden="true">🧊</span><span>Fridge</span>
       </button>
@@ -109,7 +107,7 @@
 
       <div id="pick-section">
         <p class="sheet-label">Tap to fill in</p>
-        <div class="tiles" id="quick-picks" aria-label="Common products"></div>
+        <div class="tiles" id="quick-picks" role="group" aria-label="Common products"></div>
       </div>
 
       <label class="field">
