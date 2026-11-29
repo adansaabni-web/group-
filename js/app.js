@@ -551,7 +551,8 @@
     $("#spin-go").disabled = true;
     $("#wheel").style.transform = "rotate(" + wheelTurn + "deg)";
 
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var reduce = document.documentElement.classList.contains("a11y-still") ||
+      (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     setTimeout(function () {
       spinning = false;
       $("#spin-result").innerHTML = '<span class="prize-emoji" aria-hidden="true">' + prize.emoji + '</span>' +

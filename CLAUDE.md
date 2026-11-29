@@ -23,8 +23,9 @@ Guidance for Claude Code when working in this repository.
 | `js/storage.js` | `FW.storage.load()` / `save()` |
 | `js/logic.js` | Pure functions with no DOM access: `daysLeft`, `status`, `daysLabel`, `normalize`, `scoreRecipes`, `findProduct` |
 | `js/app.js` | Rendering and event wiring (one IIFE, delegated click handler using `data-*` attributes) |
+| `js/a11y.js` | Accessibility settings sheet (larger text, high contrast, stop animations, underline links), also loaded by `accessibility.html` |
 
-Script load order matters: `data.js` → `storage.js` → `logic.js` → `app.js`. Everything hangs off the global `window.FW`.
+Script load order matters: `data.js` → `storage.js` → `logic.js` → `voice.js` → `a11y.js` → `app.js`. Everything hangs off the global `window.FW`.
 
 ## Key rules (from the spec)
 - **Expiry colours (§6.3):** green when more than 3 days are left, orange at 1–3 days, red when it expires today or has already expired. The threshold is `SOON_DAYS` in `logic.js`.
@@ -45,7 +46,7 @@ Script load order matters: `data.js` → `storage.js` → `logic.js` → `app.js
   - Add/edit form: a bottom sheet with tap-to-fill tiles, a quantity stepper and quick expiry chips.
   - Recipe cards: emoji, match ring (`.ring` with `--p`), have/need chip lists, and collapsible steps.
 - Respect `prefers-reduced-motion` and keep tap targets at least 40px.
-- **Accessibility (Israeli Standard IS 5568 = WCAG 2.0 AA):** text contrast ≥ 4.5:1 in light and dark mode (status text uses the darker `--green`/`--orange`/`--red`; `--on-red` is the text colour on a red fill); everything works by keyboard; icon-only buttons get an `aria-label` and emoji get `aria-hidden="true"`; never convey status by colour alone; don't auto-hide anything the user may need to act on while it has hover or focus (see `toast()`). The bottom bar is a `<nav>` with `aria-current="page"`, not tabs. Keep `accessibility.html` (the accessibility statement linked from the app) up to date when you change these.
+- **Accessibility (Israeli Standard IS 5568 = WCAG 2.0 AA):** text contrast ≥ 4.5:1 in light and dark mode (status text uses the darker `--green`/`--orange`/`--red`; `--on-red` is the text colour on a red fill); everything works by keyboard; icon-only buttons get an `aria-label` and emoji get `aria-hidden="true"`; never convey status by colour alone; don't auto-hide anything the user may need to act on while it has hover or focus (see `toast()`). The bottom bar is a `<nav>` with `aria-current="page"`, not tabs. Keep `accessibility.html` (the accessibility statement linked from the app) up to date when you change these. The ♿ button opens the settings sheet from `js/a11y.js`: it sets `a11y-big`, `a11y-contrast`, `a11y-still` and `a11y-links` classes on `<html>` (saved under `fridgewise.a11y`). Give any new colour token a value in the `html.a11y-contrast` block.
 - **CSS name clash to avoid:** `.urgent` is the note inside recipe cards. Don't reuse generic class names like that across components.
 
 ## Common tasks

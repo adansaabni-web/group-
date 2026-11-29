@@ -467,8 +467,10 @@ dialog.sheet::backdrop { background: rgba(10, 20, 45, .45); }
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(100px + env(safe-area-inset-bottom)); z-index: 20;
   background: var(--text); color: var(--bg); border-radius: 16px; padding: 12px 16px;
   display: flex; gap: 14px; align-items: center; font-size: 14px; font-weight: 700;
-  box-shadow: var(--shadow); max-width: calc(100vw - 32px); animation: up .2s ease;
+  box-shadow: var(--shadow); max-width: calc(100vw - 32px); animation: toast-up .2s ease;
 }
+/* Own keyframes so the slide-in keeps the translateX(-50%) centring */
+@keyframes toast-up { from { transform: translate(-50%, 40px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
 .toast button { background: none; border: 0; color: #8fbcff; font-weight: 800; }
 @media (prefers-color-scheme: dark) { .toast button { color: #1e63d6; } }
 
@@ -488,3 +490,47 @@ dialog.sheet::backdrop { background: rgba(10, 20, 45, .45); }
   display: block; width: fit-content; margin: 22px auto 0; padding: 10px 12px;
   color: var(--muted); font-size: 14px; font-weight: 700;
 }
+
+/* ---------- Accessibility settings sheet (js/a11y.js) ---------- */
+.a11y-wrap { padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); }
+.a11y-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 4px; }
+.a11y-opt {
+  min-height: 64px; border: 2px solid transparent; border-radius: 16px; background: var(--surface-2);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-weight: 800; font-size: 14px;
+}
+.a11y-opt span[aria-hidden] { font-size: 22px; }
+.a11y-opt[aria-checked="true"] { border-color: var(--brand); background: var(--brand-soft); }
+.a11y-opt[aria-checked="true"]::after { content: "On"; font-size: 12px; color: var(--brand); }
+.a11y-statement-link { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* Larger text */
+html.a11y-big .app, html.a11y-big dialog, html.a11y-big .toast, html.a11y-big .doc { zoom: 1.2; }
+
+/* Underline links */
+html.a11y-links a { text-decoration: underline !important; }
+
+/* Stop animations (same effect as the system "reduce motion" setting) */
+html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animation: none !important; transition: none !important; }
+
+/* High contrast: black on white, strong borders, no faint text */
+html.a11y-contrast {
+  --bg: #ffffff; --surface: #ffffff; --surface-2: #ffffff; --text: #000000; --muted: #000000;
+  --border: #000000; --brand: #0039a6; --brand-strong: #002a7a; --brand-ink: #ffffff; --brand-soft: #ffffff;
+  --accent: #0039a6; --accent-soft: #ffffff; --green: #005a2b; --green-soft: #ffffff;
+  --orange: #7a3b00; --orange-soft: #ffffff; --red: #9b0000; --red-soft: #ffffff; --on-red: #ffffff;
+  --shadow-sm: none; --shadow: none;
+  color-scheme: light;
+}
+html.a11y-contrast .item, html.a11y-contrast .stat, html.a11y-contrast .recipe, html.a11y-contrast .chef-card,
+html.a11y-contrast .banner, html.a11y-contrast .search, html.a11y-contrast .chip, html.a11y-contrast .btn,
+html.a11y-contrast .icon-btn, html.a11y-contrast .ing, html.a11y-contrast .badge, html.a11y-contrast .tabbar,
+html.a11y-contrast .segmented, html.a11y-contrast .a11y-opt, html.a11y-contrast .chef-btn, html.a11y-contrast .cooked-btn,
+html.a11y-contrast .voice-btn, html.a11y-contrast dialog.sheet, html.a11y-contrast .doc .card { border: 2px solid #000 !important; }
+html.a11y-contrast .hero, html.a11y-contrast .hero.hero--alert { background: #000; color: #fff; }
+html.a11y-contrast .hero::after { display: none; }
+html.a11y-contrast .hero-pill { background: #fff; color: #000; }
+html.a11y-contrast .chip[aria-pressed="true"] { background: #000; color: #fff; }
+html.a11y-contrast .tab-ico { filter: none; opacity: 1; }
+html.a11y-contrast .toast { background: #000; color: #fff; border: 2px solid #fff; }
+html.a11y-contrast .toast button { color: #ffe066; }
