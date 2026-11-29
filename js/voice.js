@@ -277,7 +277,10 @@ FW.voice = (function () {
     if (!navigator.mediaDevices || !window.RTCPeerConnection) return Promise.resolve({ ok: false, reason: "This browser doesn't support voice." });
     return fetch("/health").then(function (r) { return r.json(); }).then(function (j) {
       return j.voice ? { ok: true } : { ok: false, reason: "No OpenAI API key on the server yet. Add OPENAI_API_KEY to a .env file and restart the server." };
-    }).catch(function () { return { ok: false, reason: errorText() }; });
+    }).catch(function () {
+      // No FridgeWise server here (e.g. the public GitHub Pages site): voice needs the local server.
+      return { ok: false, reason: "Voice isn't available on this website yet. It works when you run FridgeWise with its local server (see README). Everything else works here." };
+    });
   }
 
   return {
