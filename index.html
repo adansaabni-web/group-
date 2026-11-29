@@ -34,7 +34,7 @@
 
     <main id="main" tabindex="-1">
       <!-- FRIDGE SCREEN -->
-      <section id="screen-fridge" class="screen active" aria-labelledby="tab-fridge">
+      <section id="screen-fridge" class="screen active" aria-label="My Fridge">
         <div id="welcome" class="banner welcome" role="note">
           <span class="welcome-heart" aria-hidden="true">❤️</span>
           <span><b>Welcome to FridgeWise!</b> Cook smart, waste less and enjoy every meal.</span>
@@ -72,7 +72,7 @@
       </section>
 
       <!-- COOK SCREEN -->
-      <section id="screen-cook" class="screen" aria-labelledby="tab-cook">
+      <section id="screen-cook" class="screen" aria-label="What to cook">
         <div id="chef-card" class="chef-card"></div>
         <p class="lead" id="cook-intro">Ranked by what you have. Food that expires soon comes first.</p>
         <div class="chips" role="group" aria-label="Filters">
@@ -86,6 +86,7 @@
     </main>
 
     <nav class="tabbar" aria-label="Main">
+
       <button type="button" id="tab-fridge" class="tab active" data-screen="fridge" aria-current="page">
         <span class="tab-ico" aria-hidden="true">🧊</span><span>Fridge</span>
       </button>
