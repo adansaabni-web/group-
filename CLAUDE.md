@@ -45,6 +45,7 @@ Script load order matters: `data.js` → `storage.js` → `logic.js` → `app.js
   - Add/edit form: a bottom sheet with tap-to-fill tiles, a quantity stepper and quick expiry chips.
   - Recipe cards: emoji, match ring (`.ring` with `--p`), have/need chip lists, and collapsible steps.
 - Respect `prefers-reduced-motion` and keep tap targets at least 40px.
+- **Accessibility (Israeli Standard IS 5568 = WCAG 2.0 AA):** text contrast ≥ 4.5:1 in light and dark mode (status text uses the darker `--green`/`--orange`/`--red`; `--on-red` is the text colour on a red fill); everything works by keyboard; icon-only buttons get an `aria-label` and emoji get `aria-hidden="true"`; never convey status by colour alone; don't auto-hide anything the user may need to act on while it has hover or focus (see `toast()`). The bottom bar is a `<nav>` with `aria-current="page"`, not tabs. Keep `accessibility.html` (the accessibility statement linked from the app) up to date when you change these.
 - **CSS name clash to avoid:** `.urgent` is the note inside recipe cards. Don't reuse generic class names like that across components.
 
 ## Common tasks

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Accessibility statement · FridgeWise</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥗</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .doc { max-width: 640px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 16px 48px; }
+    .doc h1 { font-size: 28px; font-weight: 800; letter-spacing: -.02em; margin: 8px 0 6px; }
+    .doc h2 { font-size: 19px; font-weight: 800; margin: 28px 0 8px; }
+    .doc p, .doc li { line-height: 1.6; }
+    .doc ul { padding-left: 22px; margin: 8px 0; }
+    .doc li { margin: 4px 0; }
+    .doc a { color: var(--brand); font-weight: 700; }
+    .doc .meta { color: var(--muted); font-weight: 600; margin: 0; }
+    .doc .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 14px 16px; margin: 12px 0; box-shadow: var(--shadow-sm);
+    }
+    .back { display: inline-flex; align-items: center; gap: 6px; padding: 10px 0; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="doc">
+    <a class="back" href="index.html"><span aria-hidden="true">←</span> Back to FridgeWise</a>
+    <main id="main" tabindex="-1">
+      <h1>Accessibility statement</h1>
+      <p class="meta">Last updated: 29 November 2026</p>
+
+      <p>FridgeWise is a student group project. We want everyone to be able to use it, including people with
+        disabilities. We have worked to make the app accessible following Israeli Standard
+        <b>IS 5568</b>, which is based on the international <b>WCAG 2.0</b> guidelines at <b>level AA</b>, under the
+        Equal Rights for Persons with Disabilities (Service Accessibility Adjustments) Regulations, 2013.</p>
+
+      <h2>What we have done</h2>
+      <ul>
+        <li>Everything can be done with a keyboard only: Tab moves between controls, Enter or Space activates them,
+          Escape closes panels. Focus is always clearly outlined.</li>
+        <li>A <b>"Skip to main content"</b> link appears first when you press Tab.</li>
+        <li>When you switch between the Fridge and Cook screens, focus moves to the new screen's heading.</li>
+        <li>Built for screen readers (such as NVDA, JAWS, VoiceOver and TalkBack): buttons and icons have text labels,
+          decorative emoji are hidden from screen readers, and updates such as "Item removed" are announced.</li>
+        <li>Expiry status is never shown by colour alone: each item also has a written label such as
+          "expires today" or "3 days left".</li>
+        <li>Text and background colours meet a contrast ratio of at least 4.5:1, in light and dark mode.</li>
+        <li>You can zoom up to 200% with your browser without losing content or functions.</li>
+        <li>The app follows your system's dark mode and "reduce motion" settings; with reduced motion, animations
+          (including the lucky spin wheel) are turned off.</li>
+        <li>The "Undo" message stays for 10 seconds and does not disappear while your mouse or keyboard focus is
+          on it.</li>
+        <li>The pages are in English and declare their language, so screen readers use the right voice.</li>
+      </ul>
+
+      <h2>Known limitations</h2>
+      <div class="card">
+        <ul>
+          <li><b>Voice assistant</b> — it needs speech and a microphone, and only works when the group's server is
+            running with an API key. Everything it does (checking the fridge, adding or using items, finding
+            recipes) can also be done with the regular buttons and forms.</li>
+          <li><b>Lucky spin wheel</b> — the wheel itself is a visual animation. The prize you win is also written
+            out below the wheel and announced to screen readers, and past prizes are listed as text.</li>
+          <li><b>Font</b> — the Nunito font loads from Google Fonts. Without internet the app uses your system font
+            and works the same.</li>
+        </ul>
+      </div>
+
+      <h2>How we checked</h2>
+      <p>We checked the app in a Chromium-based browser (like Chrome or Edge) at phone width (375px) and desktop
+        size, in light and dark mode, using the keyboard only, and measured the colour contrast of all text.</p>
+
+      <h2>Found an accessibility problem?</h2>
+      <p>If something is hard to use or doesn't work for you, please tell us. Open an issue on the project's
+        GitHub page and include the screen, what you tried to do, and the device, browser and assistive technology
+        you use:</p>
+      <p><a href="https://github.com/adansaabni-web/group-/issues">Report an accessibility problem on GitHub</a></p>
+      <p>We will try to reply and fix the problem as soon as we can.</p>
+    </main>
+  </div>
+</body>
+</html>
