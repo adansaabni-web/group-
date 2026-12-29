@@ -21,6 +21,7 @@ FridgeWise is a simple web app that helps you manage the food in your fridge, ke
 | ✅ | **One-tap updates** | **−1** marks one unit as used, **✓** removes a product (with Undo), and tapping a product opens it for editing. |
 | 🔎 | **Filters** | Ready now (nothing missing) · Under 20 min · Vegetarian |
 | 🛒 | **Shopping list** | Write down what you need and tick each product when you've bought it. Bought products get a ✓ **Bought** label and move to the bottom. |
+| 👤 | **Accounts** | On the online version you sign in with a username and password, and your fridge and shopping list open on any device. |
 | 👋 | **Gentle reminder** | A friendly nudge appears if you haven't updated your fridge for 3+ days. |
 | 🎡 | **Cook & win (lucky spin)** | Tap **🍳 I cooked this!** on a suggested recipe. Every 3 cooked dishes earn a spin of the lucky wheel with fun prizes (Chef badge, dessert treat, no-dishes pass, a free spin…). Each recipe counts once per day. |
 | 🌗 | **Light & dark mode** | Follows your device setting. Mobile-first design. |
@@ -37,7 +38,9 @@ No installation is needed.
    ```
 2. Open **`index.html`** in any modern browser (Chrome, Edge, Firefox, Safari, or a phone browser).
 
-Your data is saved in the browser on your own device (`localStorage`). Nothing is sent to a server.
+Run this way, there is no sign-in: your data is saved in the browser on your own device (`localStorage`) and nothing is sent to a server.
+
+The **online version** on Railway asks you to sign in and saves each user's fridge and shopping list in a database. Passwords are stored only as hashes. See [backend/README.md](backend/README.md).
 
 ### Try the demo
 On the empty screen, click **Try a sample fridge**. This loads the scenario from our spec: Daniel the student has milk, eggs, cucumbers, yellow cheese, tomatoes that expire in 2 days and cottage cheese that expires **today**.
@@ -97,7 +100,9 @@ score = % of required ingredients you have
 │   ├── storage.js    Save/load with localStorage
 │   ├── logic.js      Expiry status, ingredient matching, recipe scoring
 │   ├── app.js        Rendering and user interactions
-│   └── shopping.js   Shopping list screen
+│   ├── shopping.js   Shopping list screen
+│   └── account.js    Sign in, and saving to the account (online version)
+├── backend/          Server for the online version: accounts, saved data, voice key
 ├── CLAUDE.md         Guidance for AI-assisted development
 └── README.md
 ```
