@@ -20,6 +20,7 @@ FridgeWise is a simple web app that helps you manage the food in your fridge, ke
 | 🎯 | **Expiring-first priority** | Recipes that use soon-to-expire food get a boost. Expired food is never suggested. |
 | ✅ | **One-tap updates** | **−1** marks one unit as used, **✓** removes a product (with Undo), and tapping a product opens it for editing. |
 | 🔎 | **Filters** | Ready now (nothing missing) · Under 20 min · Vegetarian |
+| 🛒 | **Shopping list** | Write down what you need and tick each product when you've bought it. Bought products get a ✓ **Bought** label and move to the bottom. |
 | 👋 | **Gentle reminder** | A friendly nudge appears if you haven't updated your fridge for 3+ days. |
 | 🎡 | **Cook & win (lucky spin)** | Tap **🍳 I cooked this!** on a suggested recipe. Every 3 cooked dishes earn a spin of the lucky wheel with fun prizes (Chef badge, dessert treat, no-dishes pass, a free spin…). Each recipe counts once per day. |
 | 🌗 | **Light & dark mode** | Follows your device setting. Mobile-first design. |
@@ -95,7 +96,8 @@ score = % of required ingredients you have
 │   ├── data.js       Products, emoji icons, recipes, name aliases
 │   ├── storage.js    Save/load with localStorage
 │   ├── logic.js      Expiry status, ingredient matching, recipe scoring
-│   └── app.js        Rendering and user interactions
+│   ├── app.js        Rendering and user interactions
+│   └── shopping.js   Shopping list screen
 ├── CLAUDE.md         Guidance for AI-assisted development
 └── README.md
 ```

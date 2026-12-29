@@ -271,7 +271,7 @@
       t.classList.toggle("active", on);
       t.setAttribute("aria-selected", on);
     });
-    $("#screen-heading").textContent = name === "cook" ? "What to cook" : "My Fridge";
+    $("#screen-heading").textContent = name === "cook" ? "What to cook" : name === "shop" ? "Shopping list" : "My Fridge";
     window.scrollTo(0, 0);
   }
 
@@ -650,6 +650,7 @@
   }
 
   FW.app = {
+    ui: { esc: esc, emojiFor: emojiFor, toast: toast }, // shared with js/shopping.js
     getItems: function () { return state.items.slice(); },
     addItem: function (o) {
       var raw = String(o.name || "").trim();

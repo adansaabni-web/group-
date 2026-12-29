@@ -272,7 +272,7 @@ details li { margin-bottom: 6px; }
 .tabbar {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 5;
   width: min(420px, calc(100% - 32px));
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  display: grid; grid-template-columns: 1fr 1fr auto 1fr; align-items: center;
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-radius: 24px; padding: 6px 8px; box-shadow: 0 10px 30px rgba(0,0,0,.14);
@@ -459,6 +459,38 @@ dialog.sheet::backdrop { background: rgba(10, 20, 45, .45); }
   padding: 8px 12px; font-weight: 700; font-size: 14px;
 }
 .prize-list small { margin-left: auto; color: var(--muted); font-weight: 600; }
+
+/* ---------- Shopping list ---------- */
+.shop-label { display: block; font-size: 14px; font-weight: 800; margin: 4px 0 6px; }
+.shop-add { display: flex; flex-wrap: wrap; gap: 8px; }
+.shop-add input {
+  flex: 1 1 120px; min-width: 0; background: var(--surface); border: 1.5px solid var(--muted); border-radius: 14px; padding: 11px 14px;
+}
+.shop-add input::placeholder { color: var(--muted); opacity: 1; }
+.shop-progress { margin: 14px 0 0; font-weight: 700; }
+.shop-progress:empty { display: none; }
+.shop-title { font-size: 16px; font-weight: 800; margin: 16px 0 8px; }
+.shop-list { list-style: none; margin: 0; padding: 0; }
+.shop-row {
+  display: flex; align-items: center; gap: 6px; margin-bottom: 8px; padding: 6px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm);
+}
+.shop-check { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-left: 6px; cursor: pointer; }
+.shop-check input { flex-shrink: 0; width: 24px; height: 24px; margin: 0; accent-color: var(--brand); }
+.shop-ico { font-size: 22px; }
+.shop-name { flex: 1 1 70px; min-width: 0; font-weight: 800; overflow-wrap: anywhere; }
+.shop-badge { font-size: 12px; font-weight: 800; padding: 2px 10px; border: 1.5px solid var(--muted); border-radius: 999px; white-space: nowrap; }
+.shop-row.is-bought { background: var(--surface-2); }
+.shop-row.is-bought .shop-name { text-decoration: line-through; }
+.shop-row.is-bought .shop-badge { background: var(--text); border-color: var(--text); color: var(--bg); }
+.shop-remove { flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; font-weight: 800; }
+.shop-clear { margin-top: 8px; }
+/* Four buttons must still fit in the tab bar at 200% zoom on a phone (about 187px) */
+@media (max-width: 300px) {
+  .tabbar { width: calc(100% - 16px); padding: 4px; }
+  .tab { min-width: 0; font-size: 11px; padding: 4px 0; }
+  .tab-add { width: 48px; height: 48px; margin: -20px 2px 0; font-size: 24px; }
+}
 
 /* ---------- Toast ---------- */
 .toast {
