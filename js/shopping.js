@@ -20,6 +20,7 @@
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+    if (FW.account) FW.account.changed();
   }
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -138,5 +139,6 @@
   });
   $("#shop-clear").addEventListener("click", clearBought);
 
+  FW.shopping = { reload: function () { list = load(); render(); } };
   render();
 })();

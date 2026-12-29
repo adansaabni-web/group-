@@ -12,7 +12,7 @@ Guidance for Claude Code when working in this repository.
   - make no `fetch()` calls for local files
 - The only network resource is the **Nunito** font from Google Fonts (`<link>` in `index.html`). The app must look fine offline using the system-font fallback, so don't add other CDNs or remote assets.
 - Use ES5-style code (`var`, `function`) to match the existing files.
-- Data is stored in `localStorage` under the key `fridgewise.v1` (spec §11: local storage in v1). Wrap every storage access in try/catch.
+- Data is stored in `localStorage` under the key `fridgewise.v1` (spec §11: local storage in v1). Wrap every storage access in try/catch. With an account, `localStorage` is the working copy and `js/account.js` syncs it: call `FW.account.changed()` after saving, and give every list entry a stable `id`, because changes from two devices are merged by `id`. A new saved key must be added to `local()`, `show()` and `merge()` there.
 
 ## Structure
 | File | Role |
@@ -25,7 +25,10 @@ Guidance for Claude Code when working in this repository.
 | `js/app.js` | Rendering and event wiring (one IIFE, delegated click handler using `data-*` attributes) |
 | `js/shopping.js` | Shopping list screen. Saved separately under `fridgewise.shopping.v1`; uses `FW.app.ui` |
 
-Script load order matters: `data.js` → `storage.js` → `logic.js` → `app.js` → `shopping.js`. Everything hangs off the global `window.FW`.
+| `js/account.js` | Sign-in screen and syncing with `backend/`. Does nothing on `file://` or when `/health` has no `accounts: true` |
+| `backend/` | Node server on Railway (the one part with a dependency, `pg`): `/api` accounts and data, `/health`, `/token` |
+
+Script load order matters: `data.js` → `storage.js` → `logic.js` → `voice.js` → `app.js` → `shopping.js` → `account.js`. Everything hangs off the global `window.FW`.
 
 ## Key rules (from the spec)
 - **Expiry colours (§6.3):** green when more than 3 days are left, orange at 1–3 days, red when it expires today or has already expired. The threshold is `SOON_DAYS` in `logic.js`.
@@ -62,7 +65,7 @@ There's no test framework. To test manually, open `index.html`, click **Try a sa
 Also check at phone width (375px) and in dark mode.
 
 ## Out of scope for the MVP (spec §9–10)
-AI agent, barcode scanning, push notifications, automatic shopping list, shared fridge, cloud sync, calories. Don't add these unless asked.
+AI agent, barcode scanning, push notifications, automatic shopping list, shared fridge, calories. Don't add these unless asked.
 
 ## Git
 - Remote: `https://github.com/adansaabni-web/group-` (public), branch `main`.

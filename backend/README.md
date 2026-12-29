@@ -1,16 +1,20 @@
-# Backend (voice agent)
+# Backend (accounts and voice agent)
 
-A small Node server for the online version of FridgeWise. It does the same job as `server/serve.ps1`, but runs on Railway. The app itself doesn't change, and still works without it.
+A small Node server for the online version of FridgeWise. It keeps the user accounts and their data, and gives the voice agent its key (the same job as `server/serve.ps1`). The app still works without it, with data on the device only.
 
 | Route | What it does |
 |---|---|
-| `GET /health` | Says whether voice is set up: `{ "voice": true }` or `false` |
+| `GET /health` | Says what is set up, e.g. `{ "voice": false, "accounts": true }` |
+| `POST /api/signup`, `/api/login`, `/api/logout` | Create an account, sign in, sign out |
+| `POST /api/reset` | New password, using the recovery code shown when the account was created |
+| `GET` / `POST /api/state` | Read and save the signed-in user's fridge and shopping list |
 | `POST /token` | Creates a 10-minute OpenAI key for the browser. The real key stays on the server. |
 
 ## Settings (environment variables)
 
 | Name | Needed | Meaning |
 |---|---|---|
+| `DATABASE_URL` | For accounts | Postgres address (Neon). Use a different database branch for dev and production. **Never commit it.** |
 | `OPENAI_API_KEY` | For voice | Set it in Railway, on the `backend` service. **Never commit it.** |
 | `PORT` | No | Default 8080 |
 | `VOICE_DAILY_LIMIT` | No | Most voice sessions a day for everyone together. Default 100. |
@@ -20,13 +24,20 @@ Each visitor can start 10 voice sessions an hour. The counters are kept in memor
 
 ## Run it
 
-Needs Node 24 or later. There is nothing to install.
+Needs Node 24 or later.
 
 ```bash
 cd backend
+npm install
 npm start
 ```
 
 ## On Railway
 
-In the `Fridgewise new` project, the `frontend` service serves the app and passes `/health` and `/token` to this `backend` service.
+In the `Fridgewise new` project, the `frontend` service serves the app and passes `/api/*`, `/health` and `/token` to this `backend` service.
+
+## Accounts
+
+- Tables are created on start, in their own schema: `fridgewise_app`.
+- Passwords and recovery codes are stored only as scrypt hashes. The session is a cookie that page scripts can't read.
+- 10 wrong passwords for a username block it for 10 minutes.

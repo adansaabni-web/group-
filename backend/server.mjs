@@ -1,6 +1,8 @@
-// Backend of the group's English app: the /health and /token routes of server/serve.ps1, for Railway.
+// Backend of FridgeWise for Railway: accounts and saved data (/api, see accounts.mjs), and the /health and /token
+// routes of server/serve.ps1 for the voice agent.
 // The OpenAI key stays here (OPENAI_API_KEY); the browser only gets a 10-minute key.
 import http from 'node:http';
+import { enabled as accounts, setup, routes, currentUser, Fail } from './accounts.mjs';
 
 const KEY = (process.env.OPENAI_API_KEY || '').trim();
 const MODEL = process.env.VOICE_MODEL || 'gpt-realtime-2.1', VOICE = process.env.VOICE_NAME || 'marin';
@@ -16,17 +18,45 @@ function allowed(ip) {
   if (s.n >= PER_VISITOR || today >= PER_DAY) return false;
   s.n++; today++; return true;
 }
-const send = (res, status, data) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(data));
+const send = (res, status, data, cookie) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(cookie ? { 'set-cookie': cookie } : {}) }).end(JSON.stringify(data));
+const visitor = req => req.headers['x-real-ip'] || 'unknown'; // set by Railway
+
+async function body(req) {
+  if (!/^application\/json/.test(req.headers['content-type'] || '')) throw new Fail(415, 'bad_request');
+  const origin = req.headers.origin;
+  if (origin && new URL(origin).host !== (req.headers['x-forwarded-host'] || req.headers.host)) throw new Fail(403, 'bad_origin');
+  const parts = []; let size = 0;
+  for await (const c of req) { size += c.length; if (size > 1_000_000) throw new Fail(413, 'too_big'); parts.push(c); }
+  let d; try { d = JSON.parse(Buffer.concat(parts)); } catch {}
+  if (!d || typeof d !== 'object') throw new Fail(400, 'bad_request');
+  return d;
+}
+async function api(req, res, path) {
+  const route = Object.hasOwn(routes, req.method + ' ' + path) && routes[req.method + ' ' + path];
+  if (!accounts || !route) return send(res, 404, { error: 'not_found' });
+  try {
+    const r = await route(req, req.method === 'POST' ? await body(req) : null, visitor(req));
+    send(res, r.status || 200, r.data, r.cookie);
+  } catch (e) {
+    if (e instanceof Fail) return send(res, e.status, { error: e.code, wait: e.wait });
+    console.error(path, e); send(res, 500, { error: 'server' });
+  }
+}
+
+await setup();
 
 http.createServer(async (req, res) => {
-  const path = req.url.split('?')[0]; req.resume();
-  if (path === '/health') return send(res, 200, { voice: !!KEY, model: MODEL });
+  const path = req.url.split('?')[0];
+  if (path.startsWith('/api/')) return api(req, res, path);
+  req.resume();
+  if (path === '/health') return send(res, 200, { voice: !!KEY, model: MODEL, accounts });
   if (path !== '/token') return send(res, 404, { error: 'Not found' });
   if (req.method !== 'POST') return send(res, 405, { error: 'Use POST' });
   const site = req.headers['sec-fetch-site'];
   if (site && site !== 'same-origin') return send(res, 403, { error: 'Open the app to use voice' });
   if (!KEY) return send(res, 503, { error: 'Voice is not set up yet: the server has no OPENAI_API_KEY.' });
-  if (!allowed(req.headers['x-real-ip'] || 'unknown')) return send(res, 429, { error: 'Voice limit reached. Try again later.' });
+  if (accounts && !await currentUser(req).catch(() => null)) return send(res, 401, { error: 'Sign in to use voice.' });
+  if (!allowed(visitor(req))) return send(res, 429, { error: 'Voice limit reached. Try again later.' });
   try {
     const r = await fetch('https://api.openai.com/v1/realtime/client_secrets', {
       method: 'POST', headers: { authorization: 'Bearer ' + KEY, 'content-type': 'application/json' }, signal: AbortSignal.timeout(20_000),
@@ -36,4 +66,4 @@ http.createServer(async (req, res) => {
     if (!r.ok) throw new Error(r.status + ' ' + (d.error?.message || ''));
     send(res, 200, { value: d.value, expires_at: d.expires_at, model: MODEL });
   } catch (e) { console.error('OpenAI', e.message); send(res, 502, { error: 'OpenAI rejected the request. Check the server log.' }); }
-}).listen(+process.env.PORT || 8080, '::', () => console.log('backend up, voice ' + (KEY ? 'on' : 'off')));
+}).listen(+process.env.PORT || 8080, '::', () => console.log('backend up, voice ' + (KEY ? 'on' : 'off') + ', accounts ' + (accounts ? 'on' : 'off')));
