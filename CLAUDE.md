@@ -23,8 +23,9 @@ Guidance for Claude Code when working in this repository.
 | `js/storage.js` | `FW.storage.load()` / `save()` |
 | `js/logic.js` | Pure functions with no DOM access: `daysLeft`, `status`, `daysLabel`, `normalize`, `scoreRecipes`, `findProduct` |
 | `js/app.js` | Rendering and event wiring (one IIFE, delegated click handler using `data-*` attributes) |
+| `js/shopping.js` | Shopping list screen. Saved separately under `fridgewise.shopping.v1`; uses `FW.app.ui` |
 
-Script load order matters: `data.js` → `storage.js` → `logic.js` → `app.js`. Everything hangs off the global `window.FW`.
+Script load order matters: `data.js` → `storage.js` → `logic.js` → `app.js` → `shopping.js`. Everything hangs off the global `window.FW`.
 
 ## Key rules (from the spec)
 - **Expiry colours (§6.3):** green when more than 3 days are left, orange at 1–3 days, red when it expires today or has already expired. The threshold is `SOON_DAYS` in `logic.js`.
