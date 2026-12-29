@@ -52,6 +52,38 @@
     render();
   }
 
+  /* ---------- Keyboard focus ---------- */
+  // Lists are rebuilt with innerHTML, which deletes the focused button. Run the rebuild through
+  // keepFocus() so focus returns to the same button, or to the nearest product if it's gone.
+  var FOCUS_KEYS = ["edit", "dec", "used", "stat", "cooked", "go", "action"];
+
+  function focusHeading() { $("#screen-heading").focus(); }
+  // A button that was just hidden can stay document.activeElement for a moment, so check it's visible.
+  function focusLost() {
+    var el = document.activeElement;
+    return !el || el === document.body || !el.getClientRects().length;
+  }
+  function byData(key, value) {
+    return $$(".screen.active [data-" + key + "]").filter(function (b) { return b.dataset[key] === value; })[0];
+  }
+
+  function keepFocus(rebuild) {
+    var old = document.activeElement;
+    var key = old && old.closest(".screen") && FOCUS_KEYS.filter(function (k) { return old.dataset[k]; })[0];
+    if (!key) return rebuild();
+    var value = old.dataset[key];
+    var row = $$(".item").indexOf(old.closest(".item"));
+    rebuild();
+    if (document.contains(old) || !focusLost()) return;
+    var target = byData(key, value);
+    if (!target && row !== -1) {
+      // −1 disappears at one unit, so stay on the same product. If it was removed, go to the next one.
+      var next = $$(".item")[Math.min(row, $$(".item").length - 1)];
+      target = byData("edit", value) || (next && next.querySelector("[data-edit]"));
+    }
+    if (target) target.focus(); else focusHeading();
+  }
+
   /* ---------- Header ---------- */
   function renderHeader() {
     var h = new Date().getHours();
@@ -113,7 +145,8 @@
     var canDec = it.unit === "units" && Number(it.qty) > 1;
     return '<div class="item ' + st + '">' +
       '<div class="item-ico" aria-hidden="true">' + emojiFor(it.name, it.category) + '</div>' +
-      '<button type="button" class="item-main" data-edit="' + it.id + '" aria-label="Edit ' + esc(it.name) + '">' +
+      '<button type="button" class="item-main" data-edit="' + it.id + '" aria-label="Edit ' +
+        esc(it.name + ", " + L.daysLabel(it.expiry) + ", " + fmtQty(it)) + '">' +
         '<div class="item-name">' + esc(it.name) + '</div>' +
         '<div class="item-meta"><span class="badge ' + st + '">' + L.daysLabel(it.expiry) + '</span><span>' + esc(fmtQty(it)) + '</span></div>' +
       '</button>' +
@@ -124,7 +157,9 @@
     '</div>';
   }
 
-  function renderFridge() {
+  function renderFridge() { keepFocus(buildFridge); }
+
+  function buildFridge() {
     renderHero();
     renderSummary();
     var q = $("#search").value.trim().toLowerCase();
@@ -197,7 +232,9 @@
     $("#chef-card").classList.toggle("ready", s.spins > 0);
   }
 
-  function renderRecipes() {
+  function renderRecipes() { keepFocus(buildRecipes); }
+
+  function buildRecipes() {
     renderChefCard();
     var results = L.scoreRecipes(state.items).filter(function (r) {
       if (recipeFilters.ready && r.missingRequired > 0) return false;
@@ -248,7 +285,7 @@
           (missChips ? '<div class="ing-label">You\'ll need</div><ul class="ing-list">' + missChips + '</ul>' : '') +
           (stapleChips ? '<div class="ing-label">Pantry basics</div><ul class="ing-list">' + stapleChips + '</ul>' : '') +
           (L.cookedToday(state.cooking, r.recipe.id)
-            ? '<button type="button" class="cooked-btn done" disabled>✅ Cooked today</button>'
+            ? '<button type="button" class="cooked-btn done" aria-disabled="true" data-cooked="' + esc(r.recipe.id) + '">✅ Cooked today</button>'
             : '<button type="button" class="cooked-btn" data-cooked="' + esc(r.recipe.id) + '">🍳 I cooked this!</button>') +
         '</div>' +
         '<details><summary>How to make it</summary><ol>' +
@@ -279,9 +316,26 @@
     if (opts && opts.focus) heading.focus();
   }
 
+  /* ---------- Sheets ---------- */
+  // Everything outside an open modal sheet is covered and can't be reached, so the message
+  // element moves into the sheet while it's open.
+  function openSheet(d) {
+    d.showModal();
+    d.appendChild($("#toast"));
+  }
+  function bindSheetClose(d) {
+    d.addEventListener("close", function () {
+      if (d.contains($("#toast"))) document.body.appendChild($("#toast"));
+      // The button that opened the sheet may have been rebuilt or hidden meanwhile.
+      if (focusLost()) ((d.id === "spin-dialog" && $(".screen.active .chef-btn")) || $("#screen-heading")).focus();
+    });
+  }
+
   /* ---------- Toast ---------- */
   function toast(msg, actionLabel, action) {
     var el = $("#toast");
+    var sheet = el.closest("dialog");
+    if (sheet && !sheet.open) document.body.appendChild(el);
     clearTimeout(undoTimer);
     el.innerHTML = '<span>' + esc(msg) + '</span>' + (actionLabel ? '<button type="button">' + esc(actionLabel) + '</button>' : '');
     el.hidden = false;
@@ -322,6 +376,7 @@
     toast(removed.name + " removed", "Undo", function () {
       state.items.splice(Math.min(i, state.items.length), 0, removed);
       persist();
+      (byData("edit", id) || $("#screen-heading")).focus();
     });
   }
 
@@ -403,7 +458,7 @@
     $("#f-delete").hidden = true;
     $("#keep-open-wrap").hidden = false;
     $("#pick-section").hidden = false;
-    dialog.showModal();
+    openSheet(dialog);
   }
 
   function openEdit(id) {
@@ -425,7 +480,7 @@
     expiryTouched = true;
     updateNameEmoji();
     markDateChip();
-    dialog.showModal();
+    openSheet(dialog);
   }
 
   function stepQty(dir) {
@@ -489,6 +544,7 @@
       var i = state.cooking.log.indexOf(entry);
       if (i !== -1) state.cooking.log.splice(i, 1);
       persist();
+      (byData("cooked", id) || $("#screen-heading")).focus();
     };
     if (s.spins > before) {
       toast("🎉 " + s.dishes + " dishes cooked. You earned a lucky spin!", "Spin now", openSpin);
@@ -528,7 +584,7 @@
     $("#spin-result").classList.remove("win");
     renderSpinSheet();
     var d = $("#spin-dialog");
-    if (!d.open) d.showModal();
+    if (!d.open) openSheet(d);
   }
 
   function spin() {
@@ -584,6 +640,7 @@
       mk("Cucumbers", 3, "units", 6, "Vegetables")
     ];
     persist();
+    focusHeading(); // the button that was just used is hidden now
     toast("Sample fridge loaded");
   }
 
@@ -753,7 +810,7 @@
       toggle.textContent = "Start talking";
       toggle.classList.add("primary"); toggle.classList.remove("danger");
       status.textContent = "Checking voice setup…";
-      vd.showModal();
+      openSheet(vd);
       FW.voice.checkAvailable().then(function (r) {
         status.textContent = r.ok ? "Tap start and talk to me" : r.reason;
         if (!r.ok) { orb.dataset.state = "error"; toggle.disabled = true; }
@@ -777,5 +834,6 @@
   bind();
   bindVoice();
   bindSpin();
+  [dialog, $("#voice-dialog"), $("#spin-dialog")].forEach(bindSheetClose);
   render();
 })();
