@@ -50,31 +50,36 @@
         <p class="lead">Check your internet connection and try again.</p>
         <button type="button" class="btn primary" id="auth-retry">Try again</button>
       </div>
+      <a class="a11y-link" href="accessibility.html">Accessibility statement</a>
     </div>
   </section>
 
+  <a class="skip-link" href="#main">Skip to main content</a>
   <div class="app">
     <header class="topbar">
       <div>
         <p class="hello" id="hello">Hello 👋</p>
-        <h1 id="screen-heading">My Fridge</h1>
+        <h1 id="screen-heading" tabindex="-1">My Fridge</h1>
       </div>
       <div class="top-actions">
+        <button type="button" class="voice-btn" id="a11y-btn" aria-label="Accessibility settings">
+          <span aria-hidden="true">♿</span>
+        </button>
         <button type="button" class="voice-btn" id="voice-btn" aria-label="Talk to the voice assistant">
           <span aria-hidden="true">🎙️</span>
         </button>
         <button type="button" class="voice-btn" id="account-btn" aria-label="My account" hidden>
           <span aria-hidden="true">👤</span>
         </button>
-        <div class="brand-mark" aria-label="FridgeWise">
+        <div class="brand-mark" role="img" aria-label="FridgeWise">
           <span aria-hidden="true">🥗</span>
         </div>
       </div>
     </header>
 
-    <main>
+    <main id="main" tabindex="-1">
       <!-- FRIDGE SCREEN -->
-      <section id="screen-fridge" class="screen active" aria-labelledby="tab-fridge">
+      <section id="screen-fridge" class="screen active" aria-label="My Fridge">
         <div id="welcome" class="banner welcome" role="note">
           <span class="welcome-heart" aria-hidden="true">❤️</span>
           <span><b>Welcome to FridgeWise!</b> Cook smart, waste less and enjoy every meal.</span>
@@ -112,7 +117,7 @@
       </section>
 
       <!-- COOK SCREEN -->
-      <section id="screen-cook" class="screen" aria-labelledby="tab-cook">
+      <section id="screen-cook" class="screen" aria-label="What to cook">
         <div id="chef-card" class="chef-card"></div>
         <p class="lead" id="cook-intro">Ranked by what you have. Food that expires soon comes first.</p>
         <div class="chips" role="group" aria-label="Filters">
@@ -141,19 +146,21 @@
           <p>Add what you need, then tick each product when you've bought it.</p>
         </div>
       </section>
+      <a class="a11y-link" href="accessibility.html">Accessibility statement</a>
     </main>
 
-    <nav class="tabbar" role="tablist" aria-label="Main">
-      <button role="tab" id="tab-fridge" class="tab active" data-screen="fridge" aria-selected="true">
+    <nav class="tabbar" aria-label="Main">
+
+      <button type="button" id="tab-fridge" class="tab active" data-screen="fridge" aria-current="page">
         <span class="tab-ico" aria-hidden="true">🧊</span><span>Fridge</span>
       </button>
-      <button role="tab" id="tab-shop" class="tab" data-screen="shop" aria-selected="false">
+      <button type="button" id="tab-shop" class="tab" data-screen="shop">
         <span class="tab-ico" aria-hidden="true">🛒</span><span>Shop</span>
       </button>
       <button type="button" class="tab-add" data-action="open-add" aria-label="Add product">
         <span aria-hidden="true">＋</span>
       </button>
-      <button role="tab" id="tab-cook" class="tab" data-screen="cook" aria-selected="false">
+      <button type="button" id="tab-cook" class="tab" data-screen="cook">
         <span class="tab-ico" aria-hidden="true">🍳</span><span>Cook</span>
       </button>
     </nav>
@@ -170,7 +177,7 @@
 
       <div id="pick-section">
         <p class="sheet-label">Tap to fill in</p>
-        <div class="tiles" id="quick-picks" aria-label="Common products"></div>
+        <div class="tiles" id="quick-picks" role="group" aria-label="Common products"></div>
       </div>
 
       <label class="field">
@@ -287,12 +294,42 @@
     </div>
   </dialog>
 
+  <!-- ACCESSIBILITY SETTINGS SHEET (saved on this device, see js/a11y.js) -->
+  <dialog id="a11y-dialog" class="sheet a11y-sheet" aria-labelledby="a11y-title">
+    <div class="a11y-wrap">
+      <div class="grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="a11y-title">Accessibility</h2>
+        <button type="button" class="icon-close" id="a11y-close" aria-label="Close">✕</button>
+      </div>
+      <div class="a11y-options" role="group" aria-label="Accessibility settings">
+        <button type="button" class="a11y-opt" role="switch" aria-checked="false" data-a11y="big">
+          <span aria-hidden="true">🔠</span><span>Larger text</span>
+        </button>
+        <button type="button" class="a11y-opt" role="switch" aria-checked="false" data-a11y="contrast">
+          <span aria-hidden="true">🌓</span><span>High contrast</span>
+        </button>
+        <button type="button" class="a11y-opt" role="switch" aria-checked="false" data-a11y="still">
+          <span aria-hidden="true">⏸️</span><span>Stop animations</span>
+        </button>
+        <button type="button" class="a11y-opt" role="switch" aria-checked="false" data-a11y="links">
+          <span aria-hidden="true">🔗</span><span>Underline links</span>
+        </button>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="btn" id="a11y-reset">Reset</button>
+        <a class="btn primary wide a11y-statement-link" href="accessibility.html">Accessibility statement</a>
+      </div>
+    </div>
+  </dialog>
+
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="js/data.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/logic.js"></script>
   <script src="js/voice.js"></script>
+  <script src="js/a11y.js"></script>
   <script src="js/app.js"></script>
   <script src="js/shopping.js"></script>
   <script src="js/account.js"></script>
