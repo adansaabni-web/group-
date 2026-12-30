@@ -269,15 +269,19 @@
     renderRecipes();
   }
 
-  function showScreen(name) {
+  function showScreen(name, opts) {
     $$(".screen").forEach(function (s) { s.classList.toggle("active", s.id === "screen-" + name); });
     $$(".tab").forEach(function (t) {
       var on = t.dataset.screen === name;
       t.classList.toggle("active", on);
-      t.setAttribute("aria-selected", on);
+      if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
     });
-    $("#screen-heading").textContent = name === "cook" ? "What to cook" : name === "shop" ? "Shopping list" : "My Fridge";
+    var heading = $("#screen-heading");
+    heading.textContent = name === "cook" ? "What to cook" : name === "shop" ? "Shopping list" : "My Fridge";
+    document.title = heading.textContent + " · FridgeWise";
     window.scrollTo(0, 0);
+    // Move focus to the new screen's heading so keyboard and screen-reader users land on it
+    if (opts && opts.focus) heading.focus();
   }
 
   /* ---------- Toast ---------- */
@@ -289,7 +293,24 @@
     if (actionLabel) {
       el.querySelector("button").onclick = function () { el.hidden = true; action(); };
     }
-    undoTimer = setTimeout(function () { el.hidden = true; }, 5000);
+    // Give enough time to reach the action (WCAG 2.2.1), and never hide while the
+    // pointer or keyboard focus is on the message.
+    var ms = actionLabel ? 10000 : 5000;
+    function hideLater() {
+      clearTimeout(undoTimer);
+      undoTimer = setTimeout(function () { el.hidden = true; }, ms);
+    }
+    function pause() { clearTimeout(undoTimer); }
+    function resume() { if (!el.hidden) hideLater(); }
+    if (!el.dataset.wired) {
+      el.dataset.wired = "1";
+      el.addEventListener("focusin", function () { el._pause(); });
+      el.addEventListener("focusout", function () { el._resume(); });
+    }
+    el._pause = pause; el._resume = resume;
+    el.onmouseenter = pause;
+    el.onmouseleave = function () { if (!el.contains(document.activeElement)) resume(); };
+    hideLater();
   }
 
   /* ---------- Item actions ---------- */
@@ -448,7 +469,7 @@
     if (!hintShown && state.items.length >= 2 && state.items.length <= 3) {
       hintShown = true;
       toast(name + " added. You can already get recipe ideas!", "Show me", function () {
-        dialog.close(); showScreen("cook");
+        dialog.close(); showScreen("cook", { focus: true });
       });
     } else {
       toast(emojiFor(name, data.category) + " " + name + " added");
@@ -535,7 +556,8 @@
     $("#spin-go").disabled = true;
     $("#wheel").style.transform = "rotate(" + wheelTurn + "deg)";
 
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var reduce = document.documentElement.classList.contains("a11y-still") ||
+      (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     setTimeout(function () {
       spinning = false;
       $("#spin-result").innerHTML = '<span class="prize-emoji" aria-hidden="true">' + prize.emoji + '</span>' +
@@ -578,11 +600,11 @@
       if (t.dataset.action === "open-add") return openAdd();
       if (t.dataset.action === "open-spin") return openSpin();
       if (t.dataset.cooked) return cookRecipe(t.dataset.cooked);
-      if (t.dataset.go) return showScreen(t.dataset.go);
+      if (t.dataset.go) return showScreen(t.dataset.go, { focus: true });
       if (t.dataset.edit) return openEdit(t.dataset.edit);
       if (t.dataset.used) return removeItem(t.dataset.used);
       if (t.dataset.dec) return decItem(t.dataset.dec);
-      if (t.dataset.screen) return showScreen(t.dataset.screen);
+      if (t.dataset.screen) return showScreen(t.dataset.screen, { focus: true });
       if (t.dataset.sort) { sortMode = t.dataset.sort; return renderFridge(); }
       if (t.dataset.stat) {
         listFilter = t.dataset.stat === "all" || listFilter === t.dataset.stat ? null : t.dataset.stat;
