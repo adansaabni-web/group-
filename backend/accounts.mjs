@@ -18,6 +18,9 @@ export async function setup() {
       id bigint generated always as identity primary key, username text not null, username_key text not null unique,
       pass_hash text not null, recovery_hash text not null, data jsonb not null default '{}', version int not null default 0,
       created_at timestamptz not null default now());
+    -- When the data last changed on the server. Stays empty for older accounts until their next save.
+    alter table fridgewise_app.users add column if not exists updated_at timestamptz;
+    alter table fridgewise_app.users alter column updated_at set default now();
     create table if not exists fridgewise_app.sessions (
       token_hash text primary key, user_id bigint not null references fridgewise_app.users(id) on delete cascade, expires_at timestamptz not null);
     create table if not exists fridgewise_app.counters (key text primary key, n int not null, resets_at timestamptz not null);`);
@@ -110,7 +113,7 @@ export const routes = {
     const u = await currentUser(req);
     if (d.user !== u.username) throw new Fail(401, 'signed_out'); // another tab switched user
     if (!plain(d.data) || !Number.isInteger(d.version)) throw new Fail(400, 'bad_request');
-    const [r] = await q('update fridgewise_app.users set data = $3, version = version + 1 where id = $1 and version = $2 returning version', [u.id, d.version, JSON.stringify(d.data)]);
+    const [r] = await q('update fridgewise_app.users set data = $3, version = version + 1, updated_at = now() where id = $1 and version = $2 returning version', [u.id, d.version, JSON.stringify(d.data)]);
     if (r) return { data: { version: r.version } };
     const n = await currentUser(req);
     return { status: 409, data: { error: 'newer', version: n.version, data: n.data } };
