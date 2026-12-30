@@ -1,15 +1,7 @@
 /* FridgeWise UI: rendering and event handling. */
 (function () {
   var L = FW.logic;
-  var state = FW.storage.load();
-  // Cooking rewards (lucky spin). Older saved data has no "cooking" field yet.
-  var ck = state.cooking && typeof state.cooking === "object" ? state.cooking : {};
-  state.cooking = {
-    log: Array.isArray(ck.log) ? ck.log : [],
-    spinsUsed: Number(ck.spinsUsed) || 0,
-    bonusSpins: Number(ck.bonusSpins) || 0,
-    prizes: Array.isArray(ck.prizes) ? ck.prizes : []
-  };
+  var state = loadState();
   var wheelTurn = 0;                // current wheel rotation in degrees
   var spinning = false;
   var listFilter = null;            // null | "orange" | "red"
@@ -22,6 +14,19 @@
 
   var $ = function (sel) { return document.querySelector(sel); };
   var $$ = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+
+  function loadState() {
+    var data = FW.storage.load();
+    // Cooking rewards (lucky spin). Older saved data has no "cooking" field yet.
+    var ck = data.cooking && typeof data.cooking === "object" ? data.cooking : {};
+    data.cooking = {
+      log: Array.isArray(ck.log) ? ck.log : [],
+      spinsUsed: Number(ck.spinsUsed) || 0,
+      bonusSpins: Number(ck.bonusSpins) || 0,
+      prizes: Array.isArray(ck.prizes) ? ck.prizes : []
+    };
+    return data;
+  }
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -272,7 +277,7 @@
       if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
     });
     var heading = $("#screen-heading");
-    heading.textContent = name === "cook" ? "What to cook" : "My Fridge";
+    heading.textContent = name === "cook" ? "What to cook" : name === "shop" ? "Shopping list" : "My Fridge";
     document.title = heading.textContent + " · FridgeWise";
     window.scrollTo(0, 0);
     // Move focus to the new screen's heading so keyboard and screen-reader users land on it
@@ -672,6 +677,7 @@
   }
 
   FW.app = {
+    ui: { esc: esc, emojiFor: emojiFor, toast: toast }, // shared with js/shopping.js
     getItems: function () { return state.items.slice(); },
     addItem: function (o) {
       var raw = String(o.name || "").trim();
@@ -699,7 +705,8 @@
       removeItem(it.id);
       return { removed: it.name };
     },
-    showScreen: showScreen
+    showScreen: showScreen,
+    reload: function () { state = loadState(); render(); }   // after js/account.js changed the saved data
   };
 
   /* ---------- Voice assistant sheet ---------- */
