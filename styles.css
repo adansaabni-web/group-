@@ -66,6 +66,8 @@ body {
 }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
+/* Browsers' default placeholder grey is below 4.5:1 on our field backgrounds */
+::placeholder { color: var(--muted); opacity: 1; }
 h1, h2, h3 { margin: 0; line-height: 1.2; }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 
@@ -118,7 +120,7 @@ main { padding: 0 16px; }
   flex-shrink: 0; display: flex; align-items: center; gap: 6px;
   background: rgba(255,255,255,.2); border-radius: 999px; padding: 6px 12px 6px 8px; font-weight: 700; font-size: 14px;
 }
-.hero-pill small { font-weight: 600; opacity: .85; }
+.hero-pill small { font-weight: 600; }
 .hero-btn {
   width: 100%; border: 0; border-radius: 14px; padding: 13px 16px; font-weight: 800; font-size: 16px;
   background: #fff; color: #14233d; display: flex; justify-content: center; align-items: center; gap: 8px;
@@ -503,6 +505,8 @@ dialog.sheet::backdrop { background: rgba(10, 20, 45, .45); }
   display: flex; gap: 14px; align-items: center; font-size: 14px; font-weight: 700;
   box-shadow: var(--shadow); max-width: calc(100vw - 32px); animation: toast-up .2s ease;
 }
+/* Inside an open sheet: at the top, so it doesn't cover the form buttons */
+dialog .toast { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
 /* Own keyframes so the slide-in keeps the translateX(-50%) centring */
 @keyframes toast-up { from { transform: translate(-50%, 40px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
 .toast button { background: none; border: 0; color: #8fbcff; font-weight: 800; }
@@ -585,6 +589,7 @@ dialog.sheet::backdrop { background: rgba(10, 20, 45, .45); }
 
 /* Larger text */
 html.a11y-big .app, html.a11y-big .auth-card, html.a11y-big dialog, html.a11y-big .toast, html.a11y-big .doc { zoom: 1.2; }
+html.a11y-big dialog .toast { zoom: 1; } /* already enlarged by the sheet */
 
 /* Underline links */
 html.a11y-links a { text-decoration: underline !important; }

@@ -4,6 +4,7 @@ A small Node server for the online version of FridgeWise. It keeps the user acco
 
 | Route | What it does |
 |---|---|
+| `GET /` | A short page that says the backend is running and links to the app |
 | `GET /health` | Says what is set up, e.g. `{ "voice": false, "accounts": true }` |
 | `POST /api/signup`, `/api/login`, `/api/logout` | Create an account, sign in, sign out |
 | `POST /api/reset` | New password, using the recovery code shown when the account was created |

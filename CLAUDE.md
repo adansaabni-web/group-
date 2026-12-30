@@ -55,7 +55,7 @@ Script load order matters: `data.js` → `storage.js` → `logic.js` → `voice.
 ## Accessibility (Israeli Standard IS 5568 = WCAG 2.0 AA, required by law)
 - **Contrast:** every text colour must reach at least **4.5:1** against its background (3:1 for large text), in both light and dark mode. The light-mode `--green`, `--orange`, `--red`, `--accent` and `--muted` were darkened for this, and `--on-red` is the text colour on a red fill. Check the ratio before changing any colour token: for example, `--accent` must also pass on `--accent-soft` (chef card).
 - **Never use colour alone:** expiry status always has a text badge too.
-- **Keyboard:** everything must be reachable and usable with Tab, Enter, Space and Esc. Use `<button>` for actions, not clickable `div`s, and never remove the `:focus-visible` outline.
+- **Keyboard:** everything must be reachable and usable with Tab, Enter, Space and Esc. Use `<button>` for actions, not clickable `div`s, and never remove the `:focus-visible` outline. Rebuild lists through `keepFocus()` so focus isn't lost, and open sheets that can show messages with `openSheet()`, which moves the toast inside them.
 - **Screen readers:**
   - every control needs an accessible name (visible text or `aria-label`)
   - decorative emoji get `aria-hidden="true"`
