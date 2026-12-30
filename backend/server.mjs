@@ -21,30 +21,8 @@ function allowed(ip) {
 const send = (res, status, data, cookie) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(cookie ? { 'set-cookie': cookie } : {}) }).end(JSON.stringify(data));
 const visitor = req => req.headers['x-real-ip'] || 'unknown'; // set by Railway
 
-// Shown when someone opens the backend's own address: there is no app here, so link to it
+// The backend's own address has no app, so GET / redirects here
 const APP = process.env.RAILWAY_ENVIRONMENT_NAME === 'dev' ? 'https://group-dev.up.railway.app' : 'https://frontend-production-6261ab13.up.railway.app';
-const HOME = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FridgeWise backend</title>
-<style>
-  :root { color-scheme: light dark; }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 18px/1.5 system-ui, sans-serif; text-align: center; }
-  main { padding: 24px; }
-  a { display: inline-block; padding: 12px 24px; border-radius: 14px; background: #1d56c0; color: #fff; font-weight: 700; text-decoration: none; }
-  a:focus-visible { outline: 3px solid CanvasText; outline-offset: 3px; }
-</style>
-</head>
-<body>
-<main>
-  <h1>FridgeWise backend is running</h1>
-  <p>This is the server behind the app. To use FridgeWise, open the app.</p>
-  <a href="${APP}">Open FridgeWise</a>
-</main>
-</body>
-</html>`;
 
 async function body(req) {
   if (!/^application\/json/.test(req.headers['content-type'] || '')) throw new Fail(415, 'bad_request');
@@ -75,7 +53,7 @@ http.createServer(async (req, res) => {
   if (path.startsWith('/api/')) return api(req, res, path);
   req.resume();
   if (path === '/health') return send(res, 200, { voice: !!KEY, model: MODEL, accounts });
-  if (path === '/' && (req.method === 'GET' || req.method === 'HEAD')) return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(HOME);
+  if (path === '/' && (req.method === 'GET' || req.method === 'HEAD')) return res.writeHead(302, { location: APP, 'cache-control': 'no-store' }).end();
   if (path !== '/token') return send(res, 404, { error: 'Not found' });
   if (req.method !== 'POST') return send(res, 405, { error: 'Use POST' });
   const site = req.headers['sec-fetch-site'];
