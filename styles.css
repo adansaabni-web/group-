@@ -278,7 +278,7 @@ details li { margin-bottom: 6px; }
 .tabbar {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 5;
   width: min(420px, calc(100% - 32px));
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  display: grid; grid-template-columns: 1fr 1fr auto 1fr; align-items: center;
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-radius: 24px; padding: 6px 8px; box-shadow: 0 10px 30px rgba(0,0,0,.14);
@@ -466,6 +466,38 @@ dialog.sheet::backdrop { background: rgba(10, 20, 45, .45); }
 }
 .prize-list small { margin-left: auto; color: var(--muted); font-weight: 600; }
 
+/* ---------- Shopping list ---------- */
+.shop-label { display: block; font-size: 14px; font-weight: 800; margin: 4px 0 6px; }
+.shop-add { display: flex; flex-wrap: wrap; gap: 8px; }
+.shop-add input {
+  flex: 1 1 120px; min-width: 0; background: var(--surface); border: 1.5px solid var(--muted); border-radius: 14px; padding: 11px 14px;
+}
+.shop-add input::placeholder { color: var(--muted); opacity: 1; }
+.shop-progress { margin: 14px 0 0; font-weight: 700; }
+.shop-progress:empty { display: none; }
+.shop-title { font-size: 16px; font-weight: 800; margin: 16px 0 8px; }
+.shop-list { list-style: none; margin: 0; padding: 0; }
+.shop-row {
+  display: flex; align-items: center; gap: 6px; margin-bottom: 8px; padding: 6px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm);
+}
+.shop-check { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-left: 6px; cursor: pointer; }
+.shop-check input { flex-shrink: 0; width: 24px; height: 24px; margin: 0; accent-color: var(--brand); }
+.shop-ico { font-size: 22px; }
+.shop-name { flex: 1 1 70px; min-width: 0; font-weight: 800; overflow-wrap: anywhere; }
+.shop-badge { font-size: 12px; font-weight: 800; padding: 2px 10px; border: 1.5px solid var(--muted); border-radius: 999px; white-space: nowrap; }
+.shop-row.is-bought { background: var(--surface-2); }
+.shop-row.is-bought .shop-name { text-decoration: line-through; }
+.shop-row.is-bought .shop-badge { background: var(--text); border-color: var(--text); color: var(--bg); }
+.shop-remove { flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; font-weight: 800; }
+.shop-clear { margin-top: 8px; }
+/* Four buttons must still fit in the tab bar at 200% zoom on a phone (about 187px) */
+@media (max-width: 300px) {
+  .tabbar { width: calc(100% - 16px); padding: 4px; }
+  .tab { min-width: 0; font-size: 11px; padding: 4px 0; }
+  .tab-add { width: 48px; height: 48px; margin: -20px 2px 0; font-size: 24px; }
+}
+
 /* ---------- Toast ---------- */
 .toast {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(100px + env(safe-area-inset-bottom)); z-index: 20;
@@ -500,6 +532,32 @@ dialog .toast { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
+/* ---------- Sign in (js/account.js) ---------- */
+.auth-wait .app, .auth-locked .app, .auth-wait .skip-link, .auth-locked .skip-link { display: none; }
+.auth { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
+.auth-card { width: 100%; max-width: 400px; }
+.auth-logo {
+  width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center; margin: 0 auto;
+  background: var(--brand-soft); font-size: 40px;
+}
+.auth-brand { text-align: center; margin: 8px 0 20px; font-weight: 800; color: var(--brand); }
+.auth-card h1 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+.auth-card input:not([type=checkbox]) {
+  width: 100%; padding: 13px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface-2); font-size: 16px;
+}
+.auth-card .btn { width: 100%; margin-top: 8px; }
+.auth-card .btn:disabled { opacity: .6; }
+.auth-stay { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 10px; font-weight: 600; }
+.auth-stay input { width: 22px; height: 22px; margin: 0; accent-color: var(--brand); }
+.auth-error { color: var(--red); font-weight: 700; margin: 4px 0; min-height: 1.45em; }
+.auth-code {
+  text-align: center; font-size: 24px; font-weight: 800; letter-spacing: .06em; user-select: all;
+  background: var(--brand-soft); border-radius: var(--radius-sm); padding: 16px 8px; margin: 0 0 12px;
+}
+.account-wrap { padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); overflow-wrap: anywhere; }
+.signed-in .brand-mark { display: none; }
+
 /* ---------- Accessibility helpers (IS 5568 / WCAG 2.0 AA) ---------- */
 .skip-link {
   position: absolute; left: 12px; top: calc(10px + env(safe-area-inset-top)); z-index: 50;
@@ -530,7 +588,7 @@ dialog .toast { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
 .a11y-statement-link { display: flex; align-items: center; justify-content: center; text-decoration: none; }
 
 /* Larger text */
-html.a11y-big .app, html.a11y-big dialog, html.a11y-big .toast, html.a11y-big .doc { zoom: 1.2; }
+html.a11y-big .app, html.a11y-big .auth-card, html.a11y-big dialog, html.a11y-big .toast, html.a11y-big .doc { zoom: 1.2; }
 html.a11y-big dialog .toast { zoom: 1; } /* already enlarged by the sheet */
 
 /* Underline links */
@@ -552,7 +610,8 @@ html.a11y-contrast .item, html.a11y-contrast .stat, html.a11y-contrast .recipe, 
 html.a11y-contrast .banner, html.a11y-contrast .search, html.a11y-contrast .chip, html.a11y-contrast .btn,
 html.a11y-contrast .icon-btn, html.a11y-contrast .ing, html.a11y-contrast .badge, html.a11y-contrast .tabbar,
 html.a11y-contrast .segmented, html.a11y-contrast .a11y-opt, html.a11y-contrast .chef-btn, html.a11y-contrast .cooked-btn,
-html.a11y-contrast .voice-btn, html.a11y-contrast dialog.sheet, html.a11y-contrast .doc .card { border: 2px solid #000 !important; }
+html.a11y-contrast .voice-btn, html.a11y-contrast .auth-card input, html.a11y-contrast .auth-code, html.a11y-contrast .shop-row, html.a11y-contrast .shop-add input,
+html.a11y-contrast dialog.sheet, html.a11y-contrast .doc .card { border: 2px solid #000 !important; }
 html.a11y-contrast .hero, html.a11y-contrast .hero.hero--alert { background: #000; color: #fff; }
 html.a11y-contrast .hero::after { display: none; }
 html.a11y-contrast .hero-pill { background: #fff; color: #000; }

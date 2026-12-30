@@ -10,8 +10,50 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <!-- Keeps the fridge hidden until js/account.js knows whether someone is signed in -->
+  <script>if (location.protocol !== "file:") document.documentElement.classList.add("auth-wait");</script>
 </head>
 <body>
+  <!-- SIGN IN (js/account.js, only on a server with accounts) -->
+  <section id="auth" class="auth" aria-label="Sign in" hidden>
+    <div class="auth-card">
+      <div class="auth-logo" aria-hidden="true">🥗</div>
+      <p class="auth-brand">FridgeWise</p>
+
+      <form id="auth-form" hidden>
+        <h1 id="auth-title">Welcome back</h1>
+        <p class="lead" id="auth-sub"></p>
+        <label class="sheet-label" for="auth-user">Username</label>
+        <input id="auth-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required>
+        <div id="auth-code-field" hidden>
+          <label class="sheet-label" for="auth-code">Recovery code</label>
+          <input id="auth-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="XXXX-XXXX-XXXX">
+        </div>
+        <label class="sheet-label" id="auth-pass-label" for="auth-pass">Password</label>
+        <input id="auth-pass" name="password" type="password" autocomplete="current-password" maxlength="200" required>
+        <label class="auth-stay"><input type="checkbox" id="auth-stay" checked> Keep me signed in on this device</label>
+        <p class="auth-error" id="auth-error" role="alert"></p>
+        <button type="submit" class="btn primary" id="auth-go">Sign in</button>
+        <button type="button" class="btn ghost" id="auth-switch">New here? Create an account</button>
+        <button type="button" class="btn ghost" id="auth-forgot">Forgot your password?</button>
+      </form>
+
+      <div id="auth-saved" hidden>
+        <h1 id="auth-saved-title" tabindex="-1">Save your recovery code</h1>
+        <p class="lead">It's the only way back in if you forget your password. Write it down or take a screenshot. We won't show it again.</p>
+        <p class="auth-code" id="auth-code-value"></p>
+        <button type="button" class="btn primary" id="auth-continue">I saved it, open my fridge</button>
+      </div>
+
+      <div id="auth-offline" hidden>
+        <h1>We can't reach your fridge</h1>
+        <p class="lead">Check your internet connection and try again.</p>
+        <button type="button" class="btn primary" id="auth-retry">Try again</button>
+      </div>
+      <a class="a11y-link" href="accessibility.html">Accessibility statement</a>
+    </div>
+  </section>
+
   <a class="skip-link" href="#main">Skip to main content</a>
   <div class="app">
     <header class="topbar">
@@ -25,6 +67,9 @@
         </button>
         <button type="button" class="voice-btn" id="voice-btn" aria-label="Talk to the voice assistant">
           <span aria-hidden="true">🎙️</span>
+        </button>
+        <button type="button" class="voice-btn" id="account-btn" aria-label="My account" hidden>
+          <span aria-hidden="true">👤</span>
         </button>
         <div class="brand-mark" role="img" aria-label="FridgeWise">
           <span aria-hidden="true">🥗</span>
@@ -82,6 +127,25 @@
         </div>
         <div id="recipe-list"></div>
       </section>
+
+      <!-- SHOPPING LIST SCREEN (js/shopping.js) -->
+      <section id="screen-shop" class="screen" aria-label="Shopping list">
+        <form id="shop-form" class="shop-form" autocomplete="off">
+          <label class="shop-label" for="shop-input">What do you need to buy?</label>
+          <div class="shop-add">
+            <input id="shop-input" list="product-suggestions" maxlength="60" required placeholder="e.g. Milk">
+            <button type="submit" class="btn primary">Add</button>
+          </div>
+        </form>
+        <p class="shop-progress" id="shop-progress" role="status"></p>
+        <div id="shop-list"></div>
+        <button type="button" class="btn shop-clear" id="shop-clear" hidden>Clear bought items</button>
+        <div id="shop-empty" class="empty" hidden>
+          <div class="empty-art" aria-hidden="true">🛒</div>
+          <h2>Your shopping list is empty</h2>
+          <p>Add what you need, then tick each product when you've bought it.</p>
+        </div>
+      </section>
       <a class="a11y-link" href="accessibility.html">Accessibility statement</a>
     </main>
 
@@ -89,6 +153,9 @@
 
       <button type="button" id="tab-fridge" class="tab active" data-screen="fridge" aria-current="page">
         <span class="tab-ico" aria-hidden="true">🧊</span><span>Fridge</span>
+      </button>
+      <button type="button" id="tab-shop" class="tab" data-screen="shop">
+        <span class="tab-ico" aria-hidden="true">🛒</span><span>Shop</span>
       </button>
       <button type="button" class="tab-add" data-action="open-add" aria-label="Add product">
         <span aria-hidden="true">＋</span>
@@ -189,6 +256,22 @@
     </div>
   </dialog>
 
+  <!-- ACCOUNT SHEET -->
+  <dialog id="account-dialog" class="sheet" aria-labelledby="account-title">
+    <div class="account-wrap">
+      <div class="grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="account-title">My account</h2>
+        <button type="button" class="icon-close" id="account-close" aria-label="Close">✕</button>
+      </div>
+      <p>Signed in as <b id="account-name"></b></p>
+      <p class="auth-error" id="account-note" role="alert"></p>
+      <div class="sheet-actions">
+        <button type="button" class="btn danger wide" id="account-out">Sign out</button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- LUCKY SPIN SHEET (rewards for cooking suggested recipes) -->
   <dialog id="spin-dialog" class="sheet spin-sheet" aria-labelledby="spin-title">
     <div class="spin-wrap">
@@ -248,5 +331,7 @@
   <script src="js/voice.js"></script>
   <script src="js/a11y.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/shopping.js"></script>
+  <script src="js/account.js"></script>
 </body>
 </html>
