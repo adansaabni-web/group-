@@ -12,49 +12,52 @@
   <link rel="stylesheet" href="styles.css">
   <!-- Keeps the fridge hidden until js/account.js knows whether someone is signed in -->
   <script>if (location.protocol !== "file:") document.documentElement.classList.add("auth-wait");</script>
+  <!-- Keeps the page hidden until js/i18n.js has put in the saved language, so English doesn't flash first -->
+  <script>try { if ((localStorage.getItem("fridgewise.lang") || "en") !== "en") document.documentElement.classList.add("lang-wait"); } catch (e) {}</script>
 </head>
 <body>
   <!-- SIGN IN (js/account.js, only on a server with accounts) -->
-  <section id="auth" class="auth" aria-label="Sign in" hidden>
+  <section id="auth" class="auth" aria-label="Sign in" data-i18n-attr="aria-label:auth.label" hidden>
     <div class="auth-card">
       <div class="auth-logo" aria-hidden="true">🥗</div>
       <p class="auth-brand">FridgeWise</p>
+      <div class="segmented lang-options" data-lang-options role="group" aria-label="Language" data-i18n-attr="aria-label:settings.language"></div>
 
       <form id="auth-form" hidden>
         <h1 id="auth-title">Welcome back</h1>
         <p class="lead" id="auth-sub"></p>
-        <label class="sheet-label" for="auth-user">Username</label>
+        <label class="sheet-label" for="auth-user" data-i18n="auth.user">Username</label>
         <input id="auth-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required>
         <div id="auth-code-field" hidden>
-          <label class="sheet-label" for="auth-code">Recovery code</label>
-          <input id="auth-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="XXXX-XXXX-XXXX">
+          <label class="sheet-label" for="auth-code" data-i18n="auth.code">Recovery code</label>
+          <input id="auth-code" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="XXXX-XXXX-XXXX">
         </div>
         <label class="sheet-label" id="auth-pass-label" for="auth-pass">Password</label>
         <input id="auth-pass" name="password" type="password" autocomplete="current-password" maxlength="200" required>
-        <label class="auth-stay"><input type="checkbox" id="auth-stay" checked> Keep me signed in on this device</label>
+        <label class="auth-stay"><input type="checkbox" id="auth-stay" checked> <span data-i18n="auth.stay">Keep me signed in on this device</span></label>
         <p class="auth-error" id="auth-error" role="alert"></p>
         <button type="submit" class="btn primary" id="auth-go">Sign in</button>
         <button type="button" class="btn ghost" id="auth-switch">New here? Create an account</button>
-        <button type="button" class="btn ghost" id="auth-forgot">Forgot your password?</button>
+        <button type="button" class="btn ghost" id="auth-forgot" data-i18n="auth.forgot">Forgot your password?</button>
       </form>
 
       <div id="auth-saved" hidden>
-        <h1 id="auth-saved-title" tabindex="-1">Save your recovery code</h1>
-        <p class="lead">It's the only way back in if you forget your password. Write it down or take a screenshot. We won't show it again.</p>
-        <p class="auth-code" id="auth-code-value"></p>
-        <button type="button" class="btn primary" id="auth-continue">I saved it, open my fridge</button>
+        <h1 id="auth-saved-title" tabindex="-1" data-i18n="auth.saved.title">Save your recovery code</h1>
+        <p class="lead" data-i18n="auth.saved.text">It's the only way back in if you forget your password. Write it down or take a screenshot. We won't show it again.</p>
+        <p class="auth-code" dir="ltr" id="auth-code-value"></p>
+        <button type="button" class="btn primary" id="auth-continue" data-i18n="auth.saved.go">I saved it, open my fridge</button>
       </div>
 
       <div id="auth-offline" hidden>
-        <h1>We can't reach your fridge</h1>
-        <p class="lead">Check your internet connection and try again.</p>
-        <button type="button" class="btn primary" id="auth-retry">Try again</button>
+        <h1 data-i18n="auth.offline.title">We can't reach your fridge</h1>
+        <p class="lead" data-i18n="auth.offline.text">Check your internet connection and try again.</p>
+        <button type="button" class="btn primary" id="auth-retry" data-i18n="auth.offline.go">Try again</button>
       </div>
-      <a class="a11y-link" href="accessibility.html">Accessibility statement</a>
+      <a class="a11y-link" href="accessibility.html" data-i18n="app.statement">Accessibility statement</a>
     </div>
   </section>
 
-  <a class="skip-link" href="#main">Skip to main content</a>
+  <a class="skip-link" href="#main" data-i18n="app.skip">Skip to main content</a>
   <div class="app">
     <header class="topbar">
       <div>
@@ -62,13 +65,13 @@
         <h1 id="screen-heading" tabindex="-1">My Fridge</h1>
       </div>
       <div class="top-actions">
-        <button type="button" class="voice-btn" id="a11y-btn" aria-label="Accessibility settings">
+        <button type="button" class="voice-btn" id="a11y-btn" aria-label="Settings: language and accessibility" data-i18n-attr="aria-label:top.settings">
           <span aria-hidden="true">♿</span>
         </button>
-        <button type="button" class="voice-btn" id="voice-btn" aria-label="Talk to the voice assistant">
+        <button type="button" class="voice-btn" id="voice-btn" aria-label="Talk to the voice assistant" data-i18n-attr="aria-label:top.voice">
           <span aria-hidden="true">🎙️</span>
         </button>
-        <button type="button" class="voice-btn" id="account-btn" aria-label="My account" hidden>
+        <button type="button" class="voice-btn" id="account-btn" aria-label="My account" data-i18n-attr="aria-label:top.account" hidden>
           <span aria-hidden="true">👤</span>
         </button>
         <div class="brand-mark" role="img" aria-label="FridgeWise">
@@ -79,39 +82,39 @@
 
     <main id="main" tabindex="-1">
       <!-- FRIDGE SCREEN -->
-      <section id="screen-fridge" class="screen active" aria-label="My Fridge">
+      <section id="screen-fridge" class="screen active" aria-label="My Fridge" data-i18n-attr="aria-label:screen.fridge">
         <div id="welcome" class="banner welcome" role="note">
           <span class="welcome-heart" aria-hidden="true">❤️</span>
-          <span><b>Welcome to FridgeWise!</b> Cook smart, waste less and enjoy every meal.</span>
-          <button type="button" class="close" aria-label="Dismiss welcome message">×</button>
+          <span><b data-i18n="welcome.title">Welcome to FridgeWise!</b> <span data-i18n="welcome.text">Cook smart, waste less and enjoy every meal.</span></span>
+          <button type="button" class="close" aria-label="Dismiss welcome message" data-i18n-attr="aria-label:welcome.close">×</button>
         </div>
         <div id="reminder" class="banner" hidden></div>
 
         <!-- Use-it-soon hero -->
         <div id="hero" class="hero"></div>
 
-        <div class="stats" id="summary" role="group" aria-label="Filter by expiry"></div>
+        <div class="stats" id="summary" role="group" aria-label="Filter by expiry" data-i18n-attr="aria-label:stats.label"></div>
 
         <!-- Monthly summary: opens the monthly statistics sheet -->
         <button type="button" class="month" id="month" data-action="open-stats" aria-haspopup="dialog" hidden>
           <span class="month-ico" aria-hidden="true">📊</span>
-          <span class="month-text"><b id="month-line"></b><span>What was used well, and what wasn’t</span></span>
+          <span class="month-text"><b id="month-line"></b><span data-i18n="stats.hint">What was used well, and what wasn’t</span></span>
           <span aria-hidden="true">›</span>
         </button>
 
         <div class="toolbar" id="toolbar">
           <label class="search">
             <span aria-hidden="true">🔍</span>
-            <input type="search" id="search" placeholder="Search your fridge" aria-label="Search products">
+            <input type="search" id="search" placeholder="Search your fridge" aria-label="Search products" data-i18n-attr="placeholder:search.placeholder; aria-label:search.label">
           </label>
-          <div class="segmented" role="group" aria-label="Sort">
-            <button type="button" data-sort="category" aria-pressed="true">Groups</button>
-            <button type="button" data-sort="expiry" aria-pressed="false">Expiry</button>
+          <div class="segmented" role="group" aria-label="Sort" data-i18n-attr="aria-label:sort.label">
+            <button type="button" data-sort="category" aria-pressed="true" data-i18n="sort.groups">Groups</button>
+            <button type="button" data-sort="expiry" aria-pressed="false" data-i18n="sort.expiry">Expiry</button>
           </div>
-          <div class="segmented places" role="group" aria-label="Filter by storage place">
-            <button type="button" data-place-filter="all" aria-pressed="true">All</button>
-            <button type="button" data-place-filter="fridge" aria-pressed="false"><span aria-hidden="true">🧊</span> Fridge</button>
-            <button type="button" data-place-filter="freezer" aria-pressed="false"><span aria-hidden="true">❄️</span> Freezer</button>
+          <div class="segmented places" role="group" aria-label="Filter by storage place" data-i18n-attr="aria-label:places.label">
+            <button type="button" data-place-filter="all" aria-pressed="true" data-i18n="places.all">All</button>
+            <button type="button" data-place-filter="fridge" aria-pressed="false"><span aria-hidden="true">🧊</span> <span data-i18n="place.fridge">Fridge</span></button>
+            <button type="button" data-place-filter="freezer" aria-pressed="false"><span aria-hidden="true">❄️</span> <span data-i18n="place.freezer">Freezer</span></button>
           </div>
         </div>
 
@@ -120,76 +123,76 @@
 
         <div id="empty-state" class="empty" hidden>
           <div class="empty-art" aria-hidden="true">🧊</div>
-          <h2>Your fridge is empty</h2>
-          <p>Add just 2–3 things you bought and you'll get a recipe idea right away.</p>
+          <h2 data-i18n="empty.title">Your fridge is empty</h2>
+          <p data-i18n="empty.text">Add just 2–3 things you bought and you'll get a recipe idea right away.</p>
           <div class="empty-actions">
-            <button class="btn primary" type="button" data-action="open-add">＋ Add products</button>
-            <button class="btn ghost" type="button" id="load-sample">Try a sample fridge</button>
+            <button class="btn primary" type="button" data-action="open-add" data-i18n="empty.add">＋ Add products</button>
+            <button class="btn ghost" type="button" id="load-sample" data-i18n="empty.sample">Try a sample fridge</button>
           </div>
         </div>
       </section>
 
       <!-- COOK SCREEN -->
-      <section id="screen-cook" class="screen" aria-label="What to cook">
+      <section id="screen-cook" class="screen" aria-label="What to cook" data-i18n-attr="aria-label:screen.cook">
         <!-- Daily Boost: kind, motivating words for the day -->
         <section id="boost-card" class="boost-card" aria-labelledby="boost-kicker">
           <div class="boost-top">
             <div class="boost-ico" id="boost-emoji" aria-hidden="true"></div>
             <div class="boost-main">
-              <h2 class="boost-kicker" id="boost-kicker">Daily Boost</h2>
+              <h2 class="boost-kicker" id="boost-kicker" data-i18n="boost.kicker">Daily Boost</h2>
               <div role="status"><b id="boost-title"></b><span id="boost-text"></span></div>
             </div>
           </div>
-          <button type="button" class="boost-next" data-action="boost-next">One more <span aria-hidden="true">💙</span></button>
+          <button type="button" class="boost-next" data-action="boost-next"><span data-i18n="boost.next">One more</span> <span aria-hidden="true">💙</span></button>
         </section>
-        <p class="lead" id="cook-intro">Ranked by what you have. Food that expires soon comes first.</p>
-        <div class="chips diet-chips" role="group" aria-label="Diet preferences">
-          <button class="chip" type="button" data-diet="vegan" aria-pressed="false"><span aria-hidden="true">🌿</span> Vegan</button>
-          <button class="chip" type="button" data-diet="gluten-free" aria-pressed="false"><span aria-hidden="true">🌾</span> Gluten-free</button>
+        <p class="lead" id="cook-intro" data-i18n="cook.intro">Ranked by what you have. Food that expires soon comes first.</p>
+        <div class="chips diet-chips" role="group" aria-label="Diet preferences" data-i18n-attr="aria-label:diet.label">
+          <button class="chip" type="button" data-diet="vegan" aria-pressed="false"><span aria-hidden="true">🌿</span> <span data-i18n="diet.vegan">Vegan</span></button>
+          <button class="chip" type="button" data-diet="gluten-free" aria-pressed="false"><span aria-hidden="true">🌾</span> <span data-i18n="diet.gluten-free">Gluten-free</span></button>
         </div>
         <p class="diet-hint" id="diet-hint" role="status"></p>
-        <div class="chips" role="group" aria-label="Filters">
-          <button class="chip" type="button" data-filter="ready" aria-pressed="false">✅ Ready now</button>
-          <button class="chip" type="button" data-filter="quick" aria-pressed="false">⏱ Under 20 min</button>
-          <button class="chip" type="button" data-filter="vegetarian" aria-pressed="false">🌱 Vegetarian</button>
+        <div class="chips" role="group" aria-label="Filters" data-i18n-attr="aria-label:filter.label">
+          <button class="chip" type="button" data-filter="ready" aria-pressed="false" data-i18n="filter.ready">✅ Ready now</button>
+          <button class="chip" type="button" data-filter="quick" aria-pressed="false" data-i18n="filter.quick">⏱ Under 20 min</button>
+          <button class="chip" type="button" data-filter="vegetarian" aria-pressed="false" data-i18n="filter.vegetarian">🌱 Vegetarian</button>
         </div>
         <div id="recipe-list"></div>
       </section>
 
       <!-- SHOPPING LIST SCREEN (js/shopping.js) -->
-      <section id="screen-shop" class="screen" aria-label="Shopping list">
+      <section id="screen-shop" class="screen" aria-label="Shopping list" data-i18n-attr="aria-label:screen.shop">
         <form id="shop-form" class="shop-form" autocomplete="off">
-          <label class="shop-label" for="shop-input">What do you need to buy?</label>
+          <label class="shop-label" for="shop-input" data-i18n="shop.label">What do you need to buy?</label>
           <div class="shop-add">
-            <input id="shop-input" list="product-suggestions" maxlength="60" required placeholder="e.g. Milk">
-            <button type="submit" class="btn primary">Add</button>
+            <input id="shop-input" list="product-suggestions" maxlength="60" required placeholder="e.g. Milk" data-i18n-attr="placeholder:shop.placeholder">
+            <button type="submit" class="btn primary" data-i18n="shop.add">Add</button>
           </div>
         </form>
         <p class="shop-progress" id="shop-progress" role="status"></p>
         <div id="shop-list"></div>
-        <button type="button" class="btn shop-clear" id="shop-clear" hidden>Clear bought items</button>
+        <button type="button" class="btn shop-clear" id="shop-clear" data-i18n="shop.clear" hidden>Clear bought items</button>
         <div id="shop-empty" class="empty" hidden>
           <div class="empty-art" aria-hidden="true">🛒</div>
-          <h2>Your shopping list is empty</h2>
-          <p>Add what you need, then tick each product when you've bought it.</p>
+          <h2 data-i18n="shop.empty">Your shopping list is empty</h2>
+          <p data-i18n="shop.emptyText">Add what you need, then tick each product when you've bought it.</p>
         </div>
       </section>
-      <a class="a11y-link" href="accessibility.html">Accessibility statement</a>
+      <a class="a11y-link" href="accessibility.html" data-i18n="app.statement">Accessibility statement</a>
     </main>
 
-    <nav class="tabbar" aria-label="Main">
+    <nav class="tabbar" aria-label="Main" data-i18n-attr="aria-label:nav.label">
 
       <button type="button" id="tab-fridge" class="tab active" data-screen="fridge" aria-current="page">
-        <span class="tab-ico" aria-hidden="true">🧊</span><span>Fridge</span>
+        <span class="tab-ico" aria-hidden="true">🧊</span><span data-i18n="nav.fridge">Fridge</span>
       </button>
       <button type="button" id="tab-shop" class="tab" data-screen="shop">
-        <span class="tab-ico" aria-hidden="true">🛒</span><span>Shop</span>
+        <span class="tab-ico" aria-hidden="true">🛒</span><span data-i18n="nav.shop">Shop</span>
       </button>
-      <button type="button" class="tab-add" data-action="open-add" aria-label="Add product">
+      <button type="button" class="tab-add" data-action="open-add" aria-label="Add product" data-i18n-attr="aria-label:app.add">
         <span aria-hidden="true">＋</span>
       </button>
       <button type="button" id="tab-cook" class="tab" data-screen="cook">
-        <span class="tab-ico" aria-hidden="true">🍳</span><span>Cook</span>
+        <span class="tab-ico" aria-hidden="true">🍳</span><span data-i18n="nav.cook">Cook</span>
       </button>
     </nav>
   </div>
@@ -200,69 +203,69 @@
       <div class="grabber" aria-hidden="true"></div>
       <div class="sheet-head">
         <h2 id="dialog-title">Add product</h2>
-        <button type="button" class="icon-close" id="f-cancel" aria-label="Close">✕</button>
+        <button type="button" class="icon-close" id="f-cancel" aria-label="Close" data-i18n-attr="aria-label:app.close">✕</button>
       </div>
 
       <div id="pick-section">
-        <p class="sheet-label">Tap to fill in</p>
-        <div class="tiles" id="quick-picks" role="group" aria-label="Common products"></div>
+        <p class="sheet-label" data-i18n="edit.pick">Tap to fill in</p>
+        <div class="tiles" id="quick-picks" role="group" aria-label="Common products" data-i18n-attr="aria-label:edit.picks"></div>
       </div>
 
       <label class="field">
-        <span class="sheet-label">Product <span class="req">(required)</span></span>
+        <span class="sheet-label"><span data-i18n="edit.name">Product</span> <span class="req" data-i18n="edit.required">(required)</span></span>
         <span class="name-row">
           <span class="name-emoji" id="name-emoji" aria-hidden="true">🛒</span>
-          <input id="f-name" name="name" list="product-suggestions" required placeholder="e.g. Cottage cheese">
+          <input id="f-name" name="name" list="product-suggestions" required placeholder="e.g. Cottage cheese" data-i18n-attr="placeholder:edit.namePlaceholder">
         </span>
         <datalist id="product-suggestions"></datalist>
       </label>
 
       <div class="field">
-        <span class="sheet-label" id="qty-label">Quantity <span class="req">(required)</span></span>
+        <span class="sheet-label" id="qty-label"><span data-i18n="edit.qty">Quantity</span> <span class="req" data-i18n="edit.required">(required)</span></span>
         <div class="qty-row" role="group" aria-labelledby="qty-label">
           <div class="stepper">
-            <button type="button" id="qty-minus" aria-label="Less">−</button>
-            <input id="f-qty" name="qty" type="number" min="0" step="any" value="1" required aria-label="Quantity">
-            <button type="button" id="qty-plus" aria-label="More">+</button>
+            <button type="button" id="qty-minus" aria-label="Less" data-i18n-attr="aria-label:edit.less">−</button>
+            <input id="f-qty" name="qty" type="number" min="0" step="any" value="1" required aria-label="Quantity" data-i18n-attr="aria-label:edit.qty">
+            <button type="button" id="qty-plus" aria-label="More" data-i18n-attr="aria-label:edit.more">+</button>
           </div>
-          <select id="f-unit" name="unit" aria-label="Unit">
-            <option value="units">units</option>
-            <option value="g">grams</option>
-            <option value="ml">ml</option>
+          <select id="f-unit" name="unit" aria-label="Unit" data-i18n-attr="aria-label:edit.unit">
+            <option value="units" data-i18n="unit.units">units</option>
+            <option value="g" data-i18n="unit.g">grams</option>
+            <option value="ml" data-i18n="unit.ml">ml</option>
           </select>
         </div>
       </div>
 
       <div class="field">
-        <span class="sheet-label">Expires <span class="req">(required)</span></span>
-        <div class="date-chips" id="date-chips" role="group" aria-label="Quick expiry">
-          <button type="button" data-days="1">Tomorrow</button>
-          <button type="button" data-days="3">3 days</button>
-          <button type="button" data-days="7">1 week</button>
-          <button type="button" data-days="14">2 weeks</button>
-          <button type="button" data-days="30">1 month</button>
+        <span class="sheet-label"><span data-i18n="edit.expires">Expires</span> <span class="req" data-i18n="edit.required">(required)</span></span>
+        <div class="date-chips" id="date-chips" role="group" aria-label="Quick expiry" data-i18n-attr="aria-label:edit.quick">
+          <button type="button" data-days="1" data-i18n="edit.day1">Tomorrow</button>
+          <button type="button" data-days="3" data-i18n="edit.day3">3 days</button>
+          <button type="button" data-days="7" data-i18n="edit.day7">1 week</button>
+          <button type="button" data-days="14" data-i18n="edit.day14">2 weeks</button>
+          <button type="button" data-days="30" data-i18n="edit.day30">1 month</button>
         </div>
-        <input id="f-expiry" name="expiry" type="date" required aria-label="Expiry date">
+        <input id="f-expiry" name="expiry" type="date" required aria-label="Expiry date" data-i18n-attr="aria-label:edit.date">
         <p class="hint" id="expiry-hint"></p>
       </div>
 
       <div class="field">
-        <span class="sheet-label" id="place-label">Storage place</span>
+        <span class="sheet-label" id="place-label" data-i18n="edit.place">Storage place</span>
         <div class="date-chips" id="place-chips" role="group" aria-labelledby="place-label">
-          <button type="button" data-place="fridge"><span aria-hidden="true">🧊</span> Fridge</button>
-          <button type="button" data-place="freezer"><span aria-hidden="true">❄️</span> Freezer</button>
+          <button type="button" data-place="fridge"><span aria-hidden="true">🧊</span> <span data-i18n="place.fridge">Fridge</span></button>
+          <button type="button" data-place="freezer"><span aria-hidden="true">❄️</span> <span data-i18n="place.freezer">Freezer</span></button>
         </div>
       </div>
 
       <label class="field">
-        <span class="sheet-label">Category</span>
+        <span class="sheet-label" data-i18n="edit.category">Category</span>
         <select id="f-category" name="category"></select>
       </label>
 
-      <label class="keep-open" id="keep-open-wrap"><input type="checkbox" id="f-keep-open" checked> Keep adding after this one</label>
+      <label class="keep-open" id="keep-open-wrap"><input type="checkbox" id="f-keep-open" checked> <span data-i18n="edit.keep">Keep adding after this one</span></label>
 
       <div class="sheet-actions">
-        <button type="button" class="btn danger" id="f-delete" hidden>Delete</button>
+        <button type="button" class="btn danger" id="f-delete" data-i18n="edit.delete" hidden>Delete</button>
         <button type="submit" class="btn primary wide" id="f-save">Add to fridge</button>
       </div>
     </form>
@@ -273,16 +276,16 @@
     <div class="confirm-wrap">
       <div class="grabber" aria-hidden="true"></div>
       <div class="sheet-head">
-        <h2 id="confirm-title">Remove “<span id="confirm-name"></span>”?</h2>
+        <h2 id="confirm-title"></h2>
       </div>
-      <p id="confirm-text">It will be removed from your <span id="confirm-place">fridge</span>. What happened to it?</p>
+      <p id="confirm-text"></p>
       <div class="sheet-actions">
-        <button type="button" class="btn primary wide" data-how="used">Used it</button>
-        <button type="button" class="btn danger wide" data-how="wasted">Thrown away</button>
+        <button type="button" class="btn primary wide" data-how="used" data-i18n="confirm.used">Used it</button>
+        <button type="button" class="btn danger wide" data-how="wasted" data-i18n="confirm.wasted">Thrown away</button>
       </div>
       <div class="sheet-actions">
-        <button type="button" class="btn wide" id="confirm-cancel" autofocus>Cancel</button>
-        <button type="button" class="btn ghost wide" data-how="none">Remove, don't count</button>
+        <button type="button" class="btn wide" id="confirm-cancel" autofocus data-i18n="app.cancel">Cancel</button>
+        <button type="button" class="btn ghost wide" data-how="none" data-i18n="confirm.none">Remove, don't count</button>
       </div>
     </div>
   </dialog>
@@ -292,19 +295,19 @@
     <div class="voice-wrap">
       <div class="grabber" aria-hidden="true"></div>
       <div class="sheet-head">
-        <h2 id="voice-title">Voice assistant</h2>
-        <button type="button" class="icon-close" id="voice-close" aria-label="Close">✕</button>
+        <h2 id="voice-title" data-i18n="voice.title">Voice assistant</h2>
+        <button type="button" class="icon-close" id="voice-close" aria-label="Close" data-i18n-attr="aria-label:app.close">✕</button>
       </div>
-      <button type="button" class="orb" id="voice-orb" data-state="idle" aria-label="Start talking"><span aria-hidden="true">🎙️</span></button>
+      <button type="button" class="orb" id="voice-orb" data-state="idle" aria-label="Start talking" data-i18n-attr="aria-label:voice.start"><span aria-hidden="true">🎙️</span></button>
       <p class="voice-status" id="voice-status" role="status" aria-live="polite">Tap start and talk to me</p>
-      <p class="voice-note" id="voice-note" hidden>Speak English, one sentence at a time. Your browser turns your speech into text, and some browsers send the audio to their own online service.</p>
+      <p class="voice-note" id="voice-note" data-i18n="voice.note" hidden>Speak English, one sentence at a time. Your browser turns your speech into text, and some browsers send the audio to their own online service.</p>
       <div class="voice-log" id="voice-log" aria-live="polite"></div>
       <div class="voice-examples" id="voice-examples">
-        <p class="sheet-label">Try saying</p>
-        <button type="button">“What can I cook in 20 minutes?”</button>
-        <button type="button">“What expires soon?”</button>
-        <button type="button">“I bought milk and 6 eggs”</button>
-        <button type="button">“I finished the tomatoes”</button>
+        <p class="sheet-label" data-i18n="voice.try">Try saying</p>
+        <button type="button" data-i18n="voice.example1">“What can I cook in 20 minutes?”</button>
+        <button type="button" data-i18n="voice.example2">“What expires soon?”</button>
+        <button type="button" data-i18n="voice.example3">“I bought milk and 6 eggs”</button>
+        <button type="button" data-i18n="voice.example4">“I finished the tomatoes”</button>
       </div>
       <div class="sheet-actions">
         <button type="button" class="btn primary wide" id="voice-toggle">Start talking</button>
@@ -317,24 +320,24 @@
     <div class="account-wrap">
       <div class="grabber" aria-hidden="true"></div>
       <div class="sheet-head">
-        <h2 id="account-title">My account</h2>
-        <button type="button" class="icon-close" id="account-close" aria-label="Close">✕</button>
+        <h2 id="account-title" data-i18n="top.account">My account</h2>
+        <button type="button" class="icon-close" id="account-close" aria-label="Close" data-i18n-attr="aria-label:app.close">✕</button>
       </div>
-      <p>Signed in as <b id="account-name"></b></p>
+      <p><span data-i18n="account.signedIn">Signed in as</span> <b id="account-name" dir="auto"></b></p>
       <p class="auth-error" id="account-note" role="alert"></p>
       <div id="account-actions">
         <div class="sheet-actions">
-          <button type="button" class="btn danger wide" id="account-out">Sign out</button>
+          <button type="button" class="btn danger wide" id="account-out" data-i18n="account.out">Sign out</button>
         </div>
         <div class="sheet-actions">
-          <button type="button" class="btn ghost wide" id="account-all">Sign out on all devices</button>
+          <button type="button" class="btn ghost wide" id="account-all" data-i18n="account.all">Sign out on all devices</button>
         </div>
       </div>
       <div id="account-confirm" role="group" aria-labelledby="account-confirm-text" hidden>
-        <p id="account-confirm-text"><b>Sign out on all devices?</b> You'll need your password to sign in again, on this device too. Your fridge stays saved in your account.</p>
+        <p id="account-confirm-text"><b data-i18n="account.allTitle">Sign out on all devices?</b> <span data-i18n="account.allText">You'll need your password to sign in again, on this device too. Your fridge stays saved in your account.</span></p>
         <div class="sheet-actions">
-          <button type="button" class="btn" id="account-all-no">Cancel</button>
-          <button type="button" class="btn danger wide" id="account-all-yes">Yes, sign out everywhere</button>
+          <button type="button" class="btn" id="account-all-no" data-i18n="app.cancel">Cancel</button>
+          <button type="button" class="btn danger wide" id="account-all-yes" data-i18n="account.allYes">Yes, sign out everywhere</button>
         </div>
       </div>
     </div>
@@ -345,43 +348,46 @@
     <div class="stats-wrap">
       <div class="grabber" aria-hidden="true"></div>
       <div class="sheet-head">
-        <h2 id="stats-title">Monthly statistics</h2>
-        <button type="button" class="icon-close" id="stats-close" aria-label="Close">✕</button>
+        <h2 id="stats-title" data-i18n="stats.title">Monthly statistics</h2>
+        <button type="button" class="icon-close" id="stats-close" aria-label="Close" data-i18n-attr="aria-label:app.close">✕</button>
       </div>
-      <div class="month-nav" role="group" aria-label="Month">
-        <button type="button" class="icon-btn" id="stats-prev" aria-label="Previous month"><span aria-hidden="true">‹</span></button>
+      <div class="month-nav" role="group" aria-label="Month" data-i18n-attr="aria-label:month.label">
+        <button type="button" class="icon-btn" id="stats-prev" aria-label="Previous month" data-i18n-attr="aria-label:stats.prev"><span aria-hidden="true">‹</span></button>
         <strong id="stats-month" role="status"></strong>
-        <button type="button" class="icon-btn" id="stats-next" aria-label="Next month"><span aria-hidden="true">›</span></button>
+        <button type="button" class="icon-btn" id="stats-next" aria-label="Next month" data-i18n-attr="aria-label:stats.next"><span aria-hidden="true">›</span></button>
       </div>
       <div id="stats-body"></div>
     </div>
   </dialog>
 
-  <!-- ACCESSIBILITY SETTINGS SHEET (saved on this device, see js/a11y.js) -->
+  <!-- SETTINGS SHEET: language (js/i18n.js) and accessibility (js/a11y.js), saved on this device -->
   <dialog id="a11y-dialog" class="sheet a11y-sheet" aria-labelledby="a11y-title">
     <div class="a11y-wrap">
       <div class="grabber" aria-hidden="true"></div>
       <div class="sheet-head">
-        <h2 id="a11y-title">Accessibility</h2>
-        <button type="button" class="icon-close" id="a11y-close" aria-label="Close">✕</button>
+        <h2 id="a11y-title" data-i18n="settings.title">Settings</h2>
+        <button type="button" class="icon-close" id="a11y-close" aria-label="Close" data-i18n-attr="aria-label:app.close">✕</button>
       </div>
-      <div class="a11y-options" role="group" aria-label="Accessibility settings">
-        <button type="button" class="a11y-opt" role="switch" aria-checked="false" data-a11y="big">
-          <span aria-hidden="true">🔠</span><span>Larger text</span>
+      <h3 class="sheet-label" id="lang-label" data-i18n="settings.language">Language</h3>
+      <div class="segmented lang-options" data-lang-options role="group" aria-labelledby="lang-label"></div>
+      <h3 class="sheet-label" id="a11y-label" data-i18n="a11y.title">Accessibility</h3>
+      <div class="a11y-options" role="group" aria-labelledby="a11y-label">
+        <button type="button" class="a11y-opt" role="switch" aria-checked="false" data-a11y="big" data-on="On" data-i18n-attr="data-on:a11y.on">
+          <span aria-hidden="true">🔠</span><span data-i18n="a11y.big">Larger text</span>
         </button>
-        <button type="button" class="a11y-opt" role="switch" aria-checked="false" data-a11y="contrast">
-          <span aria-hidden="true">🌓</span><span>High contrast</span>
+        <button type="button" class="a11y-opt" role="switch" aria-checked="false" data-a11y="contrast" data-on="On" data-i18n-attr="data-on:a11y.on">
+          <span aria-hidden="true">🌓</span><span data-i18n="a11y.contrast">High contrast</span>
         </button>
-        <button type="button" class="a11y-opt" role="switch" aria-checked="false" data-a11y="still">
-          <span aria-hidden="true">⏸️</span><span>Stop animations</span>
+        <button type="button" class="a11y-opt" role="switch" aria-checked="false" data-a11y="still" data-on="On" data-i18n-attr="data-on:a11y.on">
+          <span aria-hidden="true">⏸️</span><span data-i18n="a11y.still">Stop animations</span>
         </button>
-        <button type="button" class="a11y-opt" role="switch" aria-checked="false" data-a11y="links">
-          <span aria-hidden="true">🔗</span><span>Underline links</span>
+        <button type="button" class="a11y-opt" role="switch" aria-checked="false" data-a11y="links" data-on="On" data-i18n-attr="data-on:a11y.on">
+          <span aria-hidden="true">🔗</span><span data-i18n="a11y.links">Underline links</span>
         </button>
       </div>
       <div class="sheet-actions">
-        <button type="button" class="btn" id="a11y-reset">Reset</button>
-        <a class="btn primary wide a11y-statement-link" href="accessibility.html">Accessibility statement</a>
+        <button type="button" class="btn" id="a11y-reset" aria-label="Reset accessibility settings" data-i18n-attr="aria-label:a11y.resetLabel" data-i18n="a11y.reset">Reset</button>
+        <a class="btn primary wide a11y-statement-link" href="accessibility.html" data-i18n="app.statement">Accessibility statement</a>
       </div>
     </div>
   </dialog>
@@ -389,8 +395,13 @@
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="js/data.js"></script>
+  <script src="js/lang-en.js"></script>
+  <script src="js/lang-he.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/logic.js"></script>
+  <script src="js/voice-en.js"></script>
+  <script src="js/voice-he.js"></script>
   <script src="js/voice.js"></script>
   <script src="js/a11y.js"></script>
   <script src="js/app.js"></script>

@@ -4,7 +4,7 @@
 
 (function () {
   var KEY = "fridgewise.shopping.v1";
-  var ui = FW.app.ui;
+  var ui = FW.app.ui, t = FW.i18n.t, html = FW.i18n.html;
   var list = load();                // [{ id, name, bought }]
 
   var $ = function (sel) { return document.querySelector(sel); };
@@ -36,10 +36,10 @@
       '<label class="shop-check">' +
         '<input type="checkbox" data-shop-toggle="' + id + '"' + (it.bought ? " checked" : "") + '>' +
         '<span class="shop-ico" aria-hidden="true">' + ui.emojiFor(it.name) + '</span>' +
-        '<span class="shop-name">' + name + '</span> ' +
-        '<span class="shop-badge">' + (it.bought ? '<span aria-hidden="true">✓ </span>Bought' : 'To buy') + '</span>' +
+        '<span class="shop-name"><bdi>' + name + '</bdi></span> ' +
+        '<span class="shop-badge">' + (it.bought ? '<span aria-hidden="true">✓ </span>' + html("shop.bought") : html("shop.open")) + '</span>' +
       '</label>' +
-      '<button type="button" class="shop-remove" data-shop-remove="' + id + '" aria-label="Remove ' + name + ' from the list">✕</button>' +
+      '<button type="button" class="shop-remove" data-shop-remove="' + id + '" aria-label="' + html("shop.remove", { name: it.name }) + '">✕</button>' +
     '</li>';
   }
 
@@ -51,12 +51,12 @@
 
   function render() {
     var bought = list.filter(isBought);
-    $("#shop-list").innerHTML = section("To buy", list.filter(isOpen)) + section("Bought", bought);
+    $("#shop-list").innerHTML = section(html("shop.open"), list.filter(isOpen)) + section(html("shop.bought"), bought);
     $("#shop-empty").hidden = list.length > 0;
     $("#shop-clear").hidden = bought.length === 0;
     var progress = !list.length ? "" :
-      bought.length === list.length ? "All done! Everything is bought." :
-      bought.length + " of " + list.length + " bought";
+      bought.length === list.length ? t("shop.done") :
+      t("shop.progress", { n: bought.length, total: list.length });
     if ($("#shop-progress").textContent !== progress) $("#shop-progress").textContent = progress;
   }
 
@@ -75,11 +75,11 @@
     if (!name) return;
     name = name.charAt(0).toUpperCase() + name.slice(1);
     var same = list.filter(function (it) { return it.name.toLowerCase() === name.toLowerCase(); })[0];
-    if (same && !same.bought) return ui.toast(same.name + " is already on your list");
+    if (same && !same.bought) return ui.toast(t("shop.already", { name: same.name }));
     if (same) same.bought = false;
     else list.push({ id: uid(), name: name, bought: false });
     update();
-    ui.toast(name + (same ? " is back on your list" : " added to your list"));
+    ui.toast(t(same ? "shop.back" : "shop.added", { name: name }));
   }
 
   function toggle(id) {
@@ -99,7 +99,7 @@
     list = list.filter(function (x) { return x !== it; });
     update();
     focusItem(rows[at + 1] || rows[at - 1]);
-    ui.toast(it.name + " removed", "Undo", function () { restore(before, [it]); focusItem(id); });
+    ui.toast(t("shop.removed", { name: it.name }), t("app.undo"), function () { restore(before, [it]); focusItem(id); });
   }
 
   function clearBought() {
@@ -108,7 +108,7 @@
     list = list.filter(isOpen);
     update();
     $("#shop-input").focus();
-    ui.toast(gone.length + (gone.length === 1 ? " bought item" : " bought items") + " cleared", "Undo", function () {
+    ui.toast(t("shop.cleared", { n: gone.length }), t("app.undo"), function () {
       restore(before, gone);
       focusItem(gone[0].id);
     });
@@ -139,6 +139,7 @@
   });
   $("#shop-clear").addEventListener("click", clearBought);
 
+  FW.i18n.onChange(render);
   FW.shopping = { add: add, reload: function () { list = load(); render(); } };
   render();
 })();

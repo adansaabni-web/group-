@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Accessibility statement · FridgeWise</title>
+  <title data-i18n="statement.title">Accessibility statement · FridgeWise</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥗</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,19 +26,23 @@
     .doc hr { border: 0; border-top: 1px solid var(--border); margin: 40px 0; }
     .back { display: inline-flex; align-items: center; gap: 6px; padding: 10px 0; text-decoration: none; }
     [dir="rtl"] { text-align: right; }
+    [dir="ltr"] { text-align: left; }
+    html[dir="rtl"] .back span[aria-hidden] { display: inline-block; transform: scaleX(-1); }
   </style>
+  <script>try { if ((localStorage.getItem("fridgewise.lang") || "en") !== "en") document.documentElement.classList.add("lang-wait"); } catch (e) {}</script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to main content</a>
+  <a class="skip-link" href="#main" data-i18n="app.skip">Skip to main content</a>
   <div class="doc">
-    <a class="back" href="index.html"><span aria-hidden="true">←</span> Back to FridgeWise</a>
+    <a class="back" href="index.html"><span aria-hidden="true">←</span> <span data-i18n="statement.back">Back to FridgeWise</span></a>
     <main id="main" tabindex="-1">
-      <p class="meta"><a href="#he" lang="he">לגרסה בעברית ↓</a></p>
+      <p class="meta" id="to-he"><a href="#he" lang="he">לגרסה בעברית ↓</a></p>
+      <p class="meta" id="to-en" hidden><a href="#en" lang="en" dir="ltr">English version ↓</a></p>
 
       <!-- ================= ENGLISH ================= -->
-      <section aria-labelledby="en-title">
+      <section id="en" lang="en" dir="ltr" aria-labelledby="en-title">
         <h1 id="en-title">Accessibility statement</h1>
-        <p class="meta">Last updated: 31 December 2026</p>
+        <p class="meta">Last updated: 1 January 2027</p>
 
         <p>FridgeWise is a student group project: a web app for managing the food in your fridge, tracking expiry
           dates and suggesting recipes. We want everyone to be able to use it independently, including people with
@@ -72,11 +76,12 @@
             reduced motion, animations are turned off.</li>
           <li><b>Undo:</b> the "Undo" message stays for 10 seconds, and doesn't disappear while your mouse or
             keyboard focus is on it.</li>
-          <li><b>Accessibility settings:</b> the <b>♿ button</b> at the top of the app opens settings for
+          <li><b>Settings:</b> the <b>♿ button</b> at the top of the app opens settings for the <b>language</b>,
             <b>larger text</b>, <b>high contrast</b> (black on white with strong borders), <b>stop animations</b>
             and <b>underline links</b>. They're saved on your device and also apply to this page.</li>
-          <li><b>Language:</b> the pages are in English and declare their language, so screen readers use the right
-            voice. This statement is also available in Hebrew.</li>
+          <li><b>Language:</b> the whole app works in English and in Hebrew, with the layout running left to right or
+            right to left to match. Choose the language in the ♿ settings or on the sign-in screen. The page declares
+            its language, so screen readers use the right voice. This statement is in both languages.</li>
         </ul>
 
         <h2>How to use the app</h2>
@@ -115,13 +120,17 @@
             <li><b>Emoji inside text:</b> some symbols, such as ⏰ and ⏱, aren't hidden from screen readers and may be
               read out. <i>Alternative:</i> the text next to them gives the same information, so you can ignore
               them.</li>
-            <li><b>Voice assistant:</b> it needs speech and a microphone, understands only English, and doesn't work in
-              browsers without speech recognition. It answers in text, or by voice when the group's server has an API
+            <li><b>Names in another language:</b> product names stay exactly as you typed them when you change the app's
+              language, and aren't marked with their own language. A screen reader may read an English name with a Hebrew
+              voice, or the other way round. <i>Alternative:</i> select the product and type its name in the language you
+              prefer.</li>
+            <li><b>Voice assistant:</b> it needs speech and a microphone, understands only the language chosen in the
+              settings (English or Hebrew), and doesn't work in browsers without speech recognition. It answers in text, or by voice when the group's server has an API
               key. <i>Alternative:</i> everything it does (checking the fridge, adding or using
               items, finding recipes) can also be done with the regular buttons and forms. The conversation is also
               shown as text.</li>
             <li><b>Date picker:</b> the expiry date uses your browser's built-in date field, whose accessibility
-              depends on the browser. <i>Alternative:</i> use the quick buttons (Tomorrow, 3 days, 1 week, …) or
+              depends on the browser. It's shown in the browser's language, not the app's. <i>Alternative:</i> use the quick buttons (Tomorrow, 3 days, 1 week, …) or
               type the date.</li>
             <li><b>Font:</b> the Nunito font loads from Google Fonts. Without internet, the app uses your system
               font and works the same.</li>
@@ -132,7 +141,10 @@
         </div>
 
         <h2>How we checked</h2>
-        <p>We last checked the app on 31 December 2026 in a Chromium-based browser (like Chrome or Edge), at phone
+        <p>On 1 January 2027 we checked the English and Hebrew versions, including text contrast, cut-off text and sideways
+          scrolling, at widths from 187px to 1280px, in light mode, dark mode, high contrast and with larger text. The
+          other checks below are from 31 December 2026.</p>
+        <p>We checked the app in a Chromium-based browser (like Chrome or Edge), at phone
           width (375px), at a width that matches 200% zoom on a phone (187px) and at desktop size, in light and dark
           mode. We checked that every control has a name, measured text contrast, and tried signing in and the shopping
           list with keyboard keys. Signing in was checked on a test copy with a made-up account.</p>
@@ -148,12 +160,12 @@
         <p>We'll try to reply and fix the problem as soon as we can.</p>
       </section>
 
-      <hr>
+      <hr id="between">
 
       <!-- ================= HEBREW ================= -->
       <section id="he" lang="he" dir="rtl" aria-labelledby="he-title">
         <h1 id="he-title">הצהרת נגישות</h1>
-        <p class="meta">עודכן לאחרונה: 31 בדצמבר 2026</p>
+        <p class="meta">עודכן לאחרונה: 1 בינואר 2027</p>
 
         <p><span lang="en">FridgeWise</span> הוא פרויקט קבוצתי של סטודנטים: אפליקציית אינטרנט לניהול מוצרי המזון במקרר, מעקב אחר
           תאריכי תפוגה והצעת מתכונים. חשוב לנו שכל אחד ואחת, כולל אנשים עם מוגבלויות, יוכלו להשתמש בה באופן
@@ -165,58 +177,59 @@
         <ul>
           <li><b>מקלדת:</b> אפשר לעשות הכל באמצעות המקלדת בלבד. <span lang="en">Tab</span> עובר בין הפקדים, <span lang="en">Enter</span> או רווח מפעילים
             אותם, ו־<span lang="en">Escape</span> סוגר חלונות. הפקד שבמיקוד מסומן במסגרת ברורה.</li>
-          <li><b>דילוג לתוכן:</b> כשלוחצים <span lang="en">Tab</span>, הקישור "<span lang="en">Skip to main content</span>" מופיע ראשון.</li>
-          <li><b>מעבר בין מסכים:</b> במעבר בין המסכים <span lang="en">Fridge</span>, ‏<span lang="en">Shop</span> ו־<span lang="en">Cook</span>, המיקוד עובר לכותרת המסך החדש, וגם כותרת
+          <li><b>דילוג לתוכן:</b> כשלוחצים <span lang="en">Tab</span>, הקישור "דילוג לתוכן הראשי" מופיע ראשון.</li>
+          <li><b>מעבר בין מסכים:</b> במעבר בין המסכים "מקרר", "קניות" ו"בישול", המיקוד עובר לכותרת המסך החדש, וגם כותרת
             הדף מתעדכנת.</li>
           <li><b>קוראי מסך:</b> לכפתורים ולאייקונים יש תוויות טקסט, אימוג'י קישוטיים מוסתרים מקוראי מסך, ועדכונים
-            כמו "<span lang="en">Item removed</span>" או הפרס בגלגל המזל מוקראים.</li>
-          <li><b>טפסים:</b> בהוספת מוצר, שדות החובה מסומנים ב־"<span lang="en">(required)</span>", והמוצר והתאריך שבחרתם מסומנים גם לקוראי
+            כמו הסרה של מוצר או "מילה טובה ליום" חדשה מוקראים.</li>
+          <li><b>טפסים:</b> בהוספת מוצר, שדות החובה מסומנים ב"(חובה)", והמוצר והתאריך שבחרתם מסומנים גם לקוראי
             מסך ולא רק בצבע.</li>
           <li><b>כניסה וחשבון:</b> לכל שדה יש תווית כתובה, הדפדפן יכול למלא את שם המשתמש והסיסמה, והודעות שגיאה כתובות
             בטקסט ומסומנות כך שקוראי מסך יקריאו אותן. אין חידות תמונה (<span lang="en">CAPTCHA</span>).</li>
-          <li><b>רשימת קניות:</b> לכל מוצר יש תיבת סימון ותווית כתובה, "<span lang="en">To buy</span>" או "<span lang="en">Bought</span>". אחרי סימון או הסרה של מוצר,
-            המיקוד נשאר ברשימה, ו־"<span lang="en">Undo</span>" מחזיר את מה שהוסר.</li>
-          <li><b>צבע:</b> מצב התוקף אף פעם לא מוצג בצבע בלבד. לכל מוצר יש גם תווית כתובה, כמו "<span lang="en">Expires today</span>" או
-            "<span lang="en">3 days left</span>".</li>
+          <li><b>רשימת קניות:</b> לכל מוצר יש תיבת סימון ותווית כתובה, "לקנות" או "נקנה". אחרי סימון או הסרה של מוצר,
+            המיקוד נשאר ברשימה, ו"ביטול הפעולה" מחזיר את מה שהוסר.</li>
+          <li><b>צבע:</b> מצב התוקף אף פעם לא מוצג בצבע בלבד. לכל מוצר יש גם תווית כתובה, כמו "פג היום" או
+            "נשארו 3 ימים".</li>
           <li><b>ניגודיות:</b> יחס הניגודיות בין טקסט רגיל לרקע הוא 4.5:1 לפחות, ובטקסט גדול ומודגש, כמו בכפתורים
             הראשיים, 3:1 לפחות, במצב בהיר ובמצב כהה. במקום אחד היחס מעט נמוך יותר, והוא מפורט במגבלות הידועות. כפתורים
             מושבתים בהירים יותר.</li>
           <li><b>הגדלה:</b> אפשר להגדיל עד 200% בלי לאבד תוכן או פעולות, גם בטלפון.</li>
           <li><b>הגדרות תצוגה:</b> האפליקציה מתאימה את עצמה להגדרות המערכת של מצב כהה ושל "הפחתת תנועה". כשהתנועה
-            מופחתת, האנימציות (כולל גלגל המזל) מבוטלות.</li>
-          <li><b>ביטול פעולה:</b> הודעת "<span lang="en">Undo</span>" נשארת 10 שניות, ולא נעלמת כל עוד העכבר או המיקוד נמצאים עליה.</li>
-          <li><b>הגדרות נגישות:</b> <b>כפתור ♿</b> בראש האפליקציה פותח הגדרות של <b>טקסט גדול</b>,
+            מופחתת, האנימציות מבוטלות.</li>
+          <li><b>ביטול פעולה:</b> הודעת "ביטול הפעולה" נשארת 10 שניות, ולא נעלמת כל עוד העכבר או המיקוד נמצאים עליה.</li>
+          <li><b>הגדרות:</b> <b>כפתור ♿</b> בראש האפליקציה פותח הגדרות של <b>שפה</b>, <b>טקסט גדול</b>,
             <b>ניגודיות גבוהה</b> (שחור על לבן עם מסגרות בולטות), <b>עצירת אנימציות</b> ו<b>קו תחתון לקישורים</b>.
             ההגדרות נשמרות במכשיר שלך וחלות גם על הדף הזה.</li>
-          <li><b>שפה:</b> הדפים באנגלית ומגדירים את שפתם, כדי שקוראי מסך ישתמשו בקול הנכון. הצהרה זו קיימת גם
-            בעברית.</li>
+          <li><b>שפה:</b> כל האפליקציה פועלת בעברית ובאנגלית, וכיוון הממשק מתאים לשפה: מימין לשמאל או משמאל לימין.
+            בוחרים שפה בהגדרות ♿ או במסך הכניסה. הדף מגדיר את שפתו, כדי שקוראי מסך ישתמשו בקול הנכון. הצהרה זו כתובה
+            בשתי השפות.</li>
         </ul>
 
         <h2>דרך תפעול האפליקציה</h2>
         <ul>
           <li>באתר, קודם נכנסים לחשבון או יוצרים חשבון עם שם משתמש וסיסמה. הכפתור <b>👤</b> למעלה פותח את החשבון, ושם
             אפשר גם לצאת ממנו.</li>
-          <li>בסרגל התחתון יש ארבעה כפתורים: <b><span lang="en">Fridge</span></b> (המוצרים שלך), <b><span lang="en">Shop</span></b> (רשימת הקניות), <b>＋</b> (הוספת
-            מוצר) ו־<b><span lang="en">Cook</span></b> (רעיונות למתכונים).</li>
+          <li>בסרגל התחתון יש ארבעה כפתורים: <b>מקרר</b> (רשימת המוצרים), <b>קניות</b> (רשימת הקניות), <b>＋</b> (הוספת
+            מוצר) ו<b>בישול</b> (רעיונות למתכונים).</li>
           <li>בכל שורת מוצר יש כפתור <b>‎−1</b> (השתמשתי ביחידה אחת) וכפתור <b>✓</b> (נגמר או נזרק). בחירה
             בשם המוצר פותחת עריכה.</li>
-          <li>במסך <b><span lang="en">Shop</span></b> מקלידים מוצר ובוחרים <b><span lang="en">Add</span></b>. מסמנים אותו אחרי הקנייה, או בוחרים <b>✕</b> כדי להסיר
+          <li>במסך <b>קניות</b> מקלידים מוצר ובוחרים <b>הוספה</b>. מסמנים אותו אחרי הקנייה, או בוחרים <b>✕</b> כדי להסיר
             אותו.</li>
           <li>הכפתור <b>🎙️</b> פותח את העוזר הקולי. כל מה שהוא עושה אפשר לעשות גם בכפתורים הרגילים.</li>
         </ul>
 
-        <h2>מגבלות ידועות ודרכים חלופיות (<span lang="en">Known limitations</span>)</h2>
+        <h2>מגבלות ידועות ודרכים חלופיות</h2>
         <div class="card">
           <ul>
             <li><b>אחרי כניסה לחשבון:</b> מיקוד המקלדת לא עובר למקרר, והוא הולך לאיבוד גם כשמופיעה שגיאה אחרי בחירה
-              ב־"<span lang="en">Sign in</span>". ייתכן שקורא מסך לא יודיע שהמסך התחלף. <i>חלופה:</i> אחרי הכניסה, לחיצה אחת על <span lang="en">Tab</span> מגיעה
-              ל־"<span lang="en">Skip to main content</span>". כדי לשלוח את טופס הכניסה בלי לאבד את המקום, אפשר ללחוץ <span lang="en">Enter</span> בשדה הסיסמה.</li>
-            <li><b>מעבר בין "<span lang="en">Sign in</span>", ‏"<span lang="en">Create your account</span>" ו־"<span lang="en">Choose a new password</span>":</b> הכותרת מתחלפת, אבל המיקוד
+              ב"כניסה". ייתכן שקורא מסך לא יודיע שהמסך התחלף. <i>חלופה:</i> אחרי הכניסה, לחיצה אחת על <span lang="en">Tab</span> מגיעה
+              ל"דילוג לתוכן הראשי". כדי לשלוח את טופס הכניסה בלי לאבד את המקום, אפשר ללחוץ <span lang="en">Enter</span> בשדה הסיסמה.</li>
+            <li><b>מעבר בין "כניסה", "יצירת חשבון" ו"בחירת סיסמה חדשה":</b> הכותרת מתחלפת, אבל המיקוד
               עובר ישר לשדה שם המשתמש, ולכן ייתכן שקורא מסך לא יקריא את הכותרת החדשה. <i>חלופה:</i> לחזור לכותרת שמעל
               השדה כדי לשמוע איזה טופס פתוח.</li>
             <li><b>קוד שחזור:</b> הקוד מוצג פעם אחת בלבד, והוא הדרך היחידה להיכנס אם שכחתם את הסיסמה. <i>חלופה:</i> הקוד
               הוא טקסט רגיל, ולכן אפשר להעתיק אותו למקום בטוח או להקריא אותו לפני שממשיכים.</li>
-            <li><b>ניגודיות בכרטיס "<span lang="en">Use it soon</span>":</b> במקום שבו עיגול בהיר ברקע עובר מאחורי שם של מוצר, הניגודיות היא
+            <li><b>ניגודיות בכרטיס "כדאי להשתמש בקרוב":</b> במקום שבו עיגול בהיר ברקע עובר מאחורי שם של מוצר, הניגודיות היא
               בערך 4.4:1, מעט מתחת ל־4.5:1. <i>חלופה:</i> להפעיל <b>ניגודיות גבוהה</b> בהגדרות ♿, או לקרוא את אותו מוצר
               ותאריך ברשימה שמתחת.</li>
             <li><b>כפתורים קטנים:</b> חלק מהכפתורים, כמו ✕ לסגירת חלון וכפתורי התאריך המהירים, הם בגובה 33–36 פיקסלים,
@@ -224,14 +237,14 @@
               ואפשר גם להקליד את התאריך.</li>
             <li><b>אימוג'י בתוך טקסט:</b> חלק מהסימנים, כמו ⏰ ו־⏱, לא מוסתרים מקוראי מסך וייתכן שיוקראו. <i>חלופה:</i>
               הטקסט שלידם מוסר את אותו מידע, ואפשר להתעלם מהם.</li>
-            <li><b>עוזר קולי:</b> מחייב דיבור ומיקרופון, מבין רק אנגלית, ולא פועל בדפדפנים בלי זיהוי דיבור. הוא עונה
+            <li><b>שמות בשפה אחרת:</b> שמות המוצרים נשארים בדיוק כפי שהוקלדו גם אחרי החלפת שפה, והשפה שלהם לא מסומנת. קורא מסך
+              עשוי להקריא שם באנגלית בקול עברי, או להפך. <i>חלופה:</i> לבחור במוצר ולהקליד את השם שלו בשפה הרצויה.</li>
+            <li><b>עוזר קולי:</b> מחייב דיבור ומיקרופון, מבין רק את השפה שנבחרה בהגדרות (עברית או אנגלית), ולא פועל בדפדפנים בלי זיהוי דיבור. הוא עונה
               בטקסט, או בקול כשבשרת הקבוצה מוגדר מפתח <span lang="en">API</span>. <i>חלופה:</i> כל
               מה שהוא עושה (בדיקת המקרר, הוספה או שימוש במוצרים, חיפוש מתכונים) אפשר לעשות גם בכפתורים ובטפסים
               הרגילים. השיחה מוצגת גם כטקסט.</li>
-            <li><b>גלגל המזל:</b> הגלגל עצמו הוא אנימציה ויזואלית. <i>חלופה:</i> הפרס שזכית בו כתוב מתחת לגלגל
-              ומוקרא לקוראי מסך, ורשימת הפרסים הקודמים מוצגת כטקסט.</li>
-            <li><b>בחירת תאריך:</b> תאריך התפוגה משתמש בשדה התאריך המובנה של הדפדפן, שהנגישות שלו תלויה בדפדפן.
-              <i>חלופה:</i> כפתורי הבחירה המהירה (<span lang="en">Tomorrow</span>, <span lang="en">3 days</span>, <span lang="en">1 week</span>, …) או הקלדת התאריך.</li>
+            <li><b>בחירת תאריך:</b> תאריך התפוגה משתמש בשדה התאריך המובנה של הדפדפן, שהנגישות שלו תלויה בדפדפן. השדה מוצג בשפת הדפדפן ולא בשפת האפליקציה.
+              <i>חלופה:</i> כפתורי הבחירה המהירה (מחר, 3 ימים, שבוע, …) או הקלדת התאריך.</li>
             <li><b>גופן:</b> הגופן <span lang="en">Nunito</span> נטען מ־<span lang="en">Google Fonts</span>. בלי אינטרנט, האפליקציה משתמשת בגופן המערכת ועובדת
               באותו אופן.</li>
             <li><b>יצירת קשר:</b> כדי לדווח על בעיה ב־<span lang="en">GitHub</span> צריך חשבון חינמי, ועדיין אין לנו כתובת אחרת לפנייה.
@@ -240,7 +253,10 @@
         </div>
 
         <h2>איך בדקנו</h2>
-        <p>הבדיקה האחרונה נעשתה ב־31 בדצמבר 2026 בדפדפן מבוסס <span lang="en">Chromium</span> (כמו <span lang="en">Chrome</span> או <span lang="en">Edge</span>), ברוחב טלפון (375px),
+        <p>ב־1 בינואר 2027 בדקנו את הגרסה העברית ואת הגרסה האנגלית, כולל ניגודיות טקסט, טקסט חתוך וגלילה לצדדים, ברוחבים
+          של 187px עד 1280px, במצב בהיר, במצב כהה, בניגודיות גבוהה ועם טקסט גדול. שאר הבדיקות שמפורטות כאן הן מ־31
+          בדצמבר 2026.</p>
+        <p>האפליקציה נבדקה בדפדפן מבוסס <span lang="en">Chromium</span> (כמו <span lang="en">Chrome</span> או <span lang="en">Edge</span>), ברוחב טלפון (375px),
           ברוחב שמתאים להגדלה של 200% בטלפון (187px) ובגודל מחשב, במצב בהיר ובמצב כהה. בדקנו שלכל פקד יש שם, מדדנו את
           ניגודיות הטקסט, וניסינו את הכניסה לחשבון ואת רשימת הקניות עם מקשי המקלדת. הכניסה נבדקה בעותק בדיקה עם חשבון
           מומצא.</p>
@@ -255,8 +271,26 @@
         <p>ננסה לחזור אליכם ולתקן את הבעיה בהקדם האפשרי.</p>
       </section>
     </main>
-    <p style="margin-top:32px"><a class="back" href="index.html"><span aria-hidden="true">←</span> Back to FridgeWise</a></p>
+    <p style="margin-top:32px"><a class="back" href="index.html"><span aria-hidden="true">←</span> <span data-i18n="statement.back">Back to FridgeWise</span></a></p>
   </div>
+  <script src="js/lang-en.js"></script>
+  <script src="js/lang-he.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/a11y.js"></script>
+  <script>
+    // The version in the app's language comes first
+    (function () {
+      function get(id) { return document.getElementById(id); }
+      function order() {
+        var he = FW.i18n.lang() === "he";
+        get("main").insertBefore(get(he ? "he" : "en"), get("between"));
+        get("main").appendChild(get(he ? "en" : "he"));
+        get("to-he").hidden = he;
+        get("to-en").hidden = !he;
+      }
+      order();
+      FW.i18n.onChange(order);
+    })();
+  </script>
 </body>
 </html>

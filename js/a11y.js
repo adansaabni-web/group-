@@ -1,4 +1,4 @@
-/* FridgeWise accessibility settings + statement sheet (IS 5568 / WCAG 2.0 AA).
+/* FridgeWise settings sheet: accessibility (IS 5568 / WCAG 2.0 AA). The language buttons in it belong to js/i18n.js.
    Settings are classes on <html> (a11y-big, a11y-contrast, a11y-still, a11y-links),
    saved on this device under "fridgewise.a11y". */
 (function () {
