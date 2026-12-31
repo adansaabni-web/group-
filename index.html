@@ -131,7 +131,7 @@
 
       <!-- COOK SCREEN -->
       <section id="screen-cook" class="screen" aria-label="What to cook">
-        <!-- Daily Boost: one idea a day for using food better -->
+        <!-- Daily Boost: kind, motivating words for the day -->
         <section id="boost-card" class="boost-card" aria-labelledby="boost-kicker">
           <div class="boost-top">
             <div class="boost-ico" id="boost-emoji" aria-hidden="true"></div>
@@ -140,12 +140,7 @@
               <div role="status"><b id="boost-title"></b><span id="boost-text"></span></div>
             </div>
           </div>
-          <div class="boost-dots" id="boost-dots" aria-hidden="true"></div>
-          <p class="boost-week" id="boost-week"></p>
-          <div class="boost-actions">
-            <button type="button" class="btn primary" id="boost-done" data-action="boost-done">I did it!</button>
-            <button type="button" class="btn" id="boost-next" data-action="boost-next">Another idea</button>
-          </div>
+          <button type="button" class="boost-next" data-action="boost-next">One more <span aria-hidden="true">💙</span></button>
         </section>
         <p class="lead" id="cook-intro">Ranked by what you have. Food that expires soon comes first.</p>
         <div class="chips diet-chips" role="group" aria-label="Diet preferences">
