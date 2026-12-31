@@ -2,7 +2,8 @@
 // routes of server/serve.ps1 for the voice agent.
 // The OpenAI key stays here (OPENAI_API_KEY); the browser only gets a 10-minute key.
 import http from 'node:http';
-import { enabled as accounts, setup, routes, currentUser, Fail } from './accounts.mjs';
+import { enabled as accounts, setup, ping, routes, currentUser, Fail } from './accounts.mjs';
+import { createHealth } from './health.mjs';
 
 const KEY = (process.env.OPENAI_API_KEY || '').trim();
 const MODEL = process.env.VOICE_MODEL || 'gpt-realtime-2.1', VOICE = process.env.VOICE_NAME || 'marin';
@@ -46,13 +47,15 @@ async function api(req, res, path) {
   }
 }
 
+const health = createHealth({ voice: !!KEY, model: MODEL }, ping);
+
 await setup();
 
 http.createServer(async (req, res) => {
   const path = req.url.split('?')[0];
   if (path.startsWith('/api/')) return api(req, res, path);
   req.resume();
-  if (path === '/health') return send(res, 200, { voice: !!KEY, model: MODEL, accounts });
+  if (path === '/health') { const h = await health(); return send(res, h.status, h.data); }
   if (path === '/' && (req.method === 'GET' || req.method === 'HEAD')) return res.writeHead(302, { location: APP, 'cache-control': 'no-store' }).end();
   if (path !== '/token') return send(res, 404, { error: 'Not found' });
   if (req.method !== 'POST') return send(res, 405, { error: 'Use POST' });

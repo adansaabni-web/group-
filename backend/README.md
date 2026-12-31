@@ -5,7 +5,7 @@ A small Node server for the online version of FridgeWise. It keeps the user acco
 | Route | What it does |
 |---|---|
 | `GET /` | Redirects (302) to the app |
-| `GET /health` | Says what is set up, e.g. `{ "voice": false, "accounts": true }` |
+| `GET /health` | Says what is set up, e.g. `{ "voice": false, "model": "...", "accounts": true }`. `503` if the database doesn't answer (see [Health check](#health-check)) |
 | `POST /api/signup`, `/api/login`, `/api/logout` | Create an account, sign in, sign out |
 | `POST /api/reset` | New password, using the recovery code shown when the account was created |
 | `GET` / `POST /api/state` | Read and save the signed-in user's fridge and shopping list |
@@ -32,6 +32,27 @@ cd backend
 npm install
 npm start
 ```
+
+## Test it
+
+```bash
+cd backend
+node --test
+```
+
+The tests use a fake database, and start the server without `DATABASE_URL`, so they never touch real data.
+
+## Health check
+
+`GET /health` runs `SELECT 1` on the database and waits up to 3 seconds:
+
+| Database | Answer |
+|---|---|
+| Answers | `200` with `voice`, `model` and `accounts: true` |
+| Fails, or doesn't answer in time | `503` with `{ "error": "unavailable" }`. The reason is only in the server log. |
+| No `DATABASE_URL` | `200` with `accounts: false` |
+
+On `503` the app shows "We can't reach your fridge", or keeps working on the device's copy for someone who stayed signed in. The logic is in `health.mjs`.
 
 ## On Railway
 

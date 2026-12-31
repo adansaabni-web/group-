@@ -7,6 +7,8 @@ const DAY = 86400, STAY = 60 * DAY, SHORT = DAY / 2;
 const pool = process.env.DATABASE_URL ? new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 5 }) : null;
 if (pool) pool.on('error', e => console.error('db', e.message));
 export const enabled = !!pool;
+// For /health. query_timeout drops the connection if the database stops answering.
+export const ping = pool && (() => pool.query({ text: 'select 1', query_timeout: 3000 }));
 const q = async (text, params) => (await pool.query(text, params)).rows;
 
 // Own schema, so nothing else in the same database is touched
