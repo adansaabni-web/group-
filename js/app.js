@@ -28,6 +28,10 @@
       bonusSpins: Number(ck.bonusSpins) || 0,
       prizes: Array.isArray(ck.prizes) ? ck.prizes : []
     };
+    // Diet preferences (ids from FW.DIETS). Older saved data has no "diet" field yet.
+    data.diet = (Array.isArray(data.diet) ? data.diet : []).filter(function (id) {
+      return FW.DIETS.some(function (d) { return d.id === id; });
+    });
     return data;
   }
 
@@ -113,7 +117,7 @@
     if (!state.items.length) { el.hidden = true; return; }
     el.hidden = false;
     var soon = soonItems();
-    var ready = L.scoreRecipes(state.items).filter(function (r) { return r.missingRequired === 0; }).length;
+    var ready = L.scoreRecipes(state.items, state.diet).filter(function (r) { return r.missingRequired === 0; }).length;
 
     if (soon.length) {
       el.className = "hero hero--alert";
@@ -249,9 +253,31 @@
 
   function renderRecipes() { keepFocus(buildRecipes); }
 
+  // Tags on the recipe card, e.g. "Gluten-free without pita"
+  function dietTags(recipe) {
+    var tags = [["vegetarian", "🌱 Vegetarian"], ["meat", "🍗 Meat"], ["fish", "🐟 Fish"]].filter(function (t) {
+      return recipe.tags.indexOf(t[0]) !== -1;
+    }).map(function (t) { return t[1]; });
+    FW.DIETS.forEach(function (d) {
+      var skip = L.dietFit(recipe, d.id);
+      if (skip) tags.push(d.emoji + " " + d.label + (skip.length ? " without " + skip.join(", ") : ""));
+    });
+    return '<ul class="diet-tags" aria-label="Diet">' + tags.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("") + '</ul>';
+  }
+
+  function toggleDiet(id) {
+    var i = state.diet.indexOf(id);
+    if (i === -1) state.diet.push(id); else state.diet.splice(i, 1);
+    FW.storage.save(state, true);
+    render();
+  }
+
   function buildRecipes() {
     renderChefCard();
-    var results = L.scoreRecipes(state.items).filter(function (r) {
+    $$("[data-diet]").forEach(function (b) { b.setAttribute("aria-pressed", state.diet.indexOf(b.dataset.diet) !== -1); });
+    var hint = state.diet.indexOf("gluten-free") !== -1 ? "Always check the label: packaged food can contain gluten." : "";
+    if ($("#diet-hint").textContent !== hint) $("#diet-hint").textContent = hint;
+    var results = L.scoreRecipes(state.items, state.diet).filter(function (r) {
       if (recipeFilters.ready && r.missingRequired > 0) return false;
       if (recipeFilters.quick && r.recipe.minutes > 20) return false;
       if (recipeFilters.vegetarian && r.recipe.tags.indexOf("vegetarian") === -1) return false;
@@ -288,12 +314,12 @@
           '<div class="recipe-title">' +
             (i === 0 ? '<div class="best">⭐ Best pick today</div>' : '') +
             '<h2>' + esc(r.recipe.name) + '</h2>' +
-            '<div class="recipe-meta">⏱ ' + r.recipe.minutes + ' min' +
-              (r.recipe.tags.indexOf("vegetarian") !== -1 ? ' · 🌱 Veggie' : '') + '</div>' +
+            '<div class="recipe-meta">⏱ ' + r.recipe.minutes + ' min</div>' +
           '</div>' +
           '<div class="ring" style="--p:' + pct + '" role="img" aria-label="' + pct + '% match"><span>' + pct + '%</span></div>' +
         '</div>' +
-        '<div class="recipe-body">' +
+        '<div class="recipe-body">' + dietTags(r.recipe) +
+          (r.skip.length ? '<div class="urgent"><span aria-hidden="true">🍽️</span><span>For your diet, leave out <b>' + r.skip.map(esc).join(", ") + '</b></span></div>' : '') +
           '<div class="status-line ' + (ok ? "ok" : "miss") + '">' + status + '</div>' +
           (r.urgent.length ? '<div class="urgent"><span aria-hidden="true">⏰</span><span>Uses up <b>' + r.urgent.map(esc).join(", ") + '</b> before it goes bad</span></div>' : '') +
           '<div class="ing-label">From your fridge</div><ul class="ing-list">' + haveChips + '</ul>' +
@@ -709,6 +735,7 @@
         t.setAttribute("aria-pressed", recipeFilters[f]);
         return renderRecipes();
       }
+      if (t.dataset.diet) return toggleDiet(t.dataset.diet);
       if (t.dataset.pick) {
         $("#f-name").value = t.dataset.pick;
         return applyProductDefaults();
@@ -772,6 +799,7 @@
   FW.app = {
     ui: { esc: esc, emojiFor: emojiFor, toast: toast }, // shared with js/shopping.js
     getItems: function () { return state.items.slice(); },
+    getDiet: function () { return state.diet.slice(); },
     addItem: function (o) {
       var raw = String(o.name || "").trim();
       if (!raw) return null;

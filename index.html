@@ -126,6 +126,11 @@
       <section id="screen-cook" class="screen" aria-label="What to cook">
         <div id="chef-card" class="chef-card"></div>
         <p class="lead" id="cook-intro">Ranked by what you have. Food that expires soon comes first.</p>
+        <div class="chips diet-chips" role="group" aria-label="Diet preferences">
+          <button class="chip" type="button" data-diet="vegan" aria-pressed="false"><span aria-hidden="true">🌿</span> Vegan</button>
+          <button class="chip" type="button" data-diet="gluten-free" aria-pressed="false"><span aria-hidden="true">🌾</span> Gluten-free</button>
+        </div>
+        <p class="diet-hint" id="diet-hint" role="status"></p>
         <div class="chips" role="group" aria-label="Filters">
           <button class="chip" type="button" data-filter="ready" aria-pressed="false">✅ Ready now</button>
           <button class="chip" type="button" data-filter="quick" aria-pressed="false">⏱ Under 20 min</button>

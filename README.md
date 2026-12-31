@@ -19,6 +19,7 @@ FridgeWise is a simple web app that helps you manage the food in your fridge, ke
 | 🚦 | **Expiry colours** | 🟢 more than 3 days left · 🟠 1–3 days · 🔴 expires today or already expired |
 | ⏰ | **Use it soon** | A card at the top of the home screen shows what's about to expire, with a button to cook with it. |
 | 🍳 | **What Should I Cook Today?** | Recipes ranked by how well they match your fridge, with a match %, what you have ✓ and what you still need. |
+| 🌿 | **Diet preferences** | Choose Vegan or Gluten-free on the Cook screen. Every recipe has diet tags, and the card says which optional ingredients to leave out. |
 | 🎯 | **Expiring-first priority** | Recipes that use soon-to-expire food get a boost. Expired food is never suggested. |
 | ✅ | **One-tap updates** | **−1** marks one unit as used, **✓** removes a product (with Undo), and tapping a product opens it for editing. |
 | 🔎 | **Filters** | Ready now (nothing missing) · Under 20 min · Vegetarian |
