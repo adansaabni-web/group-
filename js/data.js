@@ -216,15 +216,20 @@ FW.RECIPES = [
     steps: ["Blanch broccoli florets 3 min.", "Place in a dish, pour over cream (or milk + egg), top with cheese.", "Bake at 200°C for 15–20 min."] }
 ];
 
-/* Lucky spin prizes. Cooking suggested recipes earns spins (see FW.logic.cookStats).
-   Prizes are small, fun self-rewards. "spin: true" gives an extra spin. Keep 8 so each slice is 45°. */
-FW.SPIN_PRIZES = [
-  { emoji: "🏅", label: "Chef badge", text: "You earned the Chef badge. Wear it with pride!" },
-  { emoji: "🍰", label: "Dessert treat", text: "Treat yourself to a dessert tonight. You cooked for it!" },
-  { emoji: "🎵", label: "DJ tonight", text: "You choose the music for the next dinner." },
-  { emoji: "🎁", label: "Free spin", text: "Lucky you: an extra spin!", spin: true },
-  { emoji: "🧽", label: "No dishes", text: "Someone else does the dishes this time." },
-  { emoji: "🌶️", label: "Spice quest", text: "Challenge: cook your next dish with a spice you've never tried." },
-  { emoji: "👑", label: "Kitchen star", text: "You're the Kitchen Star of the week!" },
-  { emoji: "☕", label: "Coffee break", text: "Take a cosy coffee or tea break. You deserve it." }
+/* Daily Boost: one small idea a day for using food better. Ideas about the user's own fridge come
+   first (see boosts() in logic.js), then these. Keep them short, kind and safe to follow. */
+FW.BOOSTS = [
+  { emoji: "🍳", title: "Cook without shopping", text: "Make one meal today only from what you already have." },
+  { emoji: "👀", title: "Look before you shop", text: "Open your fridge list before you go to the store. You may have more than you think." },
+  { emoji: "🗓️", title: "Plan three dinners", text: "Pick three dinners for this week and buy only what's missing." },
+  { emoji: "↔️", title: "First to expire, first in line", text: "Move the food that expires first to the front of the shelf." },
+  { emoji: "🍞", title: "Save the bread", text: "Bread freezes well. Freeze the slices you won't eat in time." },
+  { emoji: "🍲", title: "Cook once, eat twice", text: "Make a double portion and keep half in the fridge for tomorrow." },
+  { emoji: "📝", title: "Write it down now", text: "Add what's missing to your shopping list while you remember." },
+  { emoji: "🥕", title: "Give soft vegetables a chance", text: "Vegetables that are only a little soft are great in soup or sauce." },
+  { emoji: "✨", title: "Try something new", text: "Choose a recipe here that you've never cooked before." },
+  { emoji: "🧹", title: "One-minute update", text: "Remove what's gone and add what's new, so your fridge list stays right." },
+  { emoji: "🛒", title: "Buy a little less", text: "Choose the smaller pack of something you don't always finish." },
+  { emoji: "🥗", title: "Mix a colourful salad", text: "Use up the last vegetables in one big salad." },
+  { emoji: "🤝", title: "Share the extra", text: "Made too much? Offer a portion to a friend or a neighbour." }
 ];

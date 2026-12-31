@@ -131,7 +131,22 @@
 
       <!-- COOK SCREEN -->
       <section id="screen-cook" class="screen" aria-label="What to cook">
-        <div id="chef-card" class="chef-card"></div>
+        <!-- Daily Boost: one idea a day for using food better -->
+        <section id="boost-card" class="boost-card" aria-labelledby="boost-kicker">
+          <div class="boost-top">
+            <div class="boost-ico" id="boost-emoji" aria-hidden="true"></div>
+            <div class="boost-main">
+              <h2 class="boost-kicker" id="boost-kicker">Daily Boost</h2>
+              <div role="status"><b id="boost-title"></b><span id="boost-text"></span></div>
+            </div>
+          </div>
+          <div class="boost-dots" id="boost-dots" aria-hidden="true"></div>
+          <p class="boost-week" id="boost-week"></p>
+          <div class="boost-actions">
+            <button type="button" class="btn primary" id="boost-done" data-action="boost-done">I did it!</button>
+            <button type="button" class="btn" id="boost-next" data-action="boost-next">Another idea</button>
+          </div>
+        </section>
         <p class="lead" id="cook-intro">Ranked by what you have. Food that expires soon comes first.</p>
         <div class="chips diet-chips" role="group" aria-label="Diet preferences">
           <button class="chip" type="button" data-diet="vegan" aria-pressed="false"><span aria-hidden="true">🌿</span> Vegan</button>
@@ -327,28 +342,6 @@
           <button type="button" class="btn danger wide" id="account-all-yes">Yes, sign out everywhere</button>
         </div>
       </div>
-    </div>
-  </dialog>
-
-  <!-- LUCKY SPIN SHEET (rewards for cooking suggested recipes) -->
-  <dialog id="spin-dialog" class="sheet spin-sheet" aria-labelledby="spin-title">
-    <div class="spin-wrap">
-      <div class="grabber" aria-hidden="true"></div>
-      <div class="sheet-head">
-        <h2 id="spin-title">Lucky spin</h2>
-        <button type="button" class="icon-close" id="spin-close" aria-label="Close">✕</button>
-      </div>
-      <p class="spin-sub" id="spin-sub"></p>
-      <div class="wheel-box">
-        <div class="wheel-pointer" aria-hidden="true"></div>
-        <div class="wheel" id="wheel" aria-hidden="true"></div>
-        <div class="wheel-hub" aria-hidden="true">🍳</div>
-      </div>
-      <div class="spin-result" id="spin-result" role="status" aria-live="polite"></div>
-      <div class="sheet-actions">
-        <button type="button" class="btn primary wide" id="spin-go">Spin!</button>
-      </div>
-      <div id="prize-history"></div>
     </div>
   </dialog>
 
