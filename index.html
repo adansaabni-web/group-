@@ -92,6 +92,18 @@
 
         <div class="stats" id="summary" role="group" aria-label="Filter by expiry"></div>
 
+        <!-- Monthly summary: what was used and what was thrown away -->
+        <details class="month" id="month" hidden>
+          <summary><span><span aria-hidden="true">📊</span> <span id="month-line"></span></span></summary>
+          <div class="month-body">
+            <div class="segmented" role="group" aria-label="Month">
+              <button type="button" data-month="0" aria-pressed="true">This month</button>
+              <button type="button" data-month="-1" aria-pressed="false">Last month</button>
+            </div>
+            <div id="month-stats"></div>
+          </div>
+        </details>
+
         <div class="toolbar" id="toolbar">
           <label class="search">
             <span aria-hidden="true">🔍</span>
@@ -251,6 +263,25 @@
     </form>
   </dialog>
 
+  <!-- DELETE CONFIRMATION (opens on top of the edit sheet) -->
+  <dialog id="confirm-dialog" class="sheet" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <div class="confirm-wrap">
+      <div class="grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="confirm-title">Remove “<span id="confirm-name"></span>”?</h2>
+      </div>
+      <p id="confirm-text">It will be removed from your <span id="confirm-place">fridge</span>. What happened to it?</p>
+      <div class="sheet-actions">
+        <button type="button" class="btn primary wide" data-how="used">Used it</button>
+        <button type="button" class="btn danger wide" data-how="wasted">Thrown away</button>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="btn wide" id="confirm-cancel" autofocus>Cancel</button>
+        <button type="button" class="btn ghost wide" data-how="none">Remove, don't count</button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- VOICE ASSISTANT SHEET -->
   <dialog id="voice-dialog" class="sheet voice-sheet" aria-labelledby="voice-title">
     <div class="voice-wrap">
@@ -259,8 +290,9 @@
         <h2 id="voice-title">Voice assistant</h2>
         <button type="button" class="icon-close" id="voice-close" aria-label="Close">✕</button>
       </div>
-      <div class="orb" id="voice-orb" data-state="idle" aria-hidden="true"><span>🎙️</span></div>
+      <button type="button" class="orb" id="voice-orb" data-state="idle" aria-label="Start talking"><span aria-hidden="true">🎙️</span></button>
       <p class="voice-status" id="voice-status" role="status" aria-live="polite">Tap start and talk to me</p>
+      <p class="voice-note" id="voice-note" hidden>Speak English, one sentence at a time. Your browser turns your speech into text, and some browsers send the audio to their own online service.</p>
       <div class="voice-log" id="voice-log" aria-live="polite"></div>
       <div class="voice-examples" id="voice-examples">
         <p class="sheet-label">Try saying</p>

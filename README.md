@@ -21,7 +21,8 @@ FridgeWise is a simple web app that helps you manage the food in your fridge, ke
 | 🍳 | **What Should I Cook Today?** | Recipes ranked by how well they match your fridge, with a match %, what you have ✓ and what you still need. |
 | 🌿 | **Diet preferences** | Choose Vegan or Gluten-free on the Cook screen. Every recipe has diet tags, and the card says which optional ingredients to leave out. |
 | 🎯 | **Expiring-first priority** | Recipes that use soon-to-expire food get a boost. Expired food is never suggested. |
-| ✅ | **One-tap updates** | **−1** marks one unit as used, **✓** removes a product (with Undo), and tapping a product opens it for editing. |
+| ✅ | **One-tap updates** | **−1** marks one unit as used, **✓** removes a product (it asks first, and you can Undo), and tapping a product opens it for editing. |
+| 📊 | **Monthly summary** | When you remove a product, choose whether you used it or threw it away. The home screen shows how much was used this month and last month. |
 | 🔎 | **Filters** | Ready now (nothing missing) · Under 20 min · Vegetarian |
 | 🛒 | **Shopping list** | Write down what you need and tick each product when you've bought it. Bought products get a ✓ **Bought** label and move to the bottom. |
 | 👤 | **Accounts** | On the online version you sign in with a username and password, and your fridge and shopping list open on any device. |
