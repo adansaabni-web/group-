@@ -40,11 +40,11 @@ Script load order matters: `data.js` → `storage.js` → `logic.js` → `voice.
 - **Retention ideas (§7.3):** autocomplete with default expiry dates, a recipe hint after 2–3 items, one-tap ✓ / −1 with Undo, and a gentle reminder after 3 days without updates. Keep these when changing the UI.
 
 ## Design system ("fresh & friendly")
-- **Palette:** pink & blue — white background (`--bg`) and cards, pink brand (`--brand`), blue accent (`--accent`). Status colours are `--green`, `--orange`, `--red`, each with a `-soft` tint. Always use the variables, never raw colours, so dark mode keeps working.
+- **Palette:** clean white & blue — soft off-white background (`--bg` #F8FAFC), white cards with a thin outline (part of the shadow variables), blue brand (`--brand` #0284C7). White on `--brand` is only 4.1:1, so use it for borders and for buttons with bold text of 19px or more; for small text, and fills behind small text, use `--brand-text`. Status colours (teal, amber, red) are `--green`, `--orange`, `--red`, each with a `-soft` tint. Always use the variables, never raw colours, so dark mode keeps working.
 - **Shape:** rounded corners (`--radius` 20px, `--radius-sm` 14px), soft shadows (`--shadow`, `--shadow-sm`), Nunito at weights 600–800.
 - **Icons:** emoji only. Use `emojiFor(name, category)` in `app.js`, which falls back from product to category to 🛒. Give every new product or recipe an emoji in the maps in `data.js`.
 - **Patterns:**
-  - Home screen hero card: deep pink-to-navy gradient (`hero--alert`) when items expire within 3 days, `--brand` to `--accent` otherwise. Its button opens the Cook screen.
+  - Home screen hero card: deep blue-to-navy gradient (`hero--alert`) when items expire within 3 days, a lighter blue one otherwise. Its button opens the Cook screen.
   - Product rows: emoji tile with a status dot, a badge, and −1 / ✓ actions.
   - Add/edit form: a bottom sheet with tap-to-fill tiles, a quantity stepper and quick expiry chips.
   - Recipe cards: emoji, match ring (`.ring` with `--p`), have/need chip lists, and collapsible steps.
