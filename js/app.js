@@ -2,8 +2,7 @@
 (function () {
   var L = FW.logic;
   var state = loadState();
-  var wheelTurn = 0;                // current wheel rotation in degrees
-  var spinning = false;
+  var boostSkip = 0;                // how many times "Another idea" was tapped
   var listFilter = null;            // null | "orange" | "red"
   var placeFilter = null;           // null | "fridge" | "freezer"
   var sortMode = "category";        // "category" | "expiry"
@@ -22,14 +21,11 @@
 
   function loadState() {
     var data = FW.storage.load();
-    // Cooking rewards (lucky spin). Older saved data has no "cooking" field yet.
+    // Cooked dishes. Older saved data has no "cooking" field, or also has lucky spin fields (kept, not used).
     var ck = data.cooking && typeof data.cooking === "object" ? data.cooking : {};
-    data.cooking = {
-      log: Array.isArray(ck.log) ? ck.log : [],
-      spinsUsed: Number(ck.spinsUsed) || 0,
-      bonusSpins: Number(ck.bonusSpins) || 0,
-      prizes: Array.isArray(ck.prizes) ? ck.prizes : []
-    };
+    data.cooking = Object.assign({}, ck, { log: Array.isArray(ck.log) ? ck.log : [] });
+    // Daily Boost: the days it was done, [{ id: date, title }]. Older saved data has none.
+    if (!Array.isArray(data.boosts)) data.boosts = [];
     // Products that were used or thrown away, for the monthly summary. Older saved data has none.
     if (!Array.isArray(data.removed)) data.removed = [];
     // Diet preferences (ids from FW.DIETS). Older saved data has no "diet" field yet.
@@ -46,11 +42,6 @@
   }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-  function fmtDate(iso) {
-    if (!iso) return "";
-    var p = iso.split("-").map(Number);
-    return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-  }
   function fmtQty(it) {
     var u = it.unit === "units" ? (Number(it.qty) === 1 ? "unit" : "units") : it.unit;
     return it.qty + " " + u;
@@ -302,27 +293,45 @@
     return '<li class="ing ' + cls + '">' + esc(label) + '</li>';
   }
 
-  // Chef rewards card at the top of the Cook screen: every few cooked dishes earn a lucky spin.
-  function renderChefCard() {
-    var s = L.cookStats(state.cooking);
-    var dots = "";
-    var filled = s.spins && !s.progress ? s.perSpin : s.progress; // a full bar right after earning a spin
-    for (var i = 0; i < s.perSpin; i++) dots += '<i class="' + (i < filled ? "on" : "") + '"></i>';
-    var left = s.perSpin - s.progress;
-    $("#chef-card").innerHTML =
-      '<div class="chef-top">' +
-        '<div class="chef-ico" aria-hidden="true">🎡</div>' +
-        '<div class="chef-text">' +
-          '<div class="chef-kicker">Cook &amp; win</div>' +
-          '<b>' + (s.dishes ? s.dishes + ' dish' + (s.dishes > 1 ? 'es' : '') + ' cooked' : 'Cook a recipe to start') + '</b>' +
-          '<span>' + (s.spins ? 'You have ' + s.spins + ' spin' + (s.spins > 1 ? 's' : '') + ' ready!' :
-            left + ' more dish' + (left > 1 ? 'es' : '') + ' to your next lucky spin') + '</span>' +
-        '</div>' +
-      '</div>' +
-      '<div class="chef-dots" role="img" aria-label="' + s.progress + ' of ' + s.perSpin + ' dishes to the next spin">' + dots + '</div>' +
-      '<button type="button" class="chef-btn" data-action="open-spin">' +
-        (s.spins ? '🎡 Spin the wheel (' + s.spins + ')' : '🎡 See the prizes') + '</button>';
-    $("#chef-card").classList.toggle("ready", s.spins > 0);
+  /* ---------- Daily Boost: one idea a day for using food better ---------- */
+  function renderBoost() {
+    var today = L.todayISO(), all = L.boosts(state.items, state.removed), b = all[boostSkip % all.length], count = 0, dots = "";
+    var done = state.boosts.filter(function (d) { return d.id === today; })[0];
+    // Only changed text is written, so screen readers don't hear the same idea again
+    function put(sel, text) { if ($(sel).textContent !== text) $(sel).textContent = text; }
+    put("#boost-emoji", done ? "🎉" : b.emoji);
+    put("#boost-title", done ? "Well done!" : b.title);
+    put("#boost-text", done ? "You did it: " + done.title + ". A new boost is waiting for you tomorrow." : b.text);
+    for (var i = 6; i >= 0; i--) {
+      var on = state.boosts.some(function (d) { return d.id === L.addDays(-i); });
+      if (on) count++;
+      dots += '<i class="' + (on ? "on" : "") + '"></i>';
+    }
+    $("#boost-dots").innerHTML = dots;
+    put("#boost-week", count ? "Done on " + count + " of the last 7 days" : "Do your first boost this week");
+    $("#boost-card").classList.toggle("done", !!done);
+    $("#boost-done").setAttribute("aria-disabled", !!done);
+    put("#boost-done", done ? "✓ Done today" : "I did it!");
+    $("#boost-next").hidden = !!done;
+  }
+
+  function doBoost() {
+    var today = L.todayISO(), all = L.boosts(state.items, state.removed), monthAgo = L.addDays(-31);
+    if (state.boosts.some(function (d) { return d.id === today; })) return;
+    state.boosts = state.boosts.filter(function (d) { return d.id >= monthAgo; })
+      .concat({ id: today, title: all[boostSkip % all.length].title });
+    saveBoosts();
+    toast("🎉 Great job!", "Undo", function () {
+      state.boosts = state.boosts.filter(function (d) { return d.id !== today; });
+      saveBoosts();
+      $("#boost-done").focus();
+    });
+  }
+
+  // A boost doesn't change the fridge, so "last updated" stays
+  function saveBoosts() {
+    FW.storage.save(state, true);
+    render();
   }
 
   function renderRecipes() { keepFocus(buildRecipes); }
@@ -347,7 +356,7 @@
   }
 
   function buildRecipes() {
-    renderChefCard();
+    renderBoost();
     $$("[data-diet]").forEach(function (b) { b.setAttribute("aria-pressed", state.diet.indexOf(b.dataset.diet) !== -1); });
     var hint = state.diet.indexOf("gluten-free") !== -1 ? "Always check the label: packaged food can contain gluten." : "";
     if ($("#diet-hint").textContent !== hint) $("#diet-hint").textContent = hint;
@@ -442,7 +451,7 @@
     d.addEventListener("close", function () {
       if (d.contains($("#toast"))) document.body.appendChild($("#toast"));
       // The button that opened the sheet may have been rebuilt or hidden meanwhile.
-      if (focusLost()) ((d.id === "spin-dialog" && $(".screen.active .chef-btn")) || $("#screen-heading")).focus();
+      if (focusLost()) $("#screen-heading").focus();
     });
   }
 
@@ -693,99 +702,20 @@
     }
   }
 
-  /* ---------- Cook & win: lucky spin ---------- */
-  // A suggested recipe counts once per day, so tapping twice doesn't farm spins.
+  /* ---------- Cooked dishes ---------- */
+  // A suggested recipe counts once per day.
   function cookRecipe(id) {
     if (L.cookedToday(state.cooking, id)) return;
-    var before = L.cookStats(state.cooking).spins;
     var entry = { id: id, date: L.todayISO() };
     state.cooking.log.push(entry);
     persist();
-    var s = L.cookStats(state.cooking);
-    var undo = function () {
+    var cooked = L.monthStats([], 0, state.cooking).cooked;
+    toast("👩‍🍳 Nice cooking! " + cooked + (cooked === 1 ? " dish" : " dishes") + " this month", "Undo", function () {
       var i = state.cooking.log.indexOf(entry);
       if (i !== -1) state.cooking.log.splice(i, 1);
       persist();
       (byData("cooked", id) || $("#screen-heading")).focus();
-    };
-    if (s.spins > before) {
-      toast("🎉 " + s.dishes + " dishes cooked. You earned a lucky spin!", "Spin now", openSpin);
-    } else {
-      toast("👩‍🍳 Nice cooking! " + s.progress + "/" + s.perSpin + " to your next spin", "Undo", undo);
-    }
-  }
-
-  function buildWheel() {
-    var n = FW.SPIN_PRIZES.length, slice = 360 / n;
-    $("#wheel").innerHTML = FW.SPIN_PRIZES.map(function (p, i) {
-      return '<span class="wheel-label" style="--a:' + (i * slice + slice / 2) + 'deg">' +
-        '<b>' + p.emoji + '</b><small>' + esc(p.label) + '</small></span>';
-    }).join("");
-  }
-
-  function renderSpinSheet() {
-    var s = L.cookStats(state.cooking);
-    $("#spin-sub").textContent = s.spins
-      ? "You have " + s.spins + " spin" + (s.spins > 1 ? "s" : "") + ". Good luck, chef!"
-      : "Cook " + (s.perSpin - s.progress) + " more suggested dish" + (s.perSpin - s.progress > 1 ? "es" : "") +
-        " to earn a spin. Every " + s.perSpin + " dishes = 1 spin.";
-    var go = $("#spin-go");
-    go.disabled = spinning || !s.spins;
-    go.textContent = s.spins ? "Spin!" : "Cook to unlock 🔒";
-    var recent = state.cooking.prizes.slice(-5).reverse();
-    $("#prize-history").innerHTML = recent.length
-      ? '<p class="sheet-label">Your prizes</p><ul class="prize-list">' + recent.map(function (w) {
-          var p = FW.SPIN_PRIZES[w.i] || FW.SPIN_PRIZES[0];
-          return '<li><span aria-hidden="true">' + p.emoji + '</span>' + esc(p.label) + '<small>' + fmtDate(w.date) + '</small></li>';
-        }).join("") + '</ul>'
-      : "";
-  }
-
-  function openSpin() {
-    $("#spin-result").textContent = "";
-    $("#spin-result").classList.remove("win");
-    renderSpinSheet();
-    var d = $("#spin-dialog");
-    if (!d.open) openSheet(d);
-  }
-
-  function spin() {
-    if (spinning || !L.cookStats(state.cooking).spins) return;
-    spinning = true;
-    var n = FW.SPIN_PRIZES.length, slice = 360 / n;
-    var idx = Math.floor(Math.random() * n);
-    var prize = FW.SPIN_PRIZES[idx];
-    // Use the spin and save the prize right away, so closing the sheet mid-spin can't lose it.
-    state.cooking.spinsUsed++;
-    if (prize.spin) state.cooking.bonusSpins++;
-    state.cooking.prizes.push({ i: idx, date: L.todayISO() });
-    persist();
-
-    // The pointer is at the top, so turn the wheel until the middle of slice idx is under it.
-    var land = (360 - (idx * slice + slice / 2)) % 360;
-    wheelTurn = wheelTurn - (wheelTurn % 360) + 360 * 5 + land;
-    $("#spin-result").textContent = "Spinning…";
-    $("#spin-result").classList.remove("win");
-    $("#spin-go").disabled = true;
-    $("#wheel").style.transform = "rotate(" + wheelTurn + "deg)";
-
-    var reduce = document.documentElement.classList.contains("a11y-still") ||
-      (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    setTimeout(function () {
-      spinning = false;
-      $("#spin-result").innerHTML = '<span class="prize-emoji" aria-hidden="true">' + prize.emoji + '</span>' +
-        '<b>' + esc(prize.label) + '</b><span>' + esc(prize.text) + '</span>';
-      $("#spin-result").classList.add("win");
-      renderSpinSheet();
-    }, reduce ? 50 : 4200);
-  }
-
-  function bindSpin() {
-    buildWheel();
-    var d = $("#spin-dialog");
-    $("#spin-go").addEventListener("click", spin);
-    $("#spin-close").addEventListener("click", function () { d.close(); });
-    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+    });
   }
 
   /* ---------- Sample data (Daniel scenario from the spec) ---------- */
@@ -812,7 +742,8 @@
       var t = e.target.closest("button");
       if (!t) return;
       if (t.dataset.action === "open-add") return openAdd();
-      if (t.dataset.action === "open-spin") return openSpin();
+      if (t.dataset.action === "boost-done") return doBoost();
+      if (t.dataset.action === "boost-next") { boostSkip++; return renderBoost(); }
       if (t.dataset.action === "open-stats") return openStats();
       if (t.dataset.cooked) return cookRecipe(t.dataset.cooked);
       if (t.dataset.go) return showScreen(t.dataset.go, { focus: true });
@@ -1050,8 +981,7 @@
   fillStatics();
   bind();
   bindVoice();
-  bindSpin();
   bindStats();
-  [dialog, confirmDialog, $("#voice-dialog"), $("#spin-dialog"), $("#stats-dialog")].forEach(bindSheetClose);
+  [dialog, confirmDialog, $("#voice-dialog"), $("#stats-dialog")].forEach(bindSheetClose);
   render();
 })();
