@@ -189,23 +189,35 @@ FW.logic = (function () {
     };
   }
 
-  /* Monthly summary. removed = [{ id, name, date, how: "used" | "wasted" }]
-     offset: 0 = this month, -1 = last month */
-  function monthStats(removed, offset) {
+  /* Monthly statistics: what was used well and what was not.
+     removed = [{ id, name, date, how: "used" | "wasted", left: days to expiry when removed }]
+     (entries saved before the statistics screen have no "left")
+     offset: 0 = this month, -1 = last month. cooking: see cookStats() */
+  function monthStats(removed, offset, cooking) {
     var now = new Date(), first = new Date(now.getFullYear(), now.getMonth() + offset, 1);
-    var month = toISO(first).slice(0, 7), names = {}, used = 0, wasted = 0;
-    removed.forEach(function (r) {
-      if (String(r.date).slice(0, 7) !== month) return;
-      if (r.how === "used") { used++; return; }
-      wasted++;
-      names[r.name] = (names[r.name] || 0) + 1;
+    var month = toISO(first).slice(0, 7);
+    function inMonth(r) { return String(r.date).slice(0, 7) === month; }
+    var all = removed.filter(inMonth), byName = {};
+    all.forEach(function (r) {
+      var p = byName[r.name] = byName[r.name] || { name: r.name, used: 0, wasted: 0 };
+      p[r.how === "used" ? "used" : "wasted"]++;
     });
+    var products = Object.keys(byName).map(function (n) { return byName[n]; });
+    var used = all.filter(function (r) { return r.how === "used"; });
+    var wasted = all.filter(function (r) { return r.how !== "used"; });
     return {
       label: first.toLocaleDateString("en-GB", { month: "long" }),
-      used: used, wasted: wasted, total: used + wasted,
-      percentUsed: used + wasted ? Math.round(used / (used + wasted) * 100) : 0,
-      wastedNames: Object.keys(names).sort(function (a, b) { return names[b] - names[a]; })
-        .map(function (n) { return n + (names[n] > 1 ? " ×" + names[n] : ""); })
+      title: first.toLocaleDateString("en-GB", { month: "long", year: "numeric" }),
+      used: used.length, wasted: wasted.length, total: all.length,
+      percentUsed: all.length ? Math.round(used.length / all.length * 100) : 0,
+      // Used in the last days before it expired
+      savedInTime: used.filter(function (r) { return r.left >= 0 && r.left <= SOON_DAYS; }).length,
+      cooked: cooking ? cooking.log.filter(inMonth).length : 0,
+      // Not used well: thrown away at least once. Used well: used and never thrown away.
+      notUsedWell: products.filter(function (p) { return p.wasted; })
+        .sort(function (a, b) { return b.wasted - a.wasted || a.used - b.used || a.name.localeCompare(b.name); }),
+      usedWell: products.filter(function (p) { return !p.wasted; })
+        .sort(function (a, b) { return b.used - a.used || a.name.localeCompare(b.name); })
     };
   }
 
