@@ -341,12 +341,14 @@ FW.voice = (function () {
   var LEAD = /^(?:(?:hey|hi|ok|okay|please|also|so|can you|could you|i've|i have|i'm|i am|we've|we have|we're|we are|i|we|just|now|already|fridgewise) )+/;
   // What a part of a sentence asks for, by how it starts. The first match wins.
   var VERBS = [
-    ["shop", /^(?:(?:remind me|need|want|have) to (?:buy|get)|buy|need(?! (?:to|help|something|(?:a |an |some )?(?:recipes?|ideas?))\b)) /],
+    ["shop", /^(?:(?:remind me|need|want|have) to (?:buy|get)|buy|need(?! (?:to|help|something)\b| .*\b(?:recipes?|ideas?)\b)) /],
     ["add", /^(?:bought|got|purchased|picked up|add|added|put) /],
     ["gone", /^(?:finished|used up|ate up|threw away|threw out|threw|throw away|throw out|ran out of|out of|removed?|deleted?) /],
     ["use", /^(?:used|ate|drank|cooked with) /]
   ];
   var HELP = "Try “I bought milk and 6 eggs”, “I finished the tomatoes”, “Search for cheese” or “What can I cook?”";
+
+  var LABELS = "Always check the label: packaged food can contain gluten.";
 
   function verbOf(part) {
     var p = part.replace(LEAD, "");
@@ -475,15 +477,21 @@ FW.voice = (function () {
     if (m) {
       var r = tools.get_recipe({ name: m[1] });
       if (r.error) return "I don't have a recipe for “" + m[1] + "”.";
-      return r.name + ", " + r.minutes + " minutes. " + (r.missing.length ? "Missing: " + r.missing.join(", ") + ". " : "You have everything. ") +
+      var diet = r.user_diet.map(function (d) {
+        var fit = r.diets[d];
+        return fit === "no" ? "Careful: this recipe isn't " + d + ". " : fit === "yes" ? "" : "To keep it " + d + ", leave out " + fit.replace("yes, without ", "") + ". ";
+      }).join("");
+      return r.name + ", " + r.minutes + " minutes. " + diet + (r.user_diet.indexOf("gluten-free") !== -1 ? LABELS + " " : "") + (r.missing.length ? "Missing: " + r.missing.join(", ") + ". " : "You have everything. ") +
         r.steps.map(function (s, i) { return (i + 1) + ". " + s; }).join(" ");
     }
 
-    if (/\b(?:cook|make|eat|recipes?|breakfast|lunch|dinner|meals?|hungry)\b/.test(t)) {
+    if (/\b(?:cook|make|eat|recipes?|breakfast|lunch|dinner|meals?|hungry|vegetarian|veggie|vegan|gluten)\b/.test(t)) {
       m = t.match(/(\S+) min/);
-      var found = tools.suggest_recipes({ max_minutes: m ? number(m[1]) || 0 : 0, vegetarian: /\bvegetarian|veggie\b/.test(t), ready_only: /\bready\b|\bmissing\b/.test(t), using: mentioned(t) }).recipes.slice(0, 3);
+      var res = tools.suggest_recipes({ vegan: /\bvegan\b/.test(t), gluten_free: /\bgluten\b/.test(t), max_minutes: m ? number(m[1]) || 0 : 0, vegetarian: /\b(?:vegetarian|veggie)\b/.test(t), ready_only: /\bready\b|\bmissing\b/.test(t), using: mentioned(t) });
+      var found = res.recipes.slice(0, 3);
       if (!found.length) return "I didn't find a recipe like that for what's in your fridge.";
-      return "You could make " + list(found.map(function (f) { return f.name + " (" + f.minutes + " min" + (f.missing.length ? ", missing " + f.missing.join(", ") : "") + ")"; })) + ". The steps are on the Cook screen.";
+      return "You could make " + list(found.map(function (f) { return f.name + " (" + f.minutes + " min" + (f.missing.length ? ", missing " + f.missing.join(", ") : "") + (f.leave_out.length ? ", leave out " + f.leave_out.join(", ") : "") + ")"; })) + "." +
+        (res.diet.indexOf("gluten-free") !== -1 ? " " + LABELS : "") + " The steps are on the Cook screen.";
     }
 
     if (/\bbuy\b/.test(t)) { FW.app.openScreen("shop"); return "Here is your shopping list."; }
