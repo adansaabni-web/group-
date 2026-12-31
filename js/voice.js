@@ -46,7 +46,8 @@ FW.voice = (function () {
         name: { type: "string", description: "Product name in English, e.g. 'Milk', 'Eggs', 'Cottage cheese'." },
         quantity: { type: "number", description: "Amount. Optional." },
         unit: { type: "string", enum: ["units", "g", "ml"], description: "Optional." },
-        expires_in_days: { type: "number", description: "Days until expiry. Optional; a typical default is used." }
+        expires_in_days: { type: "number", description: "Days until expiry. Optional; a typical default is used." },
+        storage_place: { type: "string", enum: ["fridge", "freezer"], description: "Where it is kept. Optional; pass it only if the user says so." }
       }, required: ["name"] } },
     { type: "function", name: "use_item",
       description: "The user used, ate, finished or threw away a product. Removes it, or lowers the quantity if a quantity is given.",
@@ -59,7 +60,7 @@ FW.voice = (function () {
   /* ---------- tools (run locally on the fridge data) ---------- */
   function fridgeSummary() {
     return FW.app.getItems().map(function (it) {
-      return { name: it.name, quantity: it.qty, unit: it.unit,
+      return { name: it.name, quantity: it.qty, unit: it.unit, storage_place: L.placeOf(it),
         days_left: L.daysLeft(it.expiry), expiry: L.daysLabel(it.expiry),
         status: L.daysLeft(it.expiry) < 0 ? "expired" : L.status(it.expiry) === "green" ? "fresh" : "use soon" };
     }).sort(function (a, b) { return a.days_left - b.days_left; });
@@ -110,8 +111,8 @@ FW.voice = (function () {
         steps: r.steps };
     },
     add_item: function (a) {
-      var it = FW.app.addItem({ name: a.name, qty: a.quantity, unit: a.unit, expiresInDays: a.expires_in_days });
-      return it ? { added: it.name, quantity: it.qty, unit: it.unit, expiry: L.daysLabel(it.expiry) } : { error: "Missing product name." };
+      var it = FW.app.addItem({ name: a.name, qty: a.quantity, unit: a.unit, expiresInDays: a.expires_in_days, place: a.storage_place });
+      return it ? { added: it.name, quantity: it.qty, unit: it.unit, storage_place: it.place, expiry: L.daysLabel(it.expiry) } : { error: "Missing product name." };
     },
     use_item: function (a) {
       var r = FW.app.useItem(a.name, a.quantity);
