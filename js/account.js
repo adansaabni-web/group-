@@ -9,7 +9,8 @@
   var KEY = "fridgewise.account", FRIDGE = "fridgewise.v1", SHOP = "fridgewise.shopping.v1";
   var root = document.documentElement;
   var $ = function (sel) { return document.querySelector(sel); };
-  var mode = "login", busy = false, timer = null, pushing = null, on = false;
+  var t = FW.i18n.t;
+  var mode = "login", said = null, noted = null, busy = false, timer = null, pushing = null, on = false;
 
   if (location.protocol === "file:") return;
 
@@ -83,7 +84,7 @@
         return isDirty() ? push() : true;
       }
       if (r.status === 409) { take(now, r.data, local()); return push(); }
-      if (r.status === 401) { lock("Please sign in again. Your last changes are kept on this device."); return false; }
+      if (r.status === 401) { lock("auth.againKept"); return false; }
       timer = setTimeout(push, 20000);
       return false;
     });
@@ -105,7 +106,7 @@
     if (isDirty()) return push();
     call("GET", "/api/state").then(function (r) {
       var m = read(KEY);
-      if (r.status === 401) return lock("Please sign in again.");
+      if (r.status === 401) return lock("auth.again");
       if (r.status !== 200 || !m || pushing) return;
       if (r.data.user !== m.user) return location.reload();
       if (r.data.version !== m.version) take(m, r.data, local());
@@ -127,32 +128,30 @@
   }
 
   /* ---------- Sign-in screen ---------- */
-  var TEXT = {
-    login: { title: "Welcome back", sub: "Sign in to open your fridge.", go: "Sign in", pass: "Password" },
-    signup: { title: "Create your account", sub: "Your fridge is saved to your account, so you can open it on any device.", go: "Create account", pass: "Password (at least 8 characters)" },
-    reset: { title: "Choose a new password", sub: "Use the recovery code you got when you created your account.", go: "Save new password", pass: "New password (at least 8 characters)" }
-  };
-  var ERRORS = {
-    wrong: "The username or password is wrong.", user_taken: "This username is taken. Try another one.",
-    bad_user: "The username needs 3 to 40 characters.", bad_pass: "The password needs at least 8 characters."
-  };
+  var ERRORS = ["wrong", "user_taken", "bad_user", "bad_pass"];   // from the server; the texts are "auth.error." + code
 
+  // The texts of the form: "login", "signup" or "reset". Runs again when the language changes, and keeps what was typed.
+  function setTexts() {
+    $("#auth-title").textContent = t("auth." + mode + ".title");
+    $("#auth-sub").textContent = t("auth." + mode + ".sub");
+    $("#auth-go").textContent = t("auth." + mode + ".go");
+    $("#auth-pass-label").textContent = t("auth." + mode + ".pass");
+    $("#auth-switch").textContent = t(mode === "login" ? "auth.toSignup" : "auth.toLogin");
+    $("#auth-error").textContent = said ? t(said[0], said[1]) : "";
+    $("#account-note").textContent = noted ? t(noted) : "";
+  }
   function setMode(next) {
     mode = next;
-    var t = TEXT[mode];
-    $("#auth-title").textContent = t.title;
-    $("#auth-sub").textContent = t.sub;
-    $("#auth-go").textContent = t.go;
-    $("#auth-pass-label").textContent = t.pass;
     $("#auth-code-field").hidden = mode !== "reset";
     $("#auth-code").required = mode === "reset";
     $("#auth-pass").autocomplete = mode === "login" ? "current-password" : "new-password";
     $("#auth-pass").value = "";
-    $("#auth-switch").textContent = mode === "login" ? "New here? Create an account" : "I already have an account";
     $("#auth-forgot").hidden = mode !== "login";
     say("");
   }
-  function say(text) { $("#auth-error").textContent = text; }
+  // Messages are kept as keys, so they can change language too. "" clears the message.
+  function say(key, params) { said = key ? [key, params] : null; setTexts(); }
+  function note(key) { noted = key; setTexts(); }
   function panel(id) {
     ["auth-form", "auth-saved", "auth-offline"].forEach(function (p) { $("#" + p).hidden = p !== id; });
     root.classList.remove("auth-wait");
@@ -180,8 +179,8 @@
     if (busy) return;
     var stay = $("#auth-stay").checked;
     var body = { user: $("#auth-user").value.trim(), pass: $("#auth-pass").value, stay: stay };
-    if (mode !== "login" && body.user.length < 3) return say(ERRORS.bad_user);
-    if (mode !== "login" && body.pass.length < 8) return say(ERRORS.bad_pass);
+    if (mode !== "login" && body.user.length < 3) return say("auth.error.bad_user");
+    if (mode !== "login" && body.pass.length < 8) return say("auth.error.bad_pass");
     if (mode === "reset") body.code = $("#auth-code").value;
     busy = true;
     $("#auth-go").disabled = true;
@@ -189,13 +188,12 @@
     call("POST", "/api/" + mode, body).then(function (r) {
       if (r.status !== 200) {
         var code = r.data && r.data.error;
-        say(mode === "reset" && code === "wrong" ? "The username or recovery code is wrong." : ERRORS[code] ||
-          (code === "too_many" ? "Too many tries. Try again in " + Math.ceil((r.data.wait || 60) / 60) + " min." : "We couldn't reach the server. Please try again."));
-        return;
+        if (code === "too_many") return say("auth.error.too_many", { n: Math.ceil((r.data.wait || 60) / 60) });
+        return say(mode === "reset" && code === "wrong" ? "auth.error.wrongCode" : ERRORS.indexOf(code) !== -1 ? "auth.error." + code : "auth.error.server");
       }
       $("#auth-pass").value = $("#auth-code").value = "";
       return call("GET", "/api/state").then(function (s) {
-        if (s.status !== 200) return say("Signed in, but your fridge didn't load. Reload the page.");
+        if (s.status !== 200) return say("auth.error.load");
         if (!r.data.code) return open(s.data, stay);
         $("#auth-code-value").textContent = r.data.code;       // shown once, never stored
         panel("auth-saved");
@@ -210,10 +208,10 @@
     if (busy) return;
     busy = true;
     push().then(function (ok) {
-      if (!ok) { $("#account-note").textContent = "Your last changes aren't saved yet. Check your connection and try again."; return; }
+      if (!ok) return note("account.unsaved");
       return call("POST", path, {}).then(function (r) {
-        if (r.status === 401) return lock("Please sign in again.");
-        if (r.status !== 200) { $("#account-note").textContent = "We couldn't sign you out. Check your connection and try again."; return; }
+        if (r.status === 401) return lock("auth.again");
+        if (r.status !== 200) return note("account.failed");
         on = false;
         forget();
         location.reload();
@@ -248,12 +246,12 @@
   $("#auth-forgot").addEventListener("click", function () { setMode("reset"); $("#auth-user").focus(); });
   $("#auth-retry").addEventListener("click", function () { location.reload(); });
   var dialog = $("#account-dialog");
-  $("#account-btn").addEventListener("click", function () { $("#account-note").textContent = ""; askAll(false); dialog.showModal(); });
+  $("#account-btn").addEventListener("click", function () { note(""); askAll(false); dialog.showModal(); });
   $("#account-close").addEventListener("click", function () { dialog.close(); });
   dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });
   $("#account-out").addEventListener("click", function () { signOut("/api/logout"); });
-  $("#account-all").addEventListener("click", function () { $("#account-note").textContent = ""; askAll(true); $("#account-all-no").focus(); });
-  $("#account-all-no").addEventListener("click", function () { askAll(false); $("#account-note").textContent = ""; $("#account-all").focus(); });
+  $("#account-all").addEventListener("click", function () { note(""); askAll(true); $("#account-all-no").focus(); });
+  $("#account-all-no").addEventListener("click", function () { askAll(false); note(""); $("#account-all").focus(); });
   $("#account-all-yes").addEventListener("click", function () { signOut("/api/logout-all"); });
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") pull(); else if (on) push(); });
   window.addEventListener("online", pull);
@@ -264,6 +262,7 @@
     if (e.key === KEY && (!e.newValue || !e.oldValue)) location.reload();
   });
 
+  FW.i18n.onChange(setTexts);
   FW.account = { changed: function () { if (on) { clearTimeout(timer); timer = setTimeout(push, 700); } } };
   start();
 })();

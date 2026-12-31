@@ -29,6 +29,7 @@ FridgeWise is a simple web app that helps you manage the food in your fridge, ke
 | 👋 | **Gentle reminder** | A friendly nudge appears if you haven't updated your fridge for 3+ days. |
 | 💙 | **Daily Boost** | Kind words for the day that make you feel like cooking, sometimes about the food in your own fridge. Tap **One more** for another. |
 | 🌗 | **Light & dark mode** | Follows your device setting. Mobile-first design. |
+| 🌍 | **Hebrew and English** | Choose עברית or English in the ♿ settings or on the sign-in screen. The whole app changes, including recipes, the voice assistant and the layout direction. Your products keep the names you gave them. |
 | ♿ | **Accessibility** | Follows Israeli Standard IS 5568 (WCAG 2.0 AA): keyboard use, screen reader labels and 4.5:1 contrast. The ♿ button adds larger text, high contrast, stop animations and underlined links. See the [accessibility statement](accessibility.html). |
 
 ---
@@ -56,7 +57,7 @@ Press **What should I cook today?** and the app suggests a **cottage cheese pan 
 
 ## 🎙️ Voice agent
 
-Tap the 🎙️ button and just talk: *"What can I cook in 20 minutes?"*, *"I bought milk and 6 eggs"*, *"I finished the tomatoes"*.
+Tap the 🎙️ button and just talk: *"What can I cook in 20 minutes?"*, *"I bought milk and 6 eggs"*, *"I finished the tomatoes"*. In Hebrew: *"קניתי חלב ו־6 ביצים"*, *"מה אפשר לבשל?"*.
 
 It's built on the [OpenAI Realtime API](https://developers.openai.com/api/docs/guides/voice-agents) (speech-to-speech over WebRTC, model `gpt-realtime-2.1`). The agent uses tools that run on your fridge data: `get_fridge`, `suggest_recipes`, `get_recipe`, `add_item` and `use_item`.
 
@@ -102,6 +103,10 @@ score = % of required ingredients you have
 ├── styles.css        "Fresh & friendly" design, light & dark mode
 ├── js/
 │   ├── data.js       Products, emoji icons, recipes, name aliases
+│   ├── lang-en.js    English texts
+│   ├── lang-he.js    Hebrew texts, product names and recipes
+│   ├── i18n.js       Language choice and translation
+│   ├── voice*.js     Voice assistant, and understanding each language
 │   ├── storage.js    Save/load with localStorage
 │   ├── logic.js      Expiry status, ingredient matching, recipe scoring
 │   ├── app.js        Rendering and user interactions

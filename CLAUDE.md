@@ -3,7 +3,7 @@
 Guidance for Claude Code when working in this repository.
 
 ## Project
-**FridgeWise — "What should I cook today?"**: a student group project. It's a small web app for managing fridge contents, tracking expiry dates and suggesting recipes from what's on hand, giving priority to items that expire soon. The MVP scope comes from the group's spec (written in Hebrew). The app UI is in **English**.
+**FridgeWise — "What should I cook today?"**: a student group project. It's a small web app for managing fridge contents, tracking expiry dates and suggesting recipes from what's on hand, giving priority to items that expire soon. The MVP scope comes from the group's spec (written in Hebrew). The app UI is in **English and Hebrew** (see "Languages").
 
 ## Tech constraints
 - **Plain HTML/CSS/JavaScript only.** There's no build step, framework, npm or bundler: Node and Python aren't installed on the dev machine. Don't add dependencies or tooling.
@@ -20,15 +20,27 @@ Guidance for Claude Code when working in this repository.
 | `index.html` | App shell: Fridge screen (hero card, stats, list), Cook screen, floating tab bar with a centre Add button, add/edit bottom sheet (`<dialog class="sheet">`), toast |
 | `styles.css` | Mobile-first "fresh & friendly" styles. Colours are CSS variables on `:root`, with dark mode via `prefers-color-scheme` |
 | `js/data.js` | Static data: `FW.CATEGORIES`, `FW.PRODUCTS` (autocomplete + default shelf life), emoji maps (`FW.CATEGORY_EMOJI`, `FW.PRODUCT_EMOJI`, `FW.RECIPE_EMOJI`), `FW.ALIASES`, `FW.STAPLES`, `FW.RECIPES` |
+| `js/lang-en.js`, `js/lang-he.js` | All UI texts, one file per language (`FW.LANGS`). The Hebrew file also translates categories, products, ingredients, recipes and the Daily Boost |
+| `js/i18n.js` | `FW.i18n`: picks the language, fills in `data-i18n` in the HTML, `t()` / `html()` for texts in code |
+| `js/voice-en.js`, `js/voice-he.js` | Understanding spoken sentences in each language, for the browser mode of `js/voice.js` |
 | `js/storage.js` | `FW.storage.load()` / `save()` |
-| `js/logic.js` | Pure functions with no DOM access: `daysLeft`, `status`, `daysLabel`, `normalize`, `scoreRecipes`, `findProduct` |
+| `js/logic.js` | Functions with no DOM access: `daysLeft`, `status`, `daysLabel`, `normalize`, `scoreRecipes`, `findProduct` |
 | `js/app.js` | Rendering and event wiring (one IIFE, delegated click handler using `data-*` attributes) |
 | `js/shopping.js` | Shopping list screen. Saved separately under `fridgewise.shopping.v1`; uses `FW.app.ui` |
 | `js/account.js` | Sign-in screen and syncing with `backend/`. Does nothing on `file://` or when `/health` has no `accounts: true` |
 | `backend/` | Node server on Railway (the one part with a dependency, `pg`): `/api` accounts and data, `/health`, `/token` |
-| `js/a11y.js` | Accessibility settings sheet (larger text, high contrast, stop animations, underline links), also loaded by `accessibility.html` |
+| `js/a11y.js` | Settings sheet: accessibility options (larger text, high contrast, stop animations, underline links), also loaded by `accessibility.html` |
 
-Script load order matters: `data.js` → `storage.js` → `logic.js` → `voice.js` → `a11y.js` → `app.js` → `shopping.js` → `account.js`. Everything hangs off the global `window.FW`.
+Script load order matters: `data.js` → `lang-en.js` → `lang-he.js` → `i18n.js` → `storage.js` → `logic.js` → `voice-en.js` → `voice-he.js` → `voice.js` → `a11y.js` → `app.js` → `shopping.js` → `account.js`. Everything hangs off the global `window.FW`.
+
+## Languages
+- **No text in code.** Every text the user sees is a key in `js/lang-en.js` **and** `js/lang-he.js`. In HTML use `data-i18n="key"` (whole text of the element) or `data-i18n-attr="aria-label:key; placeholder:key"`, and keep the English text in `index.html` the same as in `lang-en.js`. In code use `FW.i18n.t(key, params)` for `textContent` and toasts, and `FW.i18n.html(key, params)` for `innerHTML` (it escapes the params). A text with a number is `{ one, two, other }`, chosen by `n`.
+- **Never translate saved data.** Products keep the name they were saved with. Categories, units, places, diets and recipe ids are saved as English ids and translated only when shown (`FW.i18n.category()`, `product()`, `ingredient()`, `recipe()`, `boost()`).
+- **Matching works across languages:** `FW.i18n.toEnglish()` turns a Hebrew name into the English one, so "חלב" and "Milk" match the same recipes. Other Hebrew spellings go in `aliases` in `lang-he.js`.
+- The choice is saved on the device under `fridgewise.lang`, not in the account. The default is English. Code that draws texts registers with `FW.i18n.onChange()` to redraw.
+- **Direction:** `<html dir>` is set by `i18n.js`. In CSS use `margin-inline-start`, `inset-inline-end`, `text-align: start` and so on, never left/right. Wrap product names in `<bdi>`.
+- **Hebrew wording:** gender-neutral: infinitives, nouns or plural, never masculine or feminine singular.
+- **Adding a language:** copy `js/lang-he.js` (and `js/voice-he.js`; without it the voice assistant understands English), change the texts and the settings at the top, and add the `<script>` tags to `index.html` and `accessibility.html`. The language buttons appear by themselves.
 
 ## Key rules (from the spec)
 - **Expiry colours (§6.3):** green when more than 3 days are left, orange at 1–3 days, red when it expires today or has already expired. The threshold is `SOON_DAYS` in `logic.js`.
@@ -39,7 +51,7 @@ Script load order matters: `data.js` → `storage.js` → `logic.js` → `voice.
 - **Recipe score** = % of required ingredients you have, plus 5 for each optional ingredient you have, plus an urgency bonus (+40 for an item expiring today, +30 for one expiring in 1–3 days).
 - Pantry basics (`FW.STAPLES`) are assumed to be at home and are never shown as missing.
 - Ingredient names are matched after `normalize()` using `FW.ALIASES`. Generic "cheese" can be satisfied by several kinds of cheese (`GENERIC` in `logic.js`).
-- **Daily Boost:** kind, motivating words on the Cook screen, a new one every day (it replaced the lucky spin). They are not tasks: nothing to complete, count or save. `FW.logic.boosts()` mixes `FW.BOOSTS` with `FW.FOOD_BOOSTS` (about a product that expires soon). Never comment on weight, body or how much someone eats. "I cooked this!" on a recipe card is separate: it is logged in `state.cooking.log` (once per recipe per day) for the monthly statistics. Old accounts still have spin fields in `state.cooking`; leave them.
+- **Daily Boost:** kind, motivating words on the Cook screen, a new one every day (it replaced the lucky spin). They are not tasks: nothing to complete, count or save. `FW.logic.boosts()` mixes `FW.BOOSTS` with `FW.FOOD_BOOSTS` (about a product that expires soon). Never comment on weight, body or how much someone eats. The Hebrew words are `boosts` and `foodBoosts` in `js/lang-he.js`, in the same order. "I cooked this!" on a recipe card is separate: it is logged in `state.cooking.log` (once per recipe per day) for the monthly statistics. Old accounts still have spin fields in `state.cooking`; leave them.
 - **Retention ideas (§7.3):** autocomplete with default expiry dates, a recipe hint after 2–3 items, one-tap −1, ✓ that asks before removing (`askDelete()`, also used by Delete in the edit sheet), Undo for both removals, and a gentle reminder after 3 days without updates. Keep these when changing the UI.
 
 ## Design system ("fresh & friendly")
@@ -71,8 +83,8 @@ Script load order matters: `data.js` → `storage.js` → `logic.js` → `voice.
 - **Statement:** `accessibility.html` is the accessibility statement (הצהרת נגישות), in English and Hebrew. When you add a feature that isn't fully accessible, list it under "Known limitations" in both languages with an alternative, and update the "Last updated" date. Keep it linked from the app (`.a11y-link` at the end of `<main>`).
 
 ## Common tasks
-- **Add a recipe:** append to `FW.RECIPES` in `js/data.js` with `{ id, name, minutes, tags, ingredients: [{ n, opt? }], steps }`. Ingredient names must be lowercase canonical names. If a product's name differs from the ingredient name, add an alias to `FW.ALIASES`. Give it its diet tags, and add any new ingredient that isn't vegan or gluten-free to `avoid` in `FW.DIETS`.
-- **Add a product:** append to `FW.PRODUCTS` with `{ name, category, shelf, unit }`. `category` must be one of the entries in `FW.CATEGORIES`. Add its emoji to `FW.PRODUCT_EMOJI`, keyed by the lowercase name.
+- **Add a recipe:** append to `FW.RECIPES` in `js/data.js` with `{ id, name, minutes, tags, ingredients: [{ n, opt? }], steps }`. Ingredient names must be lowercase canonical names. If a product's name differs from the ingredient name, add an alias to `FW.ALIASES`. Add the Hebrew name and steps to `recipes`, and any new ingredient to `ingredients`, in `js/lang-he.js`. Give it its diet tags, and add any new ingredient that isn't vegan or gluten-free to `avoid` in `FW.DIETS`.
+- **Add a product:** append to `FW.PRODUCTS` with `{ name, category, shelf, unit }`. `category` must be one of the entries in `FW.CATEGORIES`. Add its emoji to `FW.PRODUCT_EMOJI`, keyed by the lowercase name, and its Hebrew name to `products` in `js/lang-he.js`.
 - When adding a recipe, also add its emoji to `FW.RECIPE_EMOJI`, keyed by the recipe `id`.
 - Escape any user-entered text with `esc()` before inserting it into HTML.
 
@@ -81,7 +93,7 @@ There's no test framework. To test manually, open `index.html`, click **Try a sa
 - The cottage cheese pan pie ranks first.
 - The pasta recipe lists pasta and garlic as missing.
 
-Also check at phone width (375px) and in dark mode, use the app with the keyboard only, and check contrast for any colour you changed.
+Also check at phone width (375px) and in dark mode, in both languages, use the app with the keyboard only, and check contrast for any colour you changed.
 
 ## Out of scope for the MVP (spec §9–10)
 AI agent, barcode scanning, push notifications, automatic shopping list, shared fridge, calories. Don't add these unless asked.

@@ -1,6 +1,6 @@
 /* FridgeWise UI: rendering and event handling. */
 (function () {
-  var L = FW.logic;
+  var L = FW.logic, I = FW.i18n, t = I.t, html = I.html;
   var state = loadState();
   var boostSkip = 0;                // how many times "One more" was tapped
   var listFilter = null;            // null | "orange" | "red"
@@ -15,6 +15,7 @@
   var placeTouched = false;
   var undoTimer = null;
   var hintShown = false;
+  var screenName = "fridge";        // "fridge" | "cook" | "shop"
 
   var $ = function (sel) { return document.querySelector(sel); };
   var $$ = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
@@ -40,12 +41,9 @@
   }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-  function fmtQty(it) {
-    var u = it.unit === "units" ? (Number(it.qty) === 1 ? "unit" : "units") : it.unit;
-    return it.qty + " " + u;
-  }
+  function fmtQty(it) { return t("qty." + it.unit, { n: Number(it.qty) }); }
   function emojiFor(name, category) {
-    var key = String(name || "").toLowerCase().trim();
+    var key = I.toEnglish(name);
     if (FW.PRODUCT_EMOJI[key]) return FW.PRODUCT_EMOJI[key];
     var p = L.findProduct(key);
     if (p) return FW.CATEGORY_EMOJI[p.category] || "🛒";
@@ -92,8 +90,7 @@
   /* ---------- Header ---------- */
   function renderHeader() {
     var h = new Date().getHours();
-    var greet = h < 5 ? "Late night snack? 🌙" : h < 12 ? "Good morning ☀️" : h < 17 ? "Good afternoon 👋" : "Good evening 🌆";
-    $("#hello").textContent = greet;
+    $("#hello").textContent = t(h < 5 ? "greet.night" : h < 12 ? "greet.morning" : h < 17 ? "greet.afternoon" : "greet.evening");
   }
 
   /* ---------- Fridge screen ---------- */
@@ -112,22 +109,22 @@
     var soon = soonItems();
     var ready = L.scoreRecipes(state.items, state.diet).filter(function (r) { return r.missingRequired === 0; }).length;
 
+    var go = '<button type="button" class="hero-btn" data-go="cook">🍳 ' + html("hero.go") + '</button>';
+
     if (soon.length) {
       el.className = "hero hero--alert";
       el.innerHTML =
-        '<div class="hero-kicker">⏰ Use it soon</div>' +
-        '<h2>' + soon.length + (soon.length === 1 ? ' item needs' : ' items need') + ' some love</h2>' +
+        '<div class="hero-kicker">⏰ ' + html("hero.soon") + '</div>' +
+        '<h2>' + html("hero.items", { n: soon.length }) + '</h2>' +
         '<div class="hero-items">' + soon.map(function (it) {
           return '<span class="hero-pill"><span aria-hidden="true">' + emojiFor(it.name, it.category) + '</span>' +
-            esc(it.name) + ' <small>' + L.daysLabel(it.expiry).toLowerCase() + '</small></span>';
-        }).join("") + '</div>' +
-        '<button type="button" class="hero-btn" data-go="cook">🍳 What should I cook today?</button>';
+            '<bdi>' + esc(it.name) + '</bdi> <small>' + L.daysLabel(it.expiry).toLowerCase() + '</small></span>';
+        }).join("") + '</div>' + go;
     } else {
       el.className = "hero";
       el.innerHTML =
-        '<div class="hero-kicker">✨ All fresh</div>' +
-        '<h2>' + (ready ? ready + ' recipe' + (ready > 1 ? 's' : '') + ' ready with what you have' : 'Let\'s find something to cook') + '</h2>' +
-        '<button type="button" class="hero-btn" data-go="cook">🍳 What should I cook today?</button>';
+        '<div class="hero-kicker">✨ ' + html("hero.fresh") + '</div>' +
+        '<h2>' + (ready ? html("hero.ready", { n: ready }) : html("hero.find")) + '</h2>' + go;
     }
   }
 
@@ -139,30 +136,29 @@
       if (s === "red") red++;
     });
     $("#summary").innerHTML =
-      '<button type="button" class="stat all" data-stat="all" aria-pressed="' + (listFilter === null) + '"><b>' + state.items.length + '</b><span><i class="dot"></i>All items</span></button>' +
-      '<button type="button" class="stat orange" data-stat="orange" aria-pressed="' + (listFilter === "orange") + '"><b>' + soon + '</b><span><i class="dot"></i>Expiring soon</span></button>' +
-      '<button type="button" class="stat red" data-stat="red" aria-pressed="' + (listFilter === "red") + '"><b>' + red + '</b><span><i class="dot"></i>Today / gone</span></button>';
+      '<button type="button" class="stat all" data-stat="all" aria-pressed="' + (listFilter === null) + '"><b>' + state.items.length + '</b><span><i class="dot"></i>' + html("stats.all") + '</span></button>' +
+      '<button type="button" class="stat orange" data-stat="orange" aria-pressed="' + (listFilter === "orange") + '"><b>' + soon + '</b><span><i class="dot"></i>' + html("stats.soon") + '</span></button>' +
+      '<button type="button" class="stat red" data-stat="red" aria-pressed="' + (listFilter === "red") + '"><b>' + red + '</b><span><i class="dot"></i>' + html("stats.red") + '</span></button>';
     $("#summary").hidden = state.items.length === 0;
   }
 
   function renderMonth() {
     var now = L.monthStats(state.removed, 0);
     $("#month").hidden = !state.items.length && !state.removed.length && !state.cooking.log.length;
-    $("#month-line").textContent = now.label + ": " + now.used + " used · " + now.wasted + " thrown away";
+    $("#month-line").textContent = t("month.line", { month: now.label, used: now.used, wasted: now.wasted });
     if ($("#stats-dialog").open) renderStats();
   }
 
   function renderStats() {
     var s = L.monthStats(state.removed, monthOffset, state.cooking), before = L.monthStats(state.removed, monthOffset - 1);
-    function tile(emoji, n, label) {
-      return '<li><span aria-hidden="true">' + emoji + '</span> <b>' + n + '</b> ' + label + '</li>';
+    function tile(emoji, n, key) {
+      return '<li><span aria-hidden="true">' + emoji + '</span> ' + html(key, { n: n }) + '</li>';
     }
     function topList(title, list, text) {
       return list.length ? '<h3>' + title + '</h3><ol class="top-list">' + list.slice(0, 5).map(function (p) {
-        return '<li><span>' + esc(p.name) + '</span><b>' + text(p) + '</b></li>';
+        return '<li><bdi>' + esc(p.name) + '</bdi><b>' + text(p) + '</b></li>';
       }).join("") + '</ol>' : '';
     }
-    function times(n) { return n + (n === 1 ? " time" : " times"); }
     function bar(percent) { return '<span class="month-bar" aria-hidden="true"><i style="width:' + percent + '%"></i></span>'; }
 
     $("#stats-month").textContent = s.title;
@@ -170,29 +166,30 @@
     $("#stats-prev").setAttribute("aria-disabled", monthOffset <= 1 - MONTHS_SHOWN);
     $("#stats-next").setAttribute("aria-disabled", monthOffset >= 0);
 
-    var html = s.total
-      ? '<p class="stats-main"><b>' + s.percentUsed + '%</b> of the products you finished were used, not thrown away</p>' + bar(s.percentUsed)
-      : '<p class="stats-empty">Nothing recorded in ' + esc(s.label) + '. When you remove a product, choose “Used it” or “Thrown away”.</p>';
+    var out = s.total
+      ? '<p class="stats-main">' + html("stats.main", { percent: s.percentUsed }) + '</p>' + bar(s.percentUsed)
+      : '<p class="stats-empty">' + html("stats.none", { month: s.label }) + '</p>';
     if (s.total && before.total) {
       var diff = s.percentUsed - before.percentUsed;
-      html += '<p class="stats-diff">' + (diff > 0 ? '📈 Better than ' : diff < 0 ? '📉 Lower than ' : '👍 Same as ') +
-        esc(before.label) + ' (' + before.percentUsed + '%)</p>';
+      out += '<p class="stats-diff">' + html(diff > 0 ? "stats.better" : diff < 0 ? "stats.lower" : "stats.same",
+        { month: before.label, percent: before.percentUsed }) + '</p>';
     }
-    html += topList('<span aria-hidden="true">🗑️</span> Not used well', s.notUsedWell, function (p) {
-        return p.used ? "thrown away " + p.wasted + " of " + times(p.used + p.wasted) : "thrown away " + times(p.wasted);
+    out += topList(html("stats.notUsedWell"), s.notUsedWell, function (p) {
+        return p.used ? html("stats.wastedOf", { wasted: p.wasted, n: p.used + p.wasted }) : html("stats.wastedTimes", { n: p.wasted });
       }) +
-      topList('<span aria-hidden="true">🌟</span> Used best', s.usedWell, function (p) { return "used " + times(p.used); }) +
-      '<ul class="stat-tiles">' + tile("✅", s.used, "used") + tile("⏰", s.savedInTime, "used just in time") +
-      tile("🗑️", s.wasted, "thrown away") + tile("🍳", s.cooked, s.cooked === 1 ? "dish cooked" : "dishes cooked") + '</ul>' +
-      (s.savedInTime ? '<p class="hint">Just in time: used in the last ' + L.SOON_DAYS + ' days before the expiry date.</p>' : '');
+      topList(html("stats.usedWell"), s.usedWell, function (p) { return html("stats.usedTimes", { n: p.used }); }) +
+      '<ul class="stat-tiles">' + tile("✅", s.used, "stats.used") + tile("⏰", s.savedInTime, "stats.inTime") +
+      tile("🗑️", s.wasted, "stats.wasted") + tile("🍳", s.cooked, "stats.cooked") + '</ul>' +
+      (s.savedInTime ? '<p class="hint">' + html("stats.inTimeHint", { days: L.SOON_DAYS }) + '</p>' : '');
 
-    html += '<h3>Last ' + MONTHS_SHOWN + ' months</h3><ul class="month-list">';
+    out += '<h3>' + html("stats.history", { months: MONTHS_SHOWN }) + '</h3><ul class="month-list">';
     for (var o = 0; o > -MONTHS_SHOWN; o--) {
       var m = L.monthStats(state.removed, o);
-      html += '<li><span>' + esc(m.label) + '</span>' + (m.total ? bar(m.percentUsed) + '<b>' + m.percentUsed + '% used</b>'
-        : '<span class="no-data">No data</span>') + '</li>';
+      out += '<li><span>' + esc(m.label) + '</span>' + (m.total
+        ? bar(m.percentUsed) + '<b>' + html("stats.percent", { percent: m.percentUsed }) + '</b>'
+        : '<span class="no-data">' + html("stats.noData") + '</span>') + '</li>';
     }
-    $("#stats-body").innerHTML = html + '</ul>';
+    $("#stats-body").innerHTML = out + '</ul>';
   }
 
   function openStats() {
@@ -220,15 +217,15 @@
     var frozen = L.placeOf(it) === "freezer";
     return '<div class="item ' + st + '">' +
       '<div class="item-ico" aria-hidden="true">' + emojiFor(it.name, it.category) + '</div>' +
-      '<button type="button" class="item-main" data-edit="' + it.id + '" aria-label="Edit ' +
-        esc(it.name + ", " + L.daysLabel(it.expiry) + ", " + fmtQty(it) + (frozen ? ", in the freezer" : "")) + '">' +
-        '<span class="item-name">' + esc(it.name) + '</span>' +
+      '<button type="button" class="item-main" data-edit="' + it.id + '" aria-label="' +
+        html(frozen ? "item.editFrozen" : "item.edit", { name: it.name, expiry: L.daysLabel(it.expiry), qty: fmtQty(it) }) + '">' +
+        '<span class="item-name"><bdi>' + esc(it.name) + '</bdi></span>' +
         '<span class="item-meta"><span class="badge ' + st + '">' + L.daysLabel(it.expiry) + '</span><span>' + esc(fmtQty(it)) + '</span>' +
-          (frozen ? '<span class="place-tag"><span aria-hidden="true">❄️</span> Freezer</span>' : '') + '</span>' +
+          (frozen ? '<span class="place-tag"><span aria-hidden="true">❄️</span> ' + html("place.freezer") + '</span>' : '') + '</span>' +
       '</button>' +
       '<div class="item-actions">' +
-        (canDec ? '<button type="button" class="icon-btn" data-dec="' + it.id + '" title="Used one" aria-label="Use one ' + esc(it.name) + '">−1</button>' : '') +
-        '<button type="button" class="icon-btn used" data-used="' + it.id + '" title="Used up / thrown away" aria-label="Remove ' + esc(it.name) + '">✓</button>' +
+        (canDec ? '<button type="button" class="icon-btn" data-dec="' + it.id + '" dir="ltr" title="' + html("item.decTitle") + '" aria-label="' + html("item.dec", { name: it.name }) + '">−1</button>' : '') +
+        '<button type="button" class="icon-btn used" data-used="' + it.id + '" title="' + html("item.removeTitle") + '" aria-label="' + html("item.remove", { name: it.name }) + '">✓</button>' +
       '</div>' +
     '</div>';
   }
@@ -241,7 +238,9 @@
     renderMonth();
     var q = $("#search").value.trim().toLowerCase();
     var items = state.items.filter(function (it) {
-      if (q && it.name.toLowerCase().indexOf(q) === -1) return false;
+      // A known product is also found by its name in the app's language: "חלב" finds "Milk"
+      var known = q && L.findProduct(it.name);
+      if (q && (it.name + "\n" + (known ? I.product(known.name) : "")).toLowerCase().indexOf(q) === -1) return false;
       if (placeFilter && L.placeOf(it) !== placeFilter) return false;
       if (listFilter && L.status(it.expiry) !== listFilter) return false;
       return true;
@@ -255,21 +254,21 @@
     $$("[data-place-filter]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.placeFilter === (placeFilter || "all")); });
 
     // The role="status" element stays on the page and only its text changes, so screen readers announce it
-    var none = !empty && items.length === 0 ? "Nothing here 🙂" : "";
+    var none = !empty && items.length === 0 ? t("list.none") : "";
     if ($("#fridge-none").textContent !== none) $("#fridge-none").textContent = none;
 
-    var html = "";
+    var rows = "";
     if (sortMode === "category") {
       FW.CATEGORIES.forEach(function (cat) {
         var g = items.filter(function (it) { return (it.category || "Other") === cat; });
         if (!g.length) return;
-        html += '<h2 class="group-title"><span aria-hidden="true">' + FW.CATEGORY_EMOJI[cat] + '</span>' + esc(cat) +
+        rows += '<h2 class="group-title"><span aria-hidden="true">' + FW.CATEGORY_EMOJI[cat] + '</span>' + esc(I.category(cat)) +
           '<span class="count">' + g.length + '</span></h2>' + g.map(itemRow).join("");
       });
     } else {
-      html = items.map(itemRow).join("");
+      rows = items.map(itemRow).join("");
     }
-    $("#fridge-list").innerHTML = html;
+    $("#fridge-list").innerHTML = rows;
     renderReminder();
   }
 
@@ -281,8 +280,8 @@
     if (!state.items.length || !state.lastUpdated || dismissed) { el.hidden = true; return; }
     var days = Math.floor((Date.now() - new Date(state.lastUpdated).getTime()) / 86400000);
     if (days < 3) { el.hidden = true; return; }
-    el.innerHTML = '<span aria-hidden="true">👋</span><span>It\'s been ' + days + ' days since your last update. Used anything? Tap ✓ to keep ideas accurate.</span>' +
-      '<button type="button" class="close" aria-label="Dismiss">×</button>';
+    el.innerHTML = '<span aria-hidden="true">👋</span><span>' + html("reminder.text", { n: days }) + '</span>' +
+      '<button type="button" class="close" aria-label="' + html("reminder.close") + '">×</button>';
     el.hidden = false;
   }
 
@@ -303,16 +302,18 @@
 
   function renderRecipes() { keepFocus(buildRecipes); }
 
+  function ingredients(names) { return I.commas(names.map(I.ingredient)); }
+
   // Tags on the recipe card, e.g. "Gluten-free without pita"
   function dietTags(recipe) {
-    var tags = [["vegetarian", "🌱 Vegetarian"], ["meat", "🍗 Meat"], ["fish", "🐟 Fish"]].filter(function (t) {
-      return recipe.tags.indexOf(t[0]) !== -1;
-    }).map(function (t) { return t[1]; });
+    var tags = [["vegetarian", "🌱 "], ["meat", "🍗 "], ["fish", "🐟 "]].filter(function (tag) {
+      return recipe.tags.indexOf(tag[0]) !== -1;
+    }).map(function (tag) { return tag[1] + t("tag." + tag[0]); });
     FW.DIETS.forEach(function (d) {
       var skip = L.dietFit(recipe, d.id);
-      if (skip) tags.push(d.emoji + " " + d.label + (skip.length ? " without " + skip.join(", ") : ""));
+      if (skip) tags.push(d.emoji + " " + (skip.length ? t("diet.without", { diet: t("diet." + d.id), items: ingredients(skip) }) : t("diet." + d.id)));
     });
-    return '<ul class="diet-tags" aria-label="Diet">' + tags.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("") + '</ul>';
+    return '<ul class="diet-tags" aria-label="' + html("diet.tags") + '">' + tags.map(function (tag) { return '<li>' + esc(tag) + '</li>'; }).join("") + '</ul>';
   }
 
   function toggleDiet(id) {
@@ -325,7 +326,7 @@
   function buildRecipes() {
     renderBoost();
     $$("[data-diet]").forEach(function (b) { b.setAttribute("aria-pressed", state.diet.indexOf(b.dataset.diet) !== -1); });
-    var hint = state.diet.indexOf("gluten-free") !== -1 ? "Always check the label: packaged food can contain gluten." : "";
+    var hint = state.diet.indexOf("gluten-free") !== -1 ? t("diet.hint") : "";
     if ($("#diet-hint").textContent !== hint) $("#diet-hint").textContent = hint;
     var results = L.scoreRecipes(state.items, state.diet).filter(function (r) {
       if (recipeFilters.ready && r.missingRequired > 0) return false;
@@ -336,51 +337,52 @@
 
     var el = $("#recipe-list");
     if (!state.items.length) {
-      el.innerHTML = '<div class="empty"><div class="empty-art" aria-hidden="true">🍳</div><h2>Nothing to cook with yet</h2>' +
-        '<p>Add a few things from your fridge and we\'ll suggest recipes.</p>' +
-        '<div class="empty-actions"><button class="btn primary" type="button" data-action="open-add">＋ Add products</button></div></div>';
+      el.innerHTML = '<div class="empty"><div class="empty-art" aria-hidden="true">🍳</div><h2>' + html("cook.empty") + '</h2>' +
+        '<p>' + html("cook.emptyText") + '</p>' +
+        '<div class="empty-actions"><button class="btn primary" type="button" data-action="open-add">' + html("empty.add") + '</button></div></div>';
       return;
     }
     if (!results.length) {
-      el.innerHTML = '<p class="lead" style="text-align:center;padding:24px">No recipes match these filters. Try removing one.</p>';
+      el.innerHTML = '<p class="lead" style="text-align:center;padding:24px">' + html("cook.none") + '</p>';
       return;
     }
 
     el.innerHTML = results.map(function (r, i) {
-      var pct = Math.round(r.ratio * 100);
+      var pct = Math.round(r.ratio * 100), text = I.recipe(r.recipe);
+      var label = function (ing) { return ing.opt ? t("recipe.optional", { name: I.ingredient(ing.name) }) : I.ingredient(ing.name); };
       var haveChips = r.have.map(function (h) {
-        return ingChip("have" + (h.opt ? " opt" : ""), "✓ " + h.name + (h.opt ? " (opt.)" : ""));
+        return ingChip("have" + (h.opt ? " opt" : ""), "✓ " + label(h));
       }).join("");
       var missChips = r.missing.map(function (m) {
-        return ingChip("miss" + (m.opt ? " opt" : ""), "+ " + m.name + (m.opt ? " (opt.)" : ""));
+        return ingChip("miss" + (m.opt ? " opt" : ""), "+ " + label(m));
       }).join("");
-      var stapleChips = r.staples.map(function (s) { return ingChip("staple", s); }).join("");
+      var stapleChips = r.staples.map(function (s) { return ingChip("staple", I.ingredient(s)); }).join("");
       var ok = r.missingRequired === 0;
-      var status = ok ? "✅ You have everything!" : "🛒 Missing " + r.missingRequired + " ingredient" + (r.missingRequired > 1 ? "s" : "");
+      var status = ok ? html("recipe.all") : html("recipe.missing", { n: r.missingRequired });
 
       return '<article class="recipe' + (i === 0 ? " top" : "") + '">' +
         '<div class="recipe-hero">' +
           '<div class="recipe-emoji" aria-hidden="true">' + (FW.RECIPE_EMOJI[r.recipe.id] || "🍽️") + '</div>' +
           '<div class="recipe-title">' +
-            (i === 0 ? '<div class="best">⭐ Best pick today</div>' : '') +
-            '<h2>' + esc(r.recipe.name) + '</h2>' +
-            '<div class="recipe-meta">⏱ ' + r.recipe.minutes + ' min</div>' +
+            (i === 0 ? '<div class="best">' + html("recipe.best") + '</div>' : '') +
+            '<h2>' + esc(text.name) + '</h2>' +
+            '<div class="recipe-meta">⏱ ' + html("recipe.minutes", { n: r.recipe.minutes }) + '</div>' +
           '</div>' +
-          '<div class="ring" style="--p:' + pct + '" role="img" aria-label="' + pct + '% match"><span>' + pct + '%</span></div>' +
+          '<div class="ring" style="--p:' + pct + '" role="img" aria-label="' + html("recipe.match", { n: pct }) + '"><span>' + pct + '%</span></div>' +
         '</div>' +
         '<div class="recipe-body">' + dietTags(r.recipe) +
-          (r.skip.length ? '<div class="urgent"><span aria-hidden="true">🍽️</span><span>For your diet, leave out <b>' + r.skip.map(esc).join(", ") + '</b></span></div>' : '') +
+          (r.skip.length ? '<div class="urgent"><span aria-hidden="true">🍽️</span><span>' + html("recipe.skip", { items: ingredients(r.skip) }) + '</span></div>' : '') +
           '<div class="status-line ' + (ok ? "ok" : "miss") + '">' + status + '</div>' +
-          (r.urgent.length ? '<div class="urgent"><span aria-hidden="true">⏰</span><span>Uses up <b>' + r.urgent.map(esc).join(", ") + '</b> before it goes bad</span></div>' : '') +
-          '<div class="ing-label">From your fridge</div><ul class="ing-list">' + haveChips + '</ul>' +
-          (missChips ? '<div class="ing-label">You\'ll need</div><ul class="ing-list">' + missChips + '</ul>' : '') +
-          (stapleChips ? '<div class="ing-label">Pantry basics</div><ul class="ing-list">' + stapleChips + '</ul>' : '') +
+          (r.urgent.length ? '<div class="urgent"><span aria-hidden="true">⏰</span><span>' + html("recipe.urgent", { items: I.commas(r.urgent) }) + '</span></div>' : '') +
+          '<div class="ing-label">' + html("recipe.have") + '</div><ul class="ing-list">' + haveChips + '</ul>' +
+          (missChips ? '<div class="ing-label">' + html("recipe.need") + '</div><ul class="ing-list">' + missChips + '</ul>' : '') +
+          (stapleChips ? '<div class="ing-label">' + html("recipe.staples") + '</div><ul class="ing-list">' + stapleChips + '</ul>' : '') +
           (L.cookedToday(state.cooking, r.recipe.id)
-            ? '<button type="button" class="cooked-btn done" aria-disabled="true" data-cooked="' + esc(r.recipe.id) + '">✅ Cooked today</button>'
-            : '<button type="button" class="cooked-btn" data-cooked="' + esc(r.recipe.id) + '">🍳 I cooked this!</button>') +
+            ? '<button type="button" class="cooked-btn done" aria-disabled="true" data-cooked="' + esc(r.recipe.id) + '">' + html("recipe.cooked") + '</button>'
+            : '<button type="button" class="cooked-btn" data-cooked="' + esc(r.recipe.id) + '">' + html("recipe.cook") + '</button>') +
         '</div>' +
-        '<details><summary>How to make it</summary><ol>' +
-          r.recipe.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") +
+        '<details><summary>' + html("recipe.how") + '</summary><ol>' +
+          text.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") +
         '</ol></details>' +
       '</article>';
     }).join("");
@@ -392,19 +394,24 @@
     renderRecipes();
   }
 
+  function renderTitle() {
+    var title = t("screen." + screenName);
+    $("#screen-heading").textContent = title;
+    document.title = title + " · FridgeWise";
+  }
+
   function showScreen(name, opts) {
+    screenName = name;
     $$(".screen").forEach(function (s) { s.classList.toggle("active", s.id === "screen-" + name); });
-    $$(".tab").forEach(function (t) {
-      var on = t.dataset.screen === name;
-      t.classList.toggle("active", on);
-      if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
+    $$(".tab").forEach(function (tab) {
+      var on = tab.dataset.screen === name;
+      tab.classList.toggle("active", on);
+      if (on) tab.setAttribute("aria-current", "page"); else tab.removeAttribute("aria-current");
     });
-    var heading = $("#screen-heading");
-    heading.textContent = name === "cook" ? "What to cook" : name === "shop" ? "Shopping list" : "My Fridge";
-    document.title = heading.textContent + " · FridgeWise";
+    renderTitle();
     window.scrollTo(0, 0);
     // Move focus to the new screen's heading so keyboard and screen-reader users land on it
-    if (opts && opts.focus) heading.focus();
+    if (opts && opts.focus) focusHeading();
   }
 
   /* ---------- Sheets ---------- */
@@ -476,7 +483,7 @@
       state.removed = state.removed.filter(function (r) { return r.date >= yearAgo; }).concat(entry);
     }
     persist();
-    toast(removed.name + (how === "used" ? " used up" : how === "wasted" ? " thrown away" : " removed"), "Undo", function () {
+    toast(t(how === "used" ? "toast.used" : how === "wasted" ? "toast.wasted" : "toast.removed", { name: removed.name }), t("app.undo"), function () {
       uncount([removed]);
       state.items.splice(Math.min(i, state.items.length), 0, removed);
       persist();
@@ -499,17 +506,20 @@
   var confirmDialog = $("#confirm-dialog");
   var deletingId = null;            // the product the confirmation is about
 
+  // Lists that depend on the language. New products are offered in the app's language and saved under that name.
   function fillStatics() {
+    var category = $("#f-category").value;
     $("#product-suggestions").innerHTML = FW.PRODUCTS.map(function (p) {
-      return '<option value="' + esc(p.name) + '">';
+      return '<option value="' + esc(I.product(p.name)) + '">';
     }).join("");
     $("#f-category").innerHTML = FW.CATEGORIES.map(function (c) {
-      return '<option value="' + esc(c) + '">' + FW.CATEGORY_EMOJI[c] + ' ' + esc(c) + '</option>';
+      return '<option value="' + esc(c) + '">' + FW.CATEGORY_EMOJI[c] + ' ' + esc(I.category(c)) + '</option>';
     }).join("");
+    if (category) $("#f-category").value = category;
     var picks = ["Milk", "Eggs", "Tomatoes", "Cottage cheese", "Yellow cheese", "Cucumbers", "Bread", "Chicken breast"];
     $("#quick-picks").innerHTML = picks.map(function (p) {
-      return '<button type="button" data-pick="' + esc(p) + '"><span aria-hidden="true">' + emojiFor(p) + '</span>' +
-        esc({ "Yellow cheese": "Cheese", "Cottage cheese": "Cottage", "Chicken breast": "Chicken" }[p] || p) + '</button>';
+      return '<button type="button" data-pick="' + esc(I.product(p)) + '"><span aria-hidden="true">' + emojiFor(p) + '</span>' +
+        esc(["Yellow cheese", "Cottage cheese", "Chicken breast"].indexOf(p) !== -1 ? t("pick." + p) : I.product(p)) + '</button>';
     }).join("");
   }
 
@@ -549,7 +559,7 @@
       }
       if (!expiryTouched && editingId === null) {
         $("#f-expiry").value = L.addDays(p.shelf);
-        $("#expiry-hint").textContent = "💡 " + p.name + ": usually good for about " + p.shelf + " days. Check the package and adjust.";
+        $("#expiry-hint").textContent = t("edit.hint", { name: I.product(p.name), n: p.shelf });
       }
     } else {
       $("#expiry-hint").textContent = "";
@@ -577,8 +587,8 @@
   function openAdd() {
     editingId = null;
     resetForm();
-    $("#dialog-title").textContent = "Add to fridge";
-    $("#f-save").textContent = "Add to fridge";
+    $("#dialog-title").textContent = t("edit.addTitle");
+    $("#f-save").textContent = t("edit.addTitle");
     $("#f-delete").hidden = true;
     $("#keep-open-wrap").hidden = false;
     $("#pick-section").hidden = false;
@@ -591,8 +601,8 @@
     var it = state.items[i];
     editingId = id;
     resetForm();
-    $("#dialog-title").textContent = "Edit product";
-    $("#f-save").textContent = "Save changes";
+    $("#dialog-title").textContent = t("edit.editTitle");
+    $("#f-save").textContent = t("edit.save");
     $("#f-delete").hidden = false;
     $("#keep-open-wrap").hidden = true;
     $("#pick-section").hidden = true;
@@ -615,8 +625,8 @@
     var i = findItem(id);
     if (i === -1) return;
     deletingId = id;
-    $("#confirm-name").textContent = state.items[i].name;
-    $("#confirm-place").textContent = L.placeOf(state.items[i]); // "fridge" or "freezer"
+    $("#confirm-title").textContent = t("confirm.title", { name: state.items[i].name });
+    $("#confirm-text").textContent = t("confirm." + L.placeOf(state.items[i])); // "fridge" or "freezer"
     confirmDialog.showModal();
   }
 
@@ -643,7 +653,7 @@
       if (i !== -1) Object.assign(state.items[i], data);
       dialog.close();
       persist();
-      toast(name + " updated");
+      toast(t("toast.updated", { name: name }));
       return;
     }
 
@@ -656,11 +666,11 @@
     // spec §7.3 habit loop: show value after the first 2–3 items
     if (!hintShown && state.items.length >= 2 && state.items.length <= 3) {
       hintShown = true;
-      toast(name + " added. You can already get recipe ideas!", "Show me", function () {
+      toast(t("toast.idea", { name: name }), t("toast.show"), function () {
         dialog.close(); showScreen("cook", { focus: true });
       });
     } else {
-      toast(emojiFor(name, data.category) + " " + name + " added");
+      toast(emojiFor(name, data.category) + " " + t("toast.added", { name: name }));
     }
     if (keepOpen) {
       resetForm();
@@ -677,7 +687,7 @@
     state.cooking.log.push(entry);
     persist();
     var cooked = L.monthStats([], 0, state.cooking).cooked;
-    toast("👩‍🍳 Nice cooking! " + cooked + (cooked === 1 ? " dish" : " dishes") + " this month", "Undo", function () {
+    toast(t("cooked.nice", { n: cooked }), t("app.undo"), function () {
       var i = state.cooking.log.indexOf(entry);
       if (i !== -1) state.cooking.log.splice(i, 1);
       persist();
@@ -688,7 +698,7 @@
   /* ---------- Sample data (Daniel scenario from the spec) ---------- */
   function loadSample() {
     var mk = function (name, qty, unit, days, category) {
-      return { id: uid(), name: name, qty: qty, unit: unit, expiry: L.addDays(days), category: category, added: L.todayISO() };
+      return { id: uid(), name: I.product(name), qty: qty, unit: unit, expiry: L.addDays(days), category: category, added: L.todayISO() };
     };
     state.items = [
       mk("Milk", 1000, "ml", 5, "Dairy"),
@@ -700,7 +710,7 @@
     ];
     persist();
     focusHeading(); // the button that was just used is hidden now
-    toast("Sample fridge loaded");
+    toast(t("toast.sample"));
   }
 
   /* ---------- Events ---------- */
@@ -819,12 +829,12 @@
       var unit = o.unit || (p ? p.unit : "units");
       var qty = Number(o.qty) > 0 ? Number(o.qty) : (unit === "g" ? 250 : unit === "ml" ? 1000 : 1);
       var days = typeof o.expiresInDays === "number" ? Math.round(o.expiresInDays) : (p ? p.shelf : 7);
-      var it = { id: uid(), name: p ? p.name : cap(raw), qty: qty, unit: unit, expiry: L.addDays(days),
+      var it = { id: uid(), name: p ? I.product(p.name) : cap(raw), qty: qty, unit: unit, expiry: L.addDays(days),
         category: p ? p.category : "Other", added: L.todayISO() };
       it.place = L.placeOf({ place: o.place, category: it.category });
       state.items.push(it);
       persist();
-      toast("🎙️ " + emojiFor(it.name, it.category) + " " + it.name + " added");
+      toast("🎙️ " + emojiFor(it.name, it.category) + " " + t("toast.added", { name: it.name }));
       return it;
     },
     // how: "used", "wasted" or "removed" (see removeItem)
@@ -834,17 +844,18 @@
       if (Number(amount) > 0 && Number(amount) < Number(it.qty)) {
         it.qty = Number(it.qty) - Number(amount);
         persist();
-        toast("🎙️ " + it.name + ": " + fmtQty(it) + " left");
+        toast("🎙️ " + t("toast.left", { name: it.name, qty: fmtQty(it) }));
         return { updated: it.name, left: it.qty, unit: it.unit };
       }
       removeItem(it.id, how);
       return { removed: it.name, counted_as: how === "wasted" ? "thrown away" : how === "used" ? "used" : "not counted" };
     },
     findItem: findByName,
+    fmtQty: fmtQty,
     findProduct: matchProduct,
     // One Undo for everything a sentence changed: added = new ids, before = copies of changed or removed items.
     undoable: function (msg, added, before) {
-      toast(msg, "Undo", function () {
+      toast(msg, t("app.undo"), function () {
         state.items = state.items.filter(function (it) { return added.indexOf(it.id) === -1; });
         uncount(before);
         before.forEach(function (old) {
@@ -861,7 +872,7 @@
       $("#search").value = text;
       render();
       showScreen("fridge", { focus: true });
-      toast("Search: " + text);
+      toast(t("toast.search", { text: text }));
     },
     openScreen: function (name) { closeVoiceSheet(); showScreen(name, { focus: true }); },
     showScreen: showScreen,
@@ -878,6 +889,7 @@
     function addBubble(who, text, id) {
       var b = document.createElement("div");
       b.className = "bubble " + who;
+      b.dir = "auto";
       b.textContent = text;
       log.appendChild(b);
       log.scrollTop = log.scrollHeight;
@@ -891,7 +903,7 @@
         orb.dataset.state = e.state;
         status.textContent = e.text || "";
         var live = FW.voice.isActive();
-        toggle.textContent = live ? (FW.voice.mode() === "browser" ? "Stop listening" : "End conversation") : (e.state === "error" ? "Try again" : "Start talking");
+        toggle.textContent = t(live ? (FW.voice.mode() === "browser" ? "voice.stop" : "voice.end") : (e.state === "error" ? "voice.retry" : "voice.start"));
         orb.setAttribute("aria-label", toggle.textContent);
         toggle.classList.toggle("danger", live);
         toggle.classList.toggle("primary", !live);
@@ -904,9 +916,7 @@
       } else if (e.kind === "assistant-done") {
         if (e.text) (bubbles[e.id] || addBubble("assistant", "", e.id)).textContent = e.text;
       } else if (e.kind === "tool") {
-        var labels = { get_fridge: "Checked your fridge", suggest_recipes: "Looked up recipes", get_recipe: "Opened a recipe",
-          add_item: "Added " + (e.args.name || "a product"), use_item: "Updated " + (e.args.name || "a product") };
-        addBubble("tool", "🔧 " + (labels[e.name] || e.name));
+        addBubble("tool", "🔧 " + (FW.voice.tools[e.name] ? t("voice.tool." + e.name, { name: e.args.name || t("voice.tool.product") }) : e.name));
       } else if (e.kind === "error") {
         addBubble("tool", "⚠️ " + e.text);
       }
@@ -918,10 +928,10 @@
       orb.dataset.state = "idle";
       toggle.disabled = orb.disabled = true;      // until the check below is done
       $("#voice-note").hidden = true;
-      toggle.textContent = "Start talking";
-      orb.setAttribute("aria-label", "Start talking");
+      toggle.textContent = t("voice.start");
+      orb.setAttribute("aria-label", t("voice.start"));
       toggle.classList.add("primary"); toggle.classList.remove("danger");
-      status.textContent = "Checking voice setup…";
+      status.textContent = t("voice.checking");
       openSheet(vd);
       FW.voice.checkAvailable().then(function (r) {
         status.textContent = r.text;
@@ -936,7 +946,7 @@
     $("#voice-examples").addEventListener("click", function (e) {
       var b = e.target.closest("button");
       if (!b) return;
-      if (!FW.voice.sendText(b.textContent.replace(/[“”"]/g, ""))) status.textContent = "Tap start first, then try an example.";
+      if (!FW.voice.sendText(b.textContent.replace(/[“”"]/g, ""))) status.textContent = t("voice.startFirst");
     });
     function closeVoice() { FW.voice.stop(); if (vd.open) vd.close(); }
     $("#voice-close").addEventListener("click", closeVoice);
@@ -944,7 +954,16 @@
     vd.addEventListener("click", function (e) { if (e.target === vd) closeVoice(); });
   }
 
+  // After the language changed: rebuild what this file draws. The saved data isn't touched.
+  I.onChange(function () {
+    $("#toast").hidden = true;                  // written in the previous language
+    fillStatics();
+    renderTitle();
+    render();
+  });
+
   fillStatics();
+  $("#screen-heading").textContent = t("screen.fridge");
   bind();
   bindVoice();
   bindStats();
