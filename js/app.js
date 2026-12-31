@@ -803,14 +803,25 @@
     return L.findProduct(name) || FW.PRODUCTS.filter(function (p) { return L.normalize(p.name) === n; })[0] || null;
   }
 
+  // The best match first, so that "cream" never means "Cream cheese" when there is cream:
+  // the same name, then the same ingredient, then whole words. Within each, the first to expire.
   function findByName(name) {
     var n = L.normalize(name), q = String(name || "").toLowerCase().trim();
-    var hits = state.items.filter(function (it) {
-      var lower = it.name.toLowerCase();
-      return L.normalize(it.name) === n || lower === q || lower.indexOf(q) !== -1 || (q.length > 3 && q.indexOf(lower) !== -1);
-    }).sort(function (a, b) { return L.daysLeft(a.expiry) - L.daysLeft(b.expiry); });
-    return hits[0] || null;
+    if (!q) return null;
+    var tests = [
+      function (lower) { return lower === q; },
+      function (lower) { return L.normalize(lower) === n; },
+      function (lower) { return (q.length > 2 && (" " + lower).indexOf(" " + q) !== -1) || (" " + q + " ").indexOf(" " + lower + " ") !== -1; }
+    ];
+    for (var i = 0; i < tests.length; i++) {
+      var hits = state.items.filter(function (it) { return tests[i](it.name.toLowerCase()); })
+        .sort(function (a, b) { return L.daysLeft(a.expiry) - L.daysLeft(b.expiry); });
+      if (hits.length) return hits[0];
+    }
+    return null;
   }
+
+  function closeVoiceSheet() { if ($("#voice-dialog").open) $("#voice-dialog").close(); }
 
   FW.app = {
     ui: { esc: esc, emojiFor: emojiFor, toast: toast }, // shared with js/shopping.js
@@ -843,6 +854,29 @@
       removeItem(it.id);
       return { removed: it.name };
     },
+    findItem: findByName,
+    findProduct: matchProduct,
+    // One Undo for everything a sentence changed: added = new ids, before = copies of changed or removed items.
+    undoable: function (msg, added, before) {
+      toast(msg, "Undo", function () {
+        state.items = state.items.filter(function (it) { return added.indexOf(it.id) === -1; });
+        before.forEach(function (old) {
+          var i = findItem(old.id);
+          if (i === -1) state.items.push(old); else state.items[i].qty = old.qty;
+        });
+        persist();
+        if (focusLost()) ($("#voice-dialog").open ? $("#voice-toggle") : $("#screen-heading")).focus();
+      });
+    },
+    search: function (text) {
+      closeVoiceSheet();
+      listFilter = null; placeFilter = null;
+      $("#search").value = text;
+      render();
+      showScreen("fridge", { focus: true });
+      toast("Search: " + text);
+    },
+    openScreen: function (name) { closeVoiceSheet(); showScreen(name, { focus: true }); },
     showScreen: showScreen,
     reload: function () { state = loadState(); render(); }   // after js/account.js changed the saved data
   };
@@ -870,7 +904,8 @@
         orb.dataset.state = e.state;
         status.textContent = e.text || "";
         var live = FW.voice.isActive();
-        toggle.textContent = live ? "End conversation" : (e.state === "error" ? "Try again" : "Start talking");
+        toggle.textContent = live ? (FW.voice.mode() === "browser" ? "Stop listening" : "End conversation") : (e.state === "error" ? "Try again" : "Start talking");
+        orb.setAttribute("aria-label", toggle.textContent);
         toggle.classList.toggle("danger", live);
         toggle.classList.toggle("primary", !live);
       } else if (e.kind === "user") {
@@ -894,19 +929,23 @@
       log.innerHTML = ""; bubbles = {};
       $("#voice-examples").hidden = false;
       orb.dataset.state = "idle";
-      toggle.disabled = false;
+      toggle.disabled = orb.disabled = true;      // until the check below is done
+      $("#voice-note").hidden = true;
       toggle.textContent = "Start talking";
+      orb.setAttribute("aria-label", "Start talking");
       toggle.classList.add("primary"); toggle.classList.remove("danger");
       status.textContent = "Checking voice setup…";
       openSheet(vd);
       FW.voice.checkAvailable().then(function (r) {
-        status.textContent = r.ok ? "Tap start and talk to me" : r.reason;
-        if (!r.ok) { orb.dataset.state = "error"; toggle.disabled = true; }
+        status.textContent = r.text;
+        toggle.disabled = orb.disabled = !r.ok;
+        if (!r.ok) orb.dataset.state = "error";
+        $("#voice-note").hidden = !r.ok || r.mode !== "browser";
       });
     });
-    toggle.addEventListener("click", function () {
-      if (FW.voice.isActive()) FW.voice.stop(); else FW.voice.start();
-    });
+    function talk() { if (FW.voice.isActive()) FW.voice.finish(); else FW.voice.start(); }
+    toggle.addEventListener("click", talk);
+    orb.addEventListener("click", talk);
     $("#voice-examples").addEventListener("click", function (e) {
       var b = e.target.closest("button");
       if (!b) return;
