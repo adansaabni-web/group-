@@ -177,20 +177,20 @@ FW.logic = (function () {
     return cooking.log.some(function (c) { return c.id === recipeId && c.date === t; });
   }
 
-  /* Daily Boost: today's ideas, the best one first. Food that is about to expire always leads;
-     the other ideas about the fridge lead every second day, so they don't repeat daily. */
+  /* Daily Boost: kind words, today's first. They change every day, and every second day start with
+     the user's own food. Expired food is never mentioned here. */
   function boosts(items, removed) {
     var now = new Date(), day = Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
-    var byDate = items.slice().sort(function (a, b) { return daysLeft(a.expiry) - daysLeft(b.expiry); });
-    var soon = byDate.filter(function (it) { var d = daysLeft(it.expiry); return d >= 0 && d <= SOON_DAYS; })[0];
-    var old = byDate.filter(function (it) { return daysLeft(it.expiry) < 0; })[0];
-    var waste = monthStats(removed, 0).notUsedWell.filter(function (p) { return p.wasted > 1; })[0];
-    var first = [], own = [];
-    if (soon) first.push({ emoji: "⏰", title: "Use this first: " + soon.name, text: daysLabel(soon.expiry) + ". Find a recipe below that uses it." });
-    if (old) own.push({ emoji: "🔎", title: "Check your fridge: " + old.name, text: "Its date has passed. Remove it, so your list shows only good food." });
-    if (waste) own.push({ emoji: "🛒", title: "Buy less next time: " + waste.name, text: "You threw it away " + waste.wasted + " times this month. A smaller amount may be enough." });
+    var soon = items.filter(function (it) { var d = daysLeft(it.expiry); return d >= 0 && d <= SOON_DAYS; })
+      .sort(function (a, b) { return daysLeft(a.expiry) - daysLeft(b.expiry); })[0];
+    var used = monthStats(removed, 0).used, own = [];
+    if (soon) {
+      var f = FW.FOOD_BOOSTS[Math.floor(day / 2) % FW.FOOD_BOOSTS.length];
+      own.push({ food: soon, title: f.title.split("{name}").join(soon.name), text: f.text });
+    }
+    if (used > 1) own.push({ emoji: "🎉", title: "Wow, look at you!", text: "You've already used up " + used + " products this month. Be proud of yourself!" });
     var start = day % FW.BOOSTS.length, general = FW.BOOSTS.slice(start).concat(FW.BOOSTS.slice(0, start));
-    return first.concat(day % 2 ? general.concat(own) : own.concat(general));
+    return day % 2 ? general.slice(0, 1).concat(own, general.slice(1)) : own.concat(general);
   }
 
   /* Monthly statistics: what was used well and what was not.
