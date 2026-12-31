@@ -216,20 +216,26 @@ FW.RECIPES = [
     steps: ["Blanch broccoli florets 3 min.", "Place in a dish, pour over cream (or milk + egg), top with cheese.", "Bake at 200°C for 15–20 min."] }
 ];
 
-/* Daily Boost: one small idea a day for using food better. Ideas about the user's own fridge come
-   first (see boosts() in logic.js), then these. Keep them short, kind and safe to follow. */
+/* Daily Boost: kind, motivating words, a new one every day. Not tasks or rules: they should make people
+   smile and feel like cooking. Never comment on weight, body or how much someone eats. */
 FW.BOOSTS = [
-  { emoji: "🍳", title: "Cook without shopping", text: "Make one meal today only from what you already have." },
-  { emoji: "👀", title: "Look before you shop", text: "Open your fridge list before you go to the store. You may have more than you think." },
-  { emoji: "🗓️", title: "Plan three dinners", text: "Pick three dinners for this week and buy only what's missing." },
-  { emoji: "↔️", title: "First to expire, first in line", text: "Move the food that expires first to the front of the shelf." },
-  { emoji: "🍞", title: "Save the bread", text: "Bread freezes well. Freeze the slices you won't eat in time." },
-  { emoji: "🍲", title: "Cook once, eat twice", text: "Make a double portion and keep half in the fridge for tomorrow." },
-  { emoji: "📝", title: "Write it down now", text: "Add what's missing to your shopping list while you remember." },
-  { emoji: "🥕", title: "Give soft vegetables a chance", text: "Vegetables that are only a little soft are great in soup or sauce." },
-  { emoji: "✨", title: "Try something new", text: "Choose a recipe here that you've never cooked before." },
-  { emoji: "🧹", title: "One-minute update", text: "Remove what's gone and add what's new, so your fridge list stays right." },
-  { emoji: "🛒", title: "Buy a little less", text: "Choose the smaller pack of something you don't always finish." },
-  { emoji: "🥗", title: "Mix a colourful salad", text: "Use up the last vegetables in one big salad." },
-  { emoji: "🤝", title: "Share the extra", text: "Made too much? Offer a portion to a friend or a neighbour." }
+  { emoji: "☀️", title: "Today is going to be a good day", text: "Start with something tasty and take it from there." },
+  { emoji: "💙", title: "You deserve a good meal", text: "Take a few minutes just for you. You're worth it." },
+  { emoji: "🌟", title: "You're doing better than you think", text: "Every meal you make at home is a little win." },
+  { emoji: "🍳", title: "Hello, chef!", text: "Something delicious is about to happen in your kitchen." },
+  { emoji: "🌈", title: "Add some colour to your day", text: "Bright food, bright mood. Enjoy every bite!" },
+  { emoji: "💪", title: "Good food, good energy", text: "Give yourself the fuel for everything you want to do today." },
+  { emoji: "😊", title: "Smile, you've got this", text: "Whatever today brings, you can handle it." },
+  { emoji: "🎶", title: "Put on your favourite song", text: "Cooking is more fun when you dance a little." },
+  { emoji: "🌱", title: "Small steps, big change", text: "Nobody is perfect, and you don't have to be. Keep going!" },
+  { emoji: "🏡", title: "Nothing beats homemade", text: "You already have what it takes to make something great." },
+  { emoji: "🤗", title: "Be kind to yourself today", text: "Eat well, rest a little, and be proud of yourself." },
+  { emoji: "✨", title: "Make today delicious", text: "A simple meal can turn an ordinary day into a lovely one." }
+];
+
+// The same, about a product that should be eaten soon. {name} is the product.
+FW.FOOD_BOOSTS = [
+  { title: "It's time for {name}!", text: "Something delicious is waiting in your fridge. Enjoy it today!" },
+  { title: "Today's star: {name}", text: "Fresh, tasty and all yours. What will you make with it?" },
+  { title: "{name}? Yes, please!", text: "Treat yourself to something good. You'll be glad you did." }
 ];

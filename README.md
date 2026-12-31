@@ -27,7 +27,7 @@ FridgeWise is a simple web app that helps you manage the food in your fridge, ke
 | 🛒 | **Shopping list** | Write down what you need and tick each product when you've bought it. Bought products get a ✓ **Bought** label and move to the bottom. |
 | 👤 | **Accounts** | On the online version you sign in with a username and password, and your fridge and shopping list open on any device. |
 | 👋 | **Gentle reminder** | A friendly nudge appears if you haven't updated your fridge for 3+ days. |
-| 💡 | **Daily Boost** | One small idea a day for using food better, based on what's in your fridge. Tap **I did it!** and see how many of the last 7 days you did it. |
+| 💙 | **Daily Boost** | Kind words for the day that make you feel like cooking, sometimes about the food in your own fridge. Tap **One more** for another. |
 | 🌗 | **Light & dark mode** | Follows your device setting. Mobile-first design. |
 | ♿ | **Accessibility** | Follows Israeli Standard IS 5568 (WCAG 2.0 AA): keyboard use, screen reader labels and 4.5:1 contrast. The ♿ button adds larger text, high contrast, stop animations and underlined links. See the [accessibility statement](accessibility.html). |
 

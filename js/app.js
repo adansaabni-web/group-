@@ -2,7 +2,7 @@
 (function () {
   var L = FW.logic;
   var state = loadState();
-  var boostSkip = 0;                // how many times "Another idea" was tapped
+  var boostSkip = 0;                // how many times "One more" was tapped
   var listFilter = null;            // null | "orange" | "red"
   var placeFilter = null;           // null | "fridge" | "freezer"
   var sortMode = "category";        // "category" | "expiry"
@@ -24,8 +24,6 @@
     // Cooked dishes. Older saved data has no "cooking" field, or also has lucky spin fields (kept, not used).
     var ck = data.cooking && typeof data.cooking === "object" ? data.cooking : {};
     data.cooking = Object.assign({}, ck, { log: Array.isArray(ck.log) ? ck.log : [] });
-    // Daily Boost: the days it was done, [{ id: date, title }]. Older saved data has none.
-    if (!Array.isArray(data.boosts)) data.boosts = [];
     // Products that were used or thrown away, for the monthly summary. Older saved data has none.
     if (!Array.isArray(data.removed)) data.removed = [];
     // Diet preferences (ids from FW.DIETS). Older saved data has no "diet" field yet.
@@ -293,45 +291,14 @@
     return '<li class="ing ' + cls + '">' + esc(label) + '</li>';
   }
 
-  /* ---------- Daily Boost: one idea a day for using food better ---------- */
+  /* ---------- Daily Boost: kind words for the day ---------- */
   function renderBoost() {
-    var today = L.todayISO(), all = L.boosts(state.items, state.removed), b = all[boostSkip % all.length], count = 0, dots = "";
-    var done = state.boosts.filter(function (d) { return d.id === today; })[0];
-    // Only changed text is written, so screen readers don't hear the same idea again
+    var all = L.boosts(state.items, state.removed), b = all[boostSkip % all.length];
+    // Only changed text is written, so screen readers don't hear the same words again
     function put(sel, text) { if ($(sel).textContent !== text) $(sel).textContent = text; }
-    put("#boost-emoji", done ? "🎉" : b.emoji);
-    put("#boost-title", done ? "Well done!" : b.title);
-    put("#boost-text", done ? "You did it: " + done.title + ". A new boost is waiting for you tomorrow." : b.text);
-    for (var i = 6; i >= 0; i--) {
-      var on = state.boosts.some(function (d) { return d.id === L.addDays(-i); });
-      if (on) count++;
-      dots += '<i class="' + (on ? "on" : "") + '"></i>';
-    }
-    $("#boost-dots").innerHTML = dots;
-    put("#boost-week", count ? "Done on " + count + " of the last 7 days" : "Do your first boost this week");
-    $("#boost-card").classList.toggle("done", !!done);
-    $("#boost-done").setAttribute("aria-disabled", !!done);
-    put("#boost-done", done ? "✓ Done today" : "I did it!");
-    $("#boost-next").hidden = !!done;
-  }
-
-  function doBoost() {
-    var today = L.todayISO(), all = L.boosts(state.items, state.removed), monthAgo = L.addDays(-31);
-    if (state.boosts.some(function (d) { return d.id === today; })) return;
-    state.boosts = state.boosts.filter(function (d) { return d.id >= monthAgo; })
-      .concat({ id: today, title: all[boostSkip % all.length].title });
-    saveBoosts();
-    toast("🎉 Great job!", "Undo", function () {
-      state.boosts = state.boosts.filter(function (d) { return d.id !== today; });
-      saveBoosts();
-      $("#boost-done").focus();
-    });
-  }
-
-  // A boost doesn't change the fridge, so "last updated" stays
-  function saveBoosts() {
-    FW.storage.save(state, true);
-    render();
+    put("#boost-emoji", b.food ? emojiFor(b.food.name, b.food.category) : b.emoji);
+    put("#boost-title", b.title);
+    put("#boost-text", b.text);
   }
 
   function renderRecipes() { keepFocus(buildRecipes); }
@@ -742,7 +709,6 @@
       var t = e.target.closest("button");
       if (!t) return;
       if (t.dataset.action === "open-add") return openAdd();
-      if (t.dataset.action === "boost-done") return doBoost();
       if (t.dataset.action === "boost-next") { boostSkip++; return renderBoost(); }
       if (t.dataset.action === "open-stats") return openStats();
       if (t.dataset.cooked) return cookRecipe(t.dataset.cooked);
