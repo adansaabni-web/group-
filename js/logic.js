@@ -189,6 +189,26 @@ FW.logic = (function () {
     };
   }
 
+  /* Monthly summary. removed = [{ id, name, date, how: "used" | "wasted" }]
+     offset: 0 = this month, -1 = last month */
+  function monthStats(removed, offset) {
+    var now = new Date(), first = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+    var month = toISO(first).slice(0, 7), names = {}, used = 0, wasted = 0;
+    removed.forEach(function (r) {
+      if (String(r.date).slice(0, 7) !== month) return;
+      if (r.how === "used") { used++; return; }
+      wasted++;
+      names[r.name] = (names[r.name] || 0) + 1;
+    });
+    return {
+      label: first.toLocaleDateString("en-GB", { month: "long" }),
+      used: used, wasted: wasted, total: used + wasted,
+      percentUsed: used + wasted ? Math.round(used / (used + wasted) * 100) : 0,
+      wastedNames: Object.keys(names).sort(function (a, b) { return names[b] - names[a]; })
+        .map(function (n) { return n + (names[n] > 1 ? " ×" + names[n] : ""); })
+    };
+  }
+
   function findProduct(name) {
     var s = String(name || "").toLowerCase().trim();
     for (var i = 0; i < FW.PRODUCTS.length; i++) {
@@ -218,6 +238,7 @@ FW.logic = (function () {
     normalize: normalize,
     dietFit: dietFit,
     scoreRecipes: scoreRecipes,
+    monthStats: monthStats,
     findProduct: findProduct,
     placeFor: placeFor,
     placeOf: placeOf
