@@ -426,19 +426,25 @@
     return -1;
   }
 
+  // Undo: takes products out of the monthly summary again
+  function uncount(items) {
+    var ids = items.map(function (it) { return "r-" + it.id; });
+    state.removed = state.removed.filter(function (r) { return ids.indexOf(r.id) === -1; });
+  }
+
   // how: "used" or "wasted" is counted in the monthly summary; anything else is not
   function removeItem(id, how) {
     var i = findItem(id);
     if (i === -1) return;
     var removed = state.items.splice(i, 1)[0], entry = null;
     if (how === "used" || how === "wasted") {
-      entry = { id: uid(), name: removed.name, date: L.todayISO(), how: how };
+      entry = { id: "r-" + removed.id, name: removed.name, date: L.todayISO(), how: how };
       var yearAgo = L.addDays(-366);
       state.removed = state.removed.filter(function (r) { return r.date >= yearAgo; }).concat(entry);
     }
     persist();
     toast(removed.name + (how === "used" ? " used up" : how === "wasted" ? " thrown away" : " removed"), "Undo", function () {
-      state.removed = state.removed.filter(function (r) { return !entry || r.id !== entry.id; });
+      uncount([removed]);
       state.items.splice(Math.min(i, state.items.length), 0, removed);
       persist();
       (byData("edit", id) || $("#screen-heading")).focus();
@@ -867,7 +873,8 @@
       toast("🎙️ " + emojiFor(it.name, it.category) + " " + it.name + " added");
       return it;
     },
-    useItem: function (name, amount, wasted) {
+    // how: "used", "wasted" or "removed" (see removeItem)
+    useItem: function (name, amount, how) {
       var it = findByName(name);
       if (!it) return null;
       if (Number(amount) > 0 && Number(amount) < Number(it.qty)) {
@@ -876,8 +883,8 @@
         toast("🎙️ " + it.name + ": " + fmtQty(it) + " left");
         return { updated: it.name, left: it.qty, unit: it.unit };
       }
-      removeItem(it.id, wasted ? "wasted" : "used");
-      return { removed: it.name, counted_as: wasted ? "thrown away" : "used" };
+      removeItem(it.id, how);
+      return { removed: it.name, counted_as: how === "wasted" ? "thrown away" : how === "used" ? "used" : "not counted" };
     },
     findItem: findByName,
     findProduct: matchProduct,
@@ -885,6 +892,7 @@
     undoable: function (msg, added, before) {
       toast(msg, "Undo", function () {
         state.items = state.items.filter(function (it) { return added.indexOf(it.id) === -1; });
+        uncount(before);
         before.forEach(function (old) {
           var i = findItem(old.id);
           if (i === -1) state.items.push(old); else state.items[i].qty = old.qty;

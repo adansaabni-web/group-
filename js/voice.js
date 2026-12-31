@@ -136,7 +136,7 @@ FW.voice = (function () {
       return it ? { added: it.name, quantity: it.qty, unit: it.unit, storage_place: it.place, expiry: L.daysLabel(it.expiry) } : { error: "Missing product name." };
     },
     use_item: function (a) {
-      var r = FW.app.useItem(a.name, a.quantity, a.thrown_away === true);
+      var r = FW.app.useItem(a.name, a.quantity, a.thrown_away === true ? "wasted" : "used");
       return r || { error: "There is no '" + a.name + "' in the fridge." };
     }
   };
@@ -344,7 +344,9 @@ FW.voice = (function () {
   var VERBS = [
     ["shop", /^(?:(?:remind me|need|want|have) to (?:buy|get)|buy|need(?! (?:to|help|something)\b| .*\b(?:recipes?|ideas?)\b)) /],
     ["add", /^(?:bought|got|purchased|picked up|add|added|put) /],
-    ["gone", /^(?:finished|used up|ate up|threw away|threw out|threw|throw away|throw out|ran out of|out of|removed?|deleted?) /],
+    ["gone", /^(?:finished|used up|ate up|ran out of|out of) /],
+    ["wasted", /^(?:threw away|threw out|threw|throw away|throw out) /],
+    ["removed", /^(?:removed?|deleted?) /],   // not counted in the monthly summary
     ["use", /^(?:used|ate|drank|cooked with) /]
   ];
   var HELP = "Try “I bought milk and 6 eggs”, “I finished the tomatoes”, “Search for cheese” or “What can I cook?”";
@@ -427,7 +429,7 @@ FW.voice = (function () {
       var old = {}, k;
       for (k in have) old[k] = have[k];
       if (!before.some(function (b) { return b.id === old.id; })) before.push(old);
-      var r = FW.app.useItem(have.name, amount);
+      var r = FW.app.useItem(have.name, amount, what === "wasted" || what === "removed" ? what : "used");
       if (r.removed) gone.push(r.removed); else less.push(r.updated + ": " + r.left + " " + r.unit + " left");
     });
 
@@ -457,7 +459,7 @@ FW.voice = (function () {
     var verb = parts.length ? verbOf(parts[0]) : null, m;
 
     if (/\b(?:shopping|grocery) list\b/.test(t)) {
-      if (!verb || verb.what === "gone" || verb.what === "use") {
+      if (!verb || (verb.what !== "shop" && verb.what !== "add")) {
         FW.app.openScreen("shop");
         return "Here is your shopping list.";
       }
