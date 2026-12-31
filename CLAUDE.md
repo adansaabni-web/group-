@@ -37,7 +37,7 @@ Script load order matters: `data.js` → `storage.js` → `logic.js` → `voice.
 - Pantry basics (`FW.STAPLES`) are assumed to be at home and are never shown as missing.
 - Ingredient names are matched after `normalize()` using `FW.ALIASES`. Generic "cheese" can be satisfied by several kinds of cheese (`GENERIC` in `logic.js`).
 - **Cook & win (lucky spin):** "I cooked this!" on a recipe card logs it in `state.cooking` (once per recipe per day). Every `COOKS_PER_SPIN` (3) dishes earn a spin; `FW.logic.cookStats()` derives spins left. Prizes are `FW.SPIN_PRIZES` in `data.js` (keep 8, one per 45° slice). The spin uses up the spin and saves the prize before the animation starts.
-- **Retention ideas (§7.3):** autocomplete with default expiry dates, a recipe hint after 2–3 items, one-tap ✓ / −1 with Undo, and a gentle reminder after 3 days without updates. Keep these when changing the UI.
+- **Retention ideas (§7.3):** autocomplete with default expiry dates, a recipe hint after 2–3 items, one-tap −1, ✓ that asks before removing (`askDelete()`, also used by Delete in the edit sheet), Undo for both removals, and a gentle reminder after 3 days without updates. Keep these when changing the UI.
 
 ## Design system ("fresh & friendly")
 - **Palette:** clean white & blue — soft off-white background (`--bg` #F8FAFC), white cards with a thin outline (part of the shadow variables), blue brand (`--brand` #0284C7). White on `--brand` is only 4.1:1, so use it for borders and for buttons with bold text of 19px or more; for small text, and fills behind small text, use `--brand-text`. Status colours (teal, amber, red) are `--green`, `--orange`, `--red`, each with a `-soft` tint. Always use the variables, never raw colours, so dark mode keeps working.
