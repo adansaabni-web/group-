@@ -145,6 +145,17 @@ main { padding: 0 16px; }
 .stat.red .dot { background: var(--red); }
 .stat[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); }
 
+/* ---------- Monthly summary ---------- */
+.month { background: var(--surface); border: 0; border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); margin-bottom: 12px; }
+.month summary { padding: 11px 14px; font-size: 14px; }
+.month-body { padding: 0 14px 12px; font-size: 14px; }
+.month-body .segmented { flex-wrap: wrap; }
+.month-body .segmented button { flex: 1 0 auto; min-height: 40px; }
+.month-body p { margin: 12px 0 8px; }
+.month-body ul { list-style: none; margin: 10px 0 0; padding: 0; overflow-wrap: anywhere; }
+.month-bar { height: 10px; border-radius: 99px; background: var(--red-soft); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden; }
+.month-bar i { display: block; height: 100%; background: var(--green); }
+
 /* ---------- Toolbar ---------- */
 .toolbar { display: flex; gap: 8px; margin-bottom: 4px; }
 .search {
@@ -371,6 +382,13 @@ dialog.sheet::backdrop { background: rgba(10, 20, 45, .45); }
 #item-form .keep-open { display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 600; color: var(--muted); margin-top: 16px; }
 .sheet-actions { display: flex; gap: 8px; margin-top: 14px; }
 
+/* ---------- Delete confirmation ---------- */
+.confirm-wrap { padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); }
+.confirm-wrap h2 { min-width: 0; overflow-wrap: anywhere; } /* product names can be long */
+.confirm-wrap p { margin: 0; color: var(--muted); font-weight: 600; }
+/* Narrower than the edit sheet behind it, so the two don't blend together */
+@media (min-width: 600px) { #confirm-dialog { max-width: 420px; } }
+
 /* ---------- Voice assistant ---------- */
 .top-actions { display: flex; gap: 8px; align-items: center; }
 .voice-btn {
@@ -380,7 +398,7 @@ dialog.sheet::backdrop { background: rgba(10, 20, 45, .45); }
 .voice-btn:active { transform: scale(.95); }
 .voice-wrap { padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
 .orb {
-  width: 120px; height: 120px; margin: 10px auto 8px; border-radius: 50%; display: grid; place-items: center;
+  width: 120px; height: 120px; margin: 10px auto 8px; padding: 0; border: 0; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center;
   font-size: 44px; background: radial-gradient(circle at 35% 30%, #bae6fd, var(--brand) 60%, var(--accent));
   box-shadow: 0 12px 30px color-mix(in srgb, var(--brand) 40%, transparent); transition: transform .2s, filter .2s;
 }
@@ -397,6 +415,7 @@ dialog.sheet::backdrop { background: rgba(10, 20, 45, .45); }
 @keyframes talk { from { transform: scale(1); } to { transform: scale(1.1); } }
 @keyframes spin-pulse { 0%,100% { transform: scale(.94); opacity: .7; } 50% { transform: scale(1); opacity: 1; } }
 .voice-status { text-align: center; color: var(--muted); font-weight: 700; margin: 4px 0 10px; min-height: 1.4em; }
+.voice-note { text-align: center; color: var(--muted); font-size: 13px; margin: 0 0 10px; }
 .voice-log { display: flex; flex-direction: column; gap: 6px; max-height: 34vh; overflow-y: auto; }
 .voice-log:empty { display: none; }
 .bubble { max-width: 85%; padding: 8px 12px; border-radius: 16px; font-size: 14px; font-weight: 600; }
@@ -409,6 +428,7 @@ dialog.sheet::backdrop { background: rgba(10, 20, 45, .45); }
   text-align: left; border: 0; background: var(--surface-2); border-radius: 14px; padding: 10px 14px; font-weight: 700; font-size: 14px;
 }
 .voice-sheet .btn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+.orb:disabled { cursor: not-allowed; }
 
 /* ---------- Cook & win: chef card + lucky spin ---------- */
 .chef-card {
@@ -685,7 +705,7 @@ html.a11y-contrast .toast button { color: #ffe066; }
   .chef-text { flex: 1 1 100%; }
 
   /* Sheets */
-  #item-form, .voice-wrap, .spin-wrap, .a11y-wrap, .account-wrap { padding-left: 12px; padding-right: 12px; }
+  #item-form, .voice-wrap, .spin-wrap, .a11y-wrap, .account-wrap, .confirm-wrap { padding-left: 12px; padding-right: 12px; }
   .sheet-head { gap: 8px; }
   .sheet-head h2 { min-width: 0; font-size: 19px; overflow-wrap: break-word; }
   .icon-close { flex-shrink: 0; }
