@@ -246,6 +246,21 @@
     </form>
   </dialog>
 
+  <!-- DELETE CONFIRMATION (opens on top of the edit sheet) -->
+  <dialog id="confirm-dialog" class="sheet" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <div class="confirm-wrap">
+      <div class="grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="confirm-title">Delete “<span id="confirm-name"></span>”?</h2>
+      </div>
+      <p id="confirm-text">It will be removed from your <span id="confirm-place">fridge</span>.</p>
+      <div class="sheet-actions">
+        <button type="button" class="btn wide" id="confirm-cancel" autofocus>Cancel</button>
+        <button type="button" class="btn danger wide" id="confirm-delete">Delete</button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- VOICE ASSISTANT SHEET -->
   <dialog id="voice-dialog" class="sheet voice-sheet" aria-labelledby="voice-title">
     <div class="voice-wrap">

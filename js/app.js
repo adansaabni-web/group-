@@ -407,6 +407,8 @@
   /* ---------- Add / edit sheet ---------- */
   var dialog = $("#item-dialog");
   var form = $("#item-form");
+  var confirmDialog = $("#confirm-dialog");
+  var deletingId = null;            // the product the confirmation is about
 
   function fillStatics() {
     $("#product-suggestions").innerHTML = FW.PRODUCTS.map(function (p) {
@@ -516,6 +518,17 @@
     updateNameEmoji();
     markDateChip();
     openSheet(dialog);
+  }
+
+  // Used by ✓ in the list and by Delete in the edit sheet. It opens on top of the edit sheet,
+  // so Cancel goes back to the form with its unsaved changes.
+  function askDelete(id) {
+    var i = findItem(id);
+    if (i === -1) return;
+    deletingId = id;
+    $("#confirm-name").textContent = state.items[i].name;
+    $("#confirm-place").textContent = L.placeOf(state.items[i]); // "fridge" or "freezer"
+    confirmDialog.showModal();
   }
 
   function stepQty(dir) {
@@ -690,7 +703,7 @@
       if (t.dataset.cooked) return cookRecipe(t.dataset.cooked);
       if (t.dataset.go) return showScreen(t.dataset.go, { focus: true });
       if (t.dataset.edit) return openEdit(t.dataset.edit);
-      if (t.dataset.used) return removeItem(t.dataset.used);
+      if (t.dataset.used) return askDelete(t.dataset.used);
       if (t.dataset.dec) return decItem(t.dataset.dec);
       if (t.dataset.screen) return showScreen(t.dataset.screen, { focus: true });
       if (t.dataset.sort) { sortMode = t.dataset.sort; return renderFridge(); }
@@ -743,11 +756,14 @@
     $("#qty-plus").addEventListener("click", function () { stepQty(1); });
     form.addEventListener("submit", submitForm);
     $("#f-cancel").addEventListener("click", function () { dialog.close(); });
-    $("#f-delete").addEventListener("click", function () {
-      var id = editingId;
+    $("#f-delete").addEventListener("click", function () { askDelete(editingId); });
+    $("#confirm-cancel").addEventListener("click", function () { confirmDialog.close(); });
+    $("#confirm-delete").addEventListener("click", function () {
+      confirmDialog.close();
       dialog.close();
-      removeItem(id);
+      removeItem(deletingId);
     });
+    confirmDialog.addEventListener("click", function (e) { if (e.target === confirmDialog) confirmDialog.close(); });
     dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });
 
     // Re-render every hour so colours stay right if the app stays open.
@@ -878,6 +894,6 @@
   bind();
   bindVoice();
   bindSpin();
-  [dialog, $("#voice-dialog"), $("#spin-dialog")].forEach(bindSheetClose);
+  [dialog, confirmDialog, $("#voice-dialog"), $("#spin-dialog")].forEach(bindSheetClose);
   render();
 })();
