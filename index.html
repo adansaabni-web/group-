@@ -92,6 +92,18 @@
 
         <div class="stats" id="summary" role="group" aria-label="Filter by expiry"></div>
 
+        <!-- Monthly summary: what was used and what was thrown away -->
+        <details class="month" id="month" hidden>
+          <summary><span><span aria-hidden="true">📊</span> <span id="month-line"></span></span></summary>
+          <div class="month-body">
+            <div class="segmented" role="group" aria-label="Month">
+              <button type="button" data-month="0" aria-pressed="true">This month</button>
+              <button type="button" data-month="-1" aria-pressed="false">Last month</button>
+            </div>
+            <div id="month-stats"></div>
+          </div>
+        </details>
+
         <div class="toolbar" id="toolbar">
           <label class="search">
             <span aria-hidden="true">🔍</span>
@@ -256,12 +268,16 @@
     <div class="confirm-wrap">
       <div class="grabber" aria-hidden="true"></div>
       <div class="sheet-head">
-        <h2 id="confirm-title">Delete “<span id="confirm-name"></span>”?</h2>
+        <h2 id="confirm-title">Remove “<span id="confirm-name"></span>”?</h2>
       </div>
-      <p id="confirm-text">It will be removed from your <span id="confirm-place">fridge</span>.</p>
+      <p id="confirm-text">It will be removed from your <span id="confirm-place">fridge</span>. What happened to it?</p>
+      <div class="sheet-actions">
+        <button type="button" class="btn primary wide" data-how="used">Used it</button>
+        <button type="button" class="btn danger wide" data-how="wasted">Thrown away</button>
+      </div>
       <div class="sheet-actions">
         <button type="button" class="btn wide" id="confirm-cancel" autofocus>Cancel</button>
-        <button type="button" class="btn danger wide" id="confirm-delete">Delete</button>
+        <button type="button" class="btn ghost wide" data-how="none">Remove, don't count</button>
       </div>
     </div>
   </dialog>

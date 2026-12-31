@@ -50,6 +50,7 @@
     var fridge = Object.assign({}, tf, mf);
     fridge.items = mergeList(bf.items, mf.items, tf.items);
     fridge.cooking = same(mf.cooking, bf.cooking) || !base.fridge ? tf.cooking || mf.cooking : mf.cooking;
+    fridge.removed = mergeList(bf.removed, mf.removed, tf.removed);
     fridge.diet = same(mf.diet, bf.diet) ? tf.diet : mf.diet;
     return { fridge: fridge, shop: mergeList(base.shop, mine.shop, theirs.shop) };
   }

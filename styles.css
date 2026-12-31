@@ -145,6 +145,17 @@ main { padding: 0 16px; }
 .stat.red .dot { background: var(--red); }
 .stat[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); }
 
+/* ---------- Monthly summary ---------- */
+.month { background: var(--surface); border: 0; border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); margin-bottom: 12px; }
+.month summary { padding: 11px 14px; font-size: 14px; }
+.month-body { padding: 0 14px 12px; font-size: 14px; }
+.month-body .segmented { flex-wrap: wrap; }
+.month-body .segmented button { flex: 1 0 auto; min-height: 40px; }
+.month-body p { margin: 12px 0 8px; }
+.month-body ul { list-style: none; margin: 10px 0 0; padding: 0; overflow-wrap: anywhere; }
+.month-bar { height: 10px; border-radius: 99px; background: var(--red-soft); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden; }
+.month-bar i { display: block; height: 100%; background: var(--green); }
+
 /* ---------- Toolbar ---------- */
 .toolbar { display: flex; gap: 8px; margin-bottom: 4px; }
 .search {

@@ -7,6 +7,7 @@
   var listFilter = null;            // null | "orange" | "red"
   var placeFilter = null;           // null | "fridge" | "freezer"
   var sortMode = "category";        // "category" | "expiry"
+  var monthOffset = 0;              // monthly summary: 0 = this month, -1 = last month
   var recipeFilters = {};           // ready / quick / vegetarian
   var editingId = null;
   var expiryTouched = false;
@@ -28,6 +29,8 @@
       bonusSpins: Number(ck.bonusSpins) || 0,
       prizes: Array.isArray(ck.prizes) ? ck.prizes : []
     };
+    // Products that were used or thrown away, for the monthly summary. Older saved data has none.
+    if (!Array.isArray(data.removed)) data.removed = [];
     // Diet preferences (ids from FW.DIETS). Older saved data has no "diet" field yet.
     data.diet = (Array.isArray(data.diet) ? data.diet : []).filter(function (id) {
       return FW.DIETS.some(function (d) { return d.id === id; });
@@ -152,6 +155,19 @@
     $("#summary").hidden = state.items.length === 0;
   }
 
+  function renderMonth() {
+    var now = L.monthStats(state.removed, 0), s = L.monthStats(state.removed, monthOffset);
+    $("#month").hidden = !now.total && !L.monthStats(state.removed, -1).total;
+    $("#month-line").textContent = now.label + ": " + now.used + " used · " + now.wasted + " thrown away";
+    $$("[data-month]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.dataset.month) === monthOffset); });
+    $("#month-stats").innerHTML = s.total
+      ? '<p><b>' + s.percentUsed + '% used</b> in ' + esc(s.label) + '</p>' +
+        '<div class="month-bar" aria-hidden="true"><i style="width:' + s.percentUsed + '%"></i></div>' +
+        '<ul><li>✓ ' + s.used + ' used</li><li>🗑️ ' + s.wasted + ' thrown away' +
+          (s.wastedNames.length ? ': ' + esc(s.wastedNames.slice(0, 5).join(", ")) + (s.wastedNames.length > 5 ? '…' : '') : '') + '</li></ul>'
+      : '<p>Nothing recorded in ' + esc(s.label) + '.</p>';
+  }
+
   function itemRow(it) {
     var st = L.status(it.expiry);
     var canDec = it.unit === "units" && Number(it.qty) > 1;
@@ -176,6 +192,7 @@
   function buildFridge() {
     renderHero();
     renderSummary();
+    renderMonth();
     var q = $("#search").value.trim().toLowerCase();
     var items = state.items.filter(function (it) {
       if (q && it.name.toLowerCase().indexOf(q) === -1) return false;
@@ -409,12 +426,19 @@
     return -1;
   }
 
-  function removeItem(id) {
+  // how: "used" or "wasted" is counted in the monthly summary; anything else is not
+  function removeItem(id, how) {
     var i = findItem(id);
     if (i === -1) return;
-    var removed = state.items.splice(i, 1)[0];
+    var removed = state.items.splice(i, 1)[0], entry = null;
+    if (how === "used" || how === "wasted") {
+      entry = { id: uid(), name: removed.name, date: L.todayISO(), how: how };
+      var yearAgo = L.addDays(-366);
+      state.removed = state.removed.filter(function (r) { return r.date >= yearAgo; }).concat(entry);
+    }
     persist();
-    toast(removed.name + " removed", "Undo", function () {
+    toast(removed.name + (how === "used" ? " used up" : how === "wasted" ? " thrown away" : " removed"), "Undo", function () {
+      state.removed = state.removed.filter(function (r) { return !entry || r.id !== entry.id; });
       state.items.splice(Math.min(i, state.items.length), 0, removed);
       persist();
       (byData("edit", id) || $("#screen-heading")).focus();
@@ -426,7 +450,7 @@
     if (i === -1) return;
     var it = state.items[i];
     it.qty = Math.max(0, Number(it.qty) - 1);
-    if (it.qty === 0) { removeItem(id); return; }
+    if (it.qty === 0) { removeItem(id, "used"); return; }
     persist();
   }
 
@@ -738,6 +762,12 @@
         return renderFridge();
       }
       if (t.dataset.place) { placeTouched = true; return setPlace(t.dataset.place); }
+      if (t.dataset.month) { monthOffset = Number(t.dataset.month); return renderMonth(); }
+      if (t.dataset.how) {
+        confirmDialog.close();
+        dialog.close();
+        return removeItem(deletingId, t.dataset.how);
+      }
       if (t.dataset.stat) {
         listFilter = t.dataset.stat === "all" || listFilter === t.dataset.stat ? null : t.dataset.stat;
         return renderFridge();
@@ -785,11 +815,6 @@
     $("#f-cancel").addEventListener("click", function () { dialog.close(); });
     $("#f-delete").addEventListener("click", function () { askDelete(editingId); });
     $("#confirm-cancel").addEventListener("click", function () { confirmDialog.close(); });
-    $("#confirm-delete").addEventListener("click", function () {
-      confirmDialog.close();
-      dialog.close();
-      removeItem(deletingId);
-    });
     confirmDialog.addEventListener("click", function (e) { if (e.target === confirmDialog) confirmDialog.close(); });
     dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });
 
@@ -842,7 +867,7 @@
       toast("🎙️ " + emojiFor(it.name, it.category) + " " + it.name + " added");
       return it;
     },
-    useItem: function (name, amount) {
+    useItem: function (name, amount, wasted) {
       var it = findByName(name);
       if (!it) return null;
       if (Number(amount) > 0 && Number(amount) < Number(it.qty)) {
@@ -851,8 +876,8 @@
         toast("🎙️ " + it.name + ": " + fmtQty(it) + " left");
         return { updated: it.name, left: it.qty, unit: it.unit };
       }
-      removeItem(it.id);
-      return { removed: it.name };
+      removeItem(it.id, wasted ? "wasted" : "used");
+      return { removed: it.name, counted_as: wasted ? "thrown away" : "used" };
     },
     findItem: findByName,
     findProduct: matchProduct,
