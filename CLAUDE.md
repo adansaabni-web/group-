@@ -33,6 +33,7 @@ Script load order matters: `data.js` → `storage.js` → `logic.js` → `voice.
 ## Key rules (from the spec)
 - **Expiry colours (§6.3):** green when more than 3 days are left, orange at 1–3 days, red when it expires today or has already expired. The threshold is `SOON_DAYS` in `logic.js`.
 - **Storage place:** a product's `place` is `"fridge"` or `"freezer"` (`FW.PLACES`). Older saved products have none, so always read it with `FW.logic.placeOf(item)`: "Frozen" category means freezer, anything else fridge. It doesn't affect expiry dates or recipe scores.
+- **Diet preferences:** `state.diet` holds ids from `FW.DIETS` (`"vegan"`, `"gluten-free"`), saved with the fridge. A recipe fits only if it has the tag **and** no required ingredient is in the diet's `avoid` list (`FW.logic.dietFit()`). Optional ingredients that break it are left out of the card and named ("without pita"). People may rely on this for their health, so when in doubt don't tag.
 - **Never suggest expired food:** items with `daysLeft < 0` are not counted as available. Items expiring today still count.
 - **Recipe score** = % of required ingredients you have, plus 5 for each optional ingredient you have, plus an urgency bonus (+40 for an item expiring today, +30 for one expiring in 1–3 days).
 - Pantry basics (`FW.STAPLES`) are assumed to be at home and are never shown as missing.
@@ -69,7 +70,7 @@ Script load order matters: `data.js` → `storage.js` → `logic.js` → `voice.
 - **Statement:** `accessibility.html` is the accessibility statement (הצהרת נגישות), in English and Hebrew. When you add a feature that isn't fully accessible, list it under "Known limitations" in both languages with an alternative, and update the "Last updated" date. Keep it linked from the app (`.a11y-link` at the end of `<main>`).
 
 ## Common tasks
-- **Add a recipe:** append to `FW.RECIPES` in `js/data.js` with `{ id, name, minutes, tags, ingredients: [{ n, opt? }], steps }`. Ingredient names must be lowercase canonical names. If a product's name differs from the ingredient name, add an alias to `FW.ALIASES`.
+- **Add a recipe:** append to `FW.RECIPES` in `js/data.js` with `{ id, name, minutes, tags, ingredients: [{ n, opt? }], steps }`. Ingredient names must be lowercase canonical names. If a product's name differs from the ingredient name, add an alias to `FW.ALIASES`. Give it its diet tags, and add any new ingredient that isn't vegan or gluten-free to `avoid` in `FW.DIETS`.
 - **Add a product:** append to `FW.PRODUCTS` with `{ name, category, shelf, unit }`. `category` must be one of the entries in `FW.CATEGORIES`. Add its emoji to `FW.PRODUCT_EMOJI`, keyed by the lowercase name.
 - When adding a recipe, also add its emoji to `FW.RECIPE_EMOJI`, keyed by the recipe `id`.
 - Escape any user-entered text with `esc()` before inserting it into HTML.

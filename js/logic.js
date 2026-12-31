@@ -100,20 +100,40 @@ FW.logic = (function () {
     return 0;
   }
 
+  // Does the recipe fit the diet? null if not, otherwise the optional ingredients to leave out.
+  // It needs both the tag and no required ingredient that breaks the diet, so a mistake in one of them can't mislead.
+  function dietFit(recipe, dietId) {
+    var diet = FW.DIETS.filter(function (d) { return d.id === dietId; })[0];
+    if (!diet || recipe.tags.indexOf(dietId) === -1) return null;
+    var breaks = recipe.ingredients.filter(function (ing) { return diet.avoid.indexOf(ing.n) !== -1; });
+    if (breaks.some(function (ing) { return !ing.opt; })) return null;
+    return breaks.map(function (ing) { return ing.n; });
+  }
+
   /* Score every recipe against the inventory.
      score = % of required ingredients available
            + 5 per optional ingredient available
-           + urgency bonus for each used item that expires soon (spec §6.5) */
-  function scoreRecipes(items) {
+           + urgency bonus for each used item that expires soon (spec §6.5)
+     diets: ids from FW.DIETS. Only recipes that fit all of them, without the ingredients to leave out. */
+  function scoreRecipes(items, diets) {
     var idx = usableIndex(items);
     var results = [];
 
     FW.RECIPES.forEach(function (r) {
+      var skip = [];
+      var fits = (diets || []).every(function (d) {
+        var out = dietFit(r, d);
+        if (out) skip = skip.concat(out);
+        return out;
+      });
+      if (!fits) return;
+
       var have = [], missing = [], staples = [], urgent = [];
       var reqTotal = 0, reqHave = 0, optHave = 0, bonus = 0;
 
       r.ingredients.forEach(function (ing) {
         var name = ing.n;
+        if (skip.indexOf(name) !== -1) return;
         if (isStaple(name)) { staples.push(name); return; }
         if (!ing.opt) reqTotal++;
         var match = findMatch(name, idx);
@@ -141,6 +161,7 @@ FW.logic = (function () {
         missing: missing,
         missingRequired: missingRequired.length,
         staples: staples,
+        skip: skip,
         urgent: urgent.filter(function (v, i, a) { return a.indexOf(v) === i; })
       });
     });
@@ -195,6 +216,7 @@ FW.logic = (function () {
     status: status,
     daysLabel: daysLabel,
     normalize: normalize,
+    dietFit: dietFit,
     scoreRecipes: scoreRecipes,
     findProduct: findProduct,
     placeFor: placeFor,
