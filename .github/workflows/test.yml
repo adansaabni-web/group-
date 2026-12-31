@@ -1,0 +1,53 @@
+name: Tests
+
+on:
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # Temporary database: exists only while this job runs and is reachable only from it, so it has no password
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: fridgewise_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fridgewise_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Check the syntax of js/
+        run: |
+          for file in js/*.js; do
+            echo "$file"
+            node --check "$file"
+          done
+
+      - name: Install the backend
+        working-directory: backend
+        run: npm ci
+
+      - name: Test the backend
+        working-directory: backend
+        env:
+          DATABASE_URL: postgres://postgres@127.0.0.1:5432/fridgewise_test
+        run: npm test
