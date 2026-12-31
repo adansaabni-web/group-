@@ -139,6 +139,6 @@
   });
   $("#shop-clear").addEventListener("click", clearBought);
 
-  FW.shopping = { reload: function () { list = load(); render(); } };
+  FW.shopping = { add: add, reload: function () { list = load(); render(); } };
   render();
 })();
