@@ -203,16 +203,24 @@
     }).then(function () { busy = false; $("#auth-go").disabled = false; });
   }
 
-  function signOut() {
+  // path: "/api/logout" for this device, "/api/logout-all" for every device
+  function signOut(path) {
+    if (busy) return;
+    busy = true;
     push().then(function (ok) {
       if (!ok) { $("#account-note").textContent = "Your last changes aren't saved yet. Check your connection and try again."; return; }
-      return call("POST", "/api/logout", {}).then(function (r) {
+      return call("POST", path, {}).then(function (r) {
+        if (r.status === 401) return lock("Please sign in again.");
         if (r.status !== 200) { $("#account-note").textContent = "We couldn't sign you out. Check your connection and try again."; return; }
         on = false;
         forget();
         location.reload();
       });
-    });
+    }).then(function () { busy = false; });
+  }
+  function askAll(ask) {
+    $("#account-actions").hidden = ask;
+    $("#account-confirm").hidden = !ask;
   }
 
   /* ---------- Start ---------- */
@@ -238,10 +246,13 @@
   $("#auth-forgot").addEventListener("click", function () { setMode("reset"); $("#auth-user").focus(); });
   $("#auth-retry").addEventListener("click", function () { location.reload(); });
   var dialog = $("#account-dialog");
-  $("#account-btn").addEventListener("click", function () { $("#account-note").textContent = ""; dialog.showModal(); });
+  $("#account-btn").addEventListener("click", function () { $("#account-note").textContent = ""; askAll(false); dialog.showModal(); });
   $("#account-close").addEventListener("click", function () { dialog.close(); });
   dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });
-  $("#account-out").addEventListener("click", signOut);
+  $("#account-out").addEventListener("click", function () { signOut("/api/logout"); });
+  $("#account-all").addEventListener("click", function () { $("#account-note").textContent = ""; askAll(true); $("#account-all-no").focus(); });
+  $("#account-all-no").addEventListener("click", function () { askAll(false); $("#account-note").textContent = ""; $("#account-all").focus(); });
+  $("#account-all-yes").addEventListener("click", function () { signOut("/api/logout-all"); });
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") pull(); else if (on) push(); });
   window.addEventListener("online", pull);
   // Another tab changed the data, or signed in or out
