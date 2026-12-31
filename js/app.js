@@ -152,8 +152,8 @@
       '<div class="item-ico" aria-hidden="true">' + emojiFor(it.name, it.category) + '</div>' +
       '<button type="button" class="item-main" data-edit="' + it.id + '" aria-label="Edit ' +
         esc(it.name + ", " + L.daysLabel(it.expiry) + ", " + fmtQty(it)) + '">' +
-        '<div class="item-name">' + esc(it.name) + '</div>' +
-        '<div class="item-meta"><span class="badge ' + st + '">' + L.daysLabel(it.expiry) + '</span><span>' + esc(fmtQty(it)) + '</span></div>' +
+        '<span class="item-name">' + esc(it.name) + '</span>' +
+        '<span class="item-meta"><span class="badge ' + st + '">' + L.daysLabel(it.expiry) + '</span><span>' + esc(fmtQty(it)) + '</span></span>' +
       '</button>' +
       '<div class="item-actions">' +
         (canDec ? '<button type="button" class="icon-btn" data-dec="' + it.id + '" title="Used one" aria-label="Use one ' + esc(it.name) + '">−1</button>' : '') +
@@ -179,15 +179,17 @@
     $("#toolbar").hidden = empty;
     $$("[data-sort]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.sort === sortMode); });
 
+    // The role="status" element stays on the page and only its text changes, so screen readers announce it
+    var none = !empty && items.length === 0 ? "Nothing here 🙂" : "";
+    if ($("#fridge-none").textContent !== none) $("#fridge-none").textContent = none;
+
     var html = "";
-    if (!empty && items.length === 0) {
-      html = '<p class="lead" style="text-align:center;padding:24px">Nothing here 🙂</p>';
-    } else if (sortMode === "category") {
+    if (sortMode === "category") {
       FW.CATEGORIES.forEach(function (cat) {
         var g = items.filter(function (it) { return (it.category || "Other") === cat; });
         if (!g.length) return;
-        html += '<h3 class="group-title"><span aria-hidden="true">' + FW.CATEGORY_EMOJI[cat] + '</span>' + esc(cat) +
-          '<span class="count">' + g.length + '</span></h3>' + g.map(itemRow).join("");
+        html += '<h2 class="group-title"><span aria-hidden="true">' + FW.CATEGORY_EMOJI[cat] + '</span>' + esc(cat) +
+          '<span class="count">' + g.length + '</span></h2>' + g.map(itemRow).join("");
       });
     } else {
       html = items.map(itemRow).join("");
@@ -277,7 +279,7 @@
           '<div class="recipe-emoji" aria-hidden="true">' + (FW.RECIPE_EMOJI[r.recipe.id] || "🍽️") + '</div>' +
           '<div class="recipe-title">' +
             (i === 0 ? '<div class="best">⭐ Best pick today</div>' : '') +
-            '<h3>' + esc(r.recipe.name) + '</h3>' +
+            '<h2>' + esc(r.recipe.name) + '</h2>' +
             '<div class="recipe-meta">⏱ ' + r.recipe.minutes + ' min' +
               (r.recipe.tags.indexOf("vegetarian") !== -1 ? ' · 🌱 Veggie' : '') + '</div>' +
           '</div>' +
@@ -412,15 +414,21 @@
     }).join("");
   }
 
+  // The chosen button is shown by the "on" style and told to screen readers by aria-pressed
+  function markOn(b, on) {
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+  }
+
   function markDateChip() {
     var d = L.daysLeft($("#f-expiry").value);
-    $$("#date-chips button").forEach(function (b) { b.classList.toggle("on", Number(b.dataset.days) === d); });
+    $$("#date-chips button").forEach(function (b) { markOn(b, Number(b.dataset.days) === d); });
   }
 
   function updateNameEmoji() {
     $("#name-emoji").textContent = emojiFor($("#f-name").value, $("#f-category").value);
     var v = $("#f-name").value.trim().toLowerCase();
-    $$("#quick-picks button").forEach(function (b) { b.classList.toggle("on", b.dataset.pick.toLowerCase() === v); });
+    $$("#quick-picks button").forEach(function (b) { markOn(b, b.dataset.pick.toLowerCase() === v); });
   }
 
   function applyProductDefaults() {
