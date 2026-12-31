@@ -21,8 +21,9 @@ FW.storage = (function () {
     }
   }
 
-  function save(state) {
-    state.lastUpdated = new Date().toISOString();
+  // keepDate: for changes that say nothing about what is in the fridge
+  function save(state, keepDate) {
+    if (!keepDate) state.lastUpdated = new Date().toISOString();
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
       if (FW.account) FW.account.changed();   // js/account.js saves it to the server

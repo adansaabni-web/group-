@@ -21,6 +21,8 @@ FW.voice = (function () {
     "Never suggest using food that has already expired; if asked, say it's safer to throw it away.",
     "When the user says they bought something, call add_item once per product. If they don't say the expiry, use the default.",
     "When the user says they used, ate, finished or threw away something, call use_item.",
+    "The user's saved diet is always applied to suggestions. If a recipe has leave_out, always say what to leave out.",
+    "Never say a recipe is vegan or gluten-free unless the tools say so, and remind people avoiding gluten to check labels.",
     "After changing the fridge, confirm briefly what you did."
   ].join(" ");
 
@@ -33,6 +35,8 @@ FW.voice = (function () {
       parameters: { type: "object", properties: {
         max_minutes: { type: "number", description: "Only recipes that take at most this many minutes." },
         vegetarian: { type: "boolean", description: "Only vegetarian recipes." },
+        vegan: { type: "boolean", description: "Only vegan recipes." },
+        gluten_free: { type: "boolean", description: "Only gluten-free recipes." },
         ready_only: { type: "boolean", description: "Only recipes the user can make with nothing missing." }
       }, required: [] } },
     { type: "function", name: "get_recipe",
@@ -88,23 +92,31 @@ FW.voice = (function () {
       return items.length ? { items: items } : { items: [], note: "The fridge is empty." };
     },
     suggest_recipes: function (a) {
-      var list = L.scoreRecipes(FW.app.getItems()).filter(function (r) {
+      var diets = FW.app.getDiet();
+      if (a.vegan && diets.indexOf("vegan") === -1) diets.push("vegan");
+      if (a.gluten_free && diets.indexOf("gluten-free") === -1) diets.push("gluten-free");
+      var list = L.scoreRecipes(FW.app.getItems(), diets).filter(function (r) {
         if (a.max_minutes && r.recipe.minutes > a.max_minutes) return false;
         if (a.vegetarian && r.recipe.tags.indexOf("vegetarian") === -1) return false;
         if (a.ready_only && r.missingRequired > 0) return false;
         return true;
       }).slice(0, 5);
-      return { recipes: list.map(function (r) {
+      return { diet: diets, recipes: list.map(function (r) {
         return { name: r.recipe.name, minutes: r.recipe.minutes, match_percent: Math.round(r.ratio * 100),
           missing: r.missing.filter(function (m) { return !m.opt; }).map(function (m) { return m.name; }),
-          uses_soon_expiring: r.urgent };
+          leave_out: r.skip, uses_soon_expiring: r.urgent };
       }) };
     },
     get_recipe: function (a) {
       var r = findRecipe(a.name);
       if (!r) return { error: "No recipe called '" + a.name + "'." };
       var scored = L.scoreRecipes(FW.app.getItems()).filter(function (s) { return s.recipe.id === r.id; })[0];
-      return { name: r.name, minutes: r.minutes,
+      var diets = {};
+      FW.DIETS.forEach(function (d) {
+        var skip = L.dietFit(r, d.id);
+        diets[d.id] = !skip ? "no" : skip.length ? "yes, without " + skip.join(", ") : "yes";
+      });
+      return { name: r.name, minutes: r.minutes, diets: diets, user_diet: FW.app.getDiet(),
         have: scored ? scored.have.map(function (h) { return h.name; }) : [],
         missing: scored ? scored.missing.map(function (m) { return m.name + (m.opt ? " (optional)" : ""); })
                         : r.ingredients.map(function (i) { return i.n; }),
