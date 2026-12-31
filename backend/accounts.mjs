@@ -106,6 +106,12 @@ export const routes = {
     if (t) await q('delete from fridgewise_app.sessions where token_hash = $1', [sha(t)]);
     return { data: { ok: true }, cookie: cookie('', 0) };
   },
+  // Ends every session of this user, on all devices, including this one
+  async 'POST /api/logout-all'(req) {
+    const u = await currentUser(req);
+    await q('delete from fridgewise_app.sessions where user_id = $1', [u.id]);
+    return { data: { ok: true }, cookie: cookie('', 0) };
+  },
   async 'GET /api/state'(req) {
     const u = await currentUser(req);
     return { data: { user: u.username, version: u.version, data: u.data } };
