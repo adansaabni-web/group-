@@ -57,7 +57,8 @@ FW.voice = (function () {
       description: "The user used, ate, finished or threw away a product. Removes it, or lowers the quantity if a quantity is given.",
       parameters: { type: "object", properties: {
         name: { type: "string" },
-        quantity: { type: "number", description: "How much was used. Omit if all of it." }
+        quantity: { type: "number", description: "How much was used. Omit if all of it." },
+        thrown_away: { type: "boolean", description: "True only if the product was thrown away and not eaten or used." }
       }, required: ["name"] } }
   ];
 
@@ -127,7 +128,7 @@ FW.voice = (function () {
       return it ? { added: it.name, quantity: it.qty, unit: it.unit, storage_place: it.place, expiry: L.daysLabel(it.expiry) } : { error: "Missing product name." };
     },
     use_item: function (a) {
-      var r = FW.app.useItem(a.name, a.quantity);
+      var r = FW.app.useItem(a.name, a.quantity, a.thrown_away === true);
       return r || { error: "There is no '" + a.name + "' in the fridge." };
     }
   };
