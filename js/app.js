@@ -5,10 +5,13 @@
   var wheelTurn = 0;                // current wheel rotation in degrees
   var spinning = false;
   var listFilter = null;            // null | "orange" | "red"
+  var placeFilter = null;           // null | "fridge" | "freezer"
   var sortMode = "category";        // "category" | "expiry"
   var recipeFilters = {};           // ready / quick / vegetarian
   var editingId = null;
   var expiryTouched = false;
+  var formPlace = "fridge";         // storage place chosen in the add / edit form
+  var placeTouched = false;
   var undoTimer = null;
   var hintShown = false;
 
@@ -148,12 +151,14 @@
   function itemRow(it) {
     var st = L.status(it.expiry);
     var canDec = it.unit === "units" && Number(it.qty) > 1;
+    var frozen = L.placeOf(it) === "freezer";
     return '<div class="item ' + st + '">' +
       '<div class="item-ico" aria-hidden="true">' + emojiFor(it.name, it.category) + '</div>' +
       '<button type="button" class="item-main" data-edit="' + it.id + '" aria-label="Edit ' +
-        esc(it.name + ", " + L.daysLabel(it.expiry) + ", " + fmtQty(it)) + '">' +
+        esc(it.name + ", " + L.daysLabel(it.expiry) + ", " + fmtQty(it) + (frozen ? ", in the freezer" : "")) + '">' +
         '<span class="item-name">' + esc(it.name) + '</span>' +
-        '<span class="item-meta"><span class="badge ' + st + '">' + L.daysLabel(it.expiry) + '</span><span>' + esc(fmtQty(it)) + '</span></span>' +
+        '<span class="item-meta"><span class="badge ' + st + '">' + L.daysLabel(it.expiry) + '</span><span>' + esc(fmtQty(it)) + '</span>' +
+          (frozen ? '<span class="place-tag"><span aria-hidden="true">❄️</span> Freezer</span>' : '') + '</span>' +
       '</button>' +
       '<div class="item-actions">' +
         (canDec ? '<button type="button" class="icon-btn" data-dec="' + it.id + '" title="Used one" aria-label="Use one ' + esc(it.name) + '">−1</button>' : '') +
@@ -170,6 +175,7 @@
     var q = $("#search").value.trim().toLowerCase();
     var items = state.items.filter(function (it) {
       if (q && it.name.toLowerCase().indexOf(q) === -1) return false;
+      if (placeFilter && L.placeOf(it) !== placeFilter) return false;
       if (listFilter && L.status(it.expiry) !== listFilter) return false;
       return true;
     }).sort(function (a, b) { return L.daysLeft(a.expiry) - L.daysLeft(b.expiry); });
@@ -178,6 +184,8 @@
     $("#empty-state").hidden = !empty;
     $("#toolbar").hidden = empty;
     $$("[data-sort]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.sort === sortMode); });
+
+    $$("[data-place-filter]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.placeFilter === (placeFilter || "all")); });
 
     // The role="status" element stays on the page and only its text changes, so screen readers announce it
     var none = !empty && items.length === 0 ? "Nothing here 🙂" : "";
@@ -425,6 +433,15 @@
     $$("#date-chips button").forEach(function (b) { markOn(b, Number(b.dataset.days) === d); });
   }
 
+  function setPlace(place) {
+    formPlace = place;
+    $$("#place-chips button").forEach(function (b) { markOn(b, b.dataset.place === place); });
+  }
+  // Frozen products go to the freezer by default, until the user picks a place
+  function suggestPlace() {
+    if (!placeTouched) setPlace(L.placeFor($("#f-category").value));
+  }
+
   function updateNameEmoji() {
     $("#name-emoji").textContent = emojiFor($("#f-name").value, $("#f-category").value);
     var v = $("#f-name").value.trim().toLowerCase();
@@ -446,6 +463,7 @@
     } else {
       $("#expiry-hint").textContent = "";
     }
+    suggestPlace();
     updateNameEmoji();
     markDateChip();
   }
@@ -458,6 +476,8 @@
     $("#f-expiry").value = L.addDays(7);
     $("#expiry-hint").textContent = "";
     expiryTouched = false;
+    placeTouched = false;
+    suggestPlace();
     $("#f-keep-open").checked = true;
     updateNameEmoji();
     markDateChip();
@@ -491,6 +511,8 @@
     $("#f-category").value = it.category || "Other";
     $("#f-expiry").value = it.expiry;
     expiryTouched = true;
+    placeTouched = true;
+    setPlace(L.placeOf(it));
     updateNameEmoji();
     markDateChip();
     openSheet(dialog);
@@ -511,7 +533,8 @@
     if (!name) { $("#f-name").focus(); return; }
     if (!expiry || !(qty >= 0)) return;
     name = cap(name);
-    var data = { name: name, qty: qty, unit: $("#f-unit").value, expiry: expiry, category: $("#f-category").value };
+    var data = { name: name, qty: qty, unit: $("#f-unit").value, expiry: expiry, category: $("#f-category").value,
+      place: formPlace };
 
     if (editingId) {
       var i = findItem(editingId);
@@ -671,6 +694,11 @@
       if (t.dataset.dec) return decItem(t.dataset.dec);
       if (t.dataset.screen) return showScreen(t.dataset.screen, { focus: true });
       if (t.dataset.sort) { sortMode = t.dataset.sort; return renderFridge(); }
+      if (t.dataset.placeFilter) {
+        placeFilter = t.dataset.placeFilter === "all" ? null : t.dataset.placeFilter;
+        return renderFridge();
+      }
+      if (t.dataset.place) { placeTouched = true; return setPlace(t.dataset.place); }
       if (t.dataset.stat) {
         listFilter = t.dataset.stat === "all" || listFilter === t.dataset.stat ? null : t.dataset.stat;
         return renderFridge();
@@ -709,7 +737,7 @@
 
     $("#f-name").addEventListener("input", applyProductDefaults);
     $("#f-name").addEventListener("change", applyProductDefaults);
-    $("#f-category").addEventListener("change", updateNameEmoji);
+    $("#f-category").addEventListener("change", function () { suggestPlace(); updateNameEmoji(); });
     $("#f-expiry").addEventListener("input", function () { expiryTouched = true; $("#expiry-hint").textContent = ""; markDateChip(); });
     $("#qty-minus").addEventListener("click", function () { stepQty(-1); });
     $("#qty-plus").addEventListener("click", function () { stepQty(1); });
@@ -753,6 +781,7 @@
       var days = typeof o.expiresInDays === "number" ? Math.round(o.expiresInDays) : (p ? p.shelf : 7);
       var it = { id: uid(), name: p ? p.name : cap(raw), qty: qty, unit: unit, expiry: L.addDays(days),
         category: p ? p.category : "Other", added: L.todayISO() };
+      it.place = L.placeOf({ place: o.place, category: it.category });
       state.items.push(it);
       persist();
       toast("🎙️ " + emojiFor(it.name, it.category) + " " + it.name + " added");

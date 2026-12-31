@@ -176,6 +176,14 @@ FW.logic = (function () {
     return null;
   }
 
+  // Products saved before storage places existed have no "place": frozen food counts as
+  // being in the freezer and everything else in the fridge. The saved data isn't changed.
+  function placeFor(category) { return category === "Frozen" ? "freezer" : FW.PLACES[0].id; }
+  function placeOf(it) {
+    var known = FW.PLACES.some(function (p) { return p.id === it.place; });
+    return known ? it.place : placeFor(it.category);
+  }
+
   return {
     SOON_DAYS: SOON_DAYS,
     COOKS_PER_SPIN: COOKS_PER_SPIN,
@@ -188,6 +196,8 @@ FW.logic = (function () {
     daysLabel: daysLabel,
     normalize: normalize,
     scoreRecipes: scoreRecipes,
-    findProduct: findProduct
+    findProduct: findProduct,
+    placeFor: placeFor,
+    placeOf: placeOf
   };
 })();
