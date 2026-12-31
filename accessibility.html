@@ -38,7 +38,7 @@
       <!-- ================= ENGLISH ================= -->
       <section aria-labelledby="en-title">
         <h1 id="en-title">Accessibility statement</h1>
-        <p class="meta">Last updated: 29 November 2026</p>
+        <p class="meta">Last updated: 31 December 2026</p>
 
         <p>FridgeWise is a student group project: a web app for managing the food in your fridge, tracking expiry
           dates and suggesting recipes. We want everyone to be able to use it independently, including people with
@@ -49,16 +49,23 @@
         <h2>What we have done</h2>
         <ul>
           <li><b>Keyboard:</b> everything can be done with a keyboard alone. Tab moves between controls, Enter or
-            Space activates them, and Escape closes panels. Focus is always clearly outlined.</li>
+            Space activates them, and Escape closes panels. The control in focus has a clear outline.</li>
           <li><b>Skip link:</b> a "Skip to main content" link appears first when you press Tab.</li>
-          <li><b>Screens:</b> when you switch between the Fridge and Cook screens, focus moves to the new screen's
+          <li><b>Screens:</b> when you switch between the Fridge, Shop and Cook screens, focus moves to the new screen's
             heading, and the page title changes too.</li>
           <li><b>Screen readers:</b> buttons and icons have text labels, decorative emoji are hidden from screen
             readers, and updates such as "Item removed" or the lucky spin prize are announced.</li>
+          <li><b>Forms:</b> required fields are marked "(required)" when you add a product, and the product and date
+            you picked are marked for screen readers too, not only by colour.</li>
+          <li><b>Sign-in and account:</b> every field has a written label, your browser can fill in your username and
+            password, and error messages are written out and marked so screen readers announce them. There are no
+            picture puzzles (CAPTCHA).</li>
+          <li><b>Shopping list:</b> each product has a tick box and a written label, "To buy" or "Bought". When you
+            tick or remove a product, focus stays in the list, and "Undo" brings back what you removed.</li>
           <li><b>Colour:</b> expiry status is never shown by colour alone. Each item also has a written label, such
             as "Expires today" or "3 days left".</li>
           <li><b>Contrast:</b> text and background colours have a contrast ratio of at least 4.5:1, in light and
-            dark mode.</li>
+            dark mode, apart from one spot listed under "Known limitations".</li>
           <li><b>Zoom:</b> you can zoom to 200% without losing content or functions, even on a phone.</li>
           <li><b>Display settings:</b> the app follows your system's dark mode and "reduce motion" settings. With
             reduced motion, animations (including the lucky spin wheel) are turned off.</li>
@@ -73,10 +80,14 @@
 
         <h2>How to use the app</h2>
         <ul>
-          <li>The bottom bar has three buttons: <b>Fridge</b> (your products), <b>＋</b> (add a product) and
-            <b>Cook</b> (recipe ideas).</li>
+          <li>On the website, you first sign in or create an account with a username and a password. The <b>👤</b>
+            button at the top opens your account, where you can sign out.</li>
+          <li>The bottom bar has four buttons: <b>Fridge</b> (your products), <b>Shop</b> (your shopping list),
+            <b>＋</b> (add a product) and <b>Cook</b> (recipe ideas).</li>
           <li>Each product row has <b>−1</b> (used one unit) and <b>✓</b> (used up or thrown away). Select the
             product name to edit it.</li>
+          <li>On the <b>Shop</b> screen, type a product and select <b>Add</b>. Tick it when you've bought it, or select
+            <b>✕</b> to remove it.</li>
           <li>The <b>🎙️</b> button opens the voice assistant. Everything it does can also be done with the regular
             buttons.</li>
         </ul>
@@ -84,6 +95,25 @@
         <h2>Known limitations and alternatives</h2>
         <div class="card">
           <ul>
+            <li><b>After signing in:</b> keyboard focus isn't moved to your fridge, and it's also lost when an error
+              appears after you select "Sign in". A screen reader may not announce that the screen changed.
+              <i>Alternative:</i> after signing in, press Tab once to reach "Skip to main content". To send the
+              sign-in form without losing your place, press Enter in the password field.</li>
+            <li><b>Switching between "Sign in", "Create your account" and "Choose a new password":</b> the title
+              changes, but focus moves straight to the username field, so a screen reader may not read the new title.
+              <i>Alternative:</i> move back to the heading above the field to hear which form is open.</li>
+            <li><b>Recovery code:</b> it's shown only once, and it's the only way back in if you forget your password.
+              <i>Alternative:</i> the code is regular text, so you can copy it to a safe place or have it read
+              out before you continue.</li>
+            <li><b>Contrast in the "Use it soon" card:</b> where a light circle in the background passes behind a
+              product name, the contrast is about 4.4:1, slightly below 4.5:1. <i>Alternative:</i> turn on
+              <b>high contrast</b> in the ♿ settings, or read the same product and date in the list below.</li>
+            <li><b>Small buttons:</b> some buttons, such as ✕ for closing a panel and the quick date buttons, are
+              33–36 pixels high, which can be hard to tap. <i>Alternative:</i> <b>larger text</b> in the ♿ settings
+              makes them bigger, Escape closes panels, and you can also type the date.</li>
+            <li><b>Emoji inside text:</b> some symbols, such as ⏰ and ⏱, aren't hidden from screen readers and may be
+              read out. <i>Alternative:</i> the text next to them gives the same information, so you can ignore
+              them.</li>
             <li><b>Voice assistant:</b> it needs speech and a microphone, and only works when the group's server is
               running with an API key. <i>Alternative:</i> everything it does (checking the fridge, adding or using
               items, finding recipes) can also be done with the regular buttons and forms. The conversation is also
@@ -96,15 +126,20 @@
               type the date.</li>
             <li><b>Font:</b> the Nunito font loads from Google Fonts. Without internet, the app uses your system
               font and works the same.</li>
+            <li><b>Contacting us:</b> reporting a problem on GitHub needs a free GitHub account, and we don't have
+              another contact address yet. <i>Alternative:</i> someone who has an account can open the report for
+              you.</li>
           </ul>
         </div>
 
         <h2>How we checked</h2>
-        <p>We checked the app in a Chromium-based browser (like Chrome or Edge) at phone width (375px), at 200%
-          zoom and at desktop size, in light and dark mode. We used it with the keyboard only, checked that every
-          control has a text label, and measured the colour contrast of all text. We haven't yet tested it with a
-          screen reader such as NVDA or VoiceOver, and it hasn't been audited by a certified accessibility
-          expert.</p>
+        <p>We last checked the app on 31 December 2026 in a Chromium-based browser (like Chrome or Edge), at phone
+          width (375px), at a width that matches 200% zoom on a phone (187px) and at desktop size, in light and dark
+          mode. We checked that every control has a name, measured text contrast, and tried signing in and the shopping
+          list with keyboard keys. Signing in was checked on a test copy with a made-up account.</p>
+        <p>We haven't yet tested the app with a screen reader such as NVDA or VoiceOver, on a real phone, in Firefox or
+          Safari, or gone through all of it with a physical keyboard only. It hasn't been audited by a certified
+          accessibility expert.</p>
 
         <h2>Found an accessibility problem?</h2>
         <p>If something is hard to use or doesn't work for you, or you need the information in another way,
@@ -119,30 +154,37 @@
       <!-- ================= HEBREW ================= -->
       <section id="he" lang="he" dir="rtl" aria-labelledby="he-title">
         <h1 id="he-title">הצהרת נגישות</h1>
-        <p class="meta">עודכן לאחרונה: 29 בנובמבר 2026</p>
+        <p class="meta">עודכן לאחרונה: 31 בדצמבר 2026</p>
 
-        <p>FridgeWise הוא פרויקט קבוצתי של סטודנטים: אפליקציית אינטרנט לניהול מוצרי המזון במקרר, מעקב אחר
+        <p><span lang="en">FridgeWise</span> הוא פרויקט קבוצתי של סטודנטים: אפליקציית אינטרנט לניהול מוצרי המזון במקרר, מעקב אחר
           תאריכי תפוגה והצעת מתכונים. חשוב לנו שכל אחד ואחת, כולל אנשים עם מוגבלויות, יוכלו להשתמש בה באופן
-          עצמאי. פעלנו להנגיש את האפליקציה לפי התקן הישראלי <b>ת"י 5568</b>, המבוסס על הנחיות <b>WCAG 2.0</b>
-          הבינלאומיות ברמה <b>AA</b>, בהתאם לתקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות),
+          עצמאי. פעלנו להנגיש את האפליקציה לפי התקן הישראלי <b>ת"י 5568</b>, המבוסס על הנחיות <b><span lang="en">WCAG 2.0</span></b>
+          הבינלאומיות ברמה <b><span lang="en">AA</span></b>, בהתאם לתקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות),
           התשע"ג-2013.</p>
 
         <h2>אופן ההנגשה</h2>
         <ul>
-          <li><b>מקלדת:</b> אפשר לעשות הכל באמצעות המקלדת בלבד. Tab עובר בין הפקדים, Enter או רווח מפעילים
-            אותם, ו־Escape סוגר חלונות. המיקום הנוכחי מסומן תמיד במסגרת ברורה.</li>
-          <li><b>דילוג לתוכן:</b> כשלוחצים Tab, הקישור "Skip to main content" מופיע ראשון.</li>
-          <li><b>מעבר בין מסכים:</b> במעבר בין המסכים Fridge ו־Cook, המיקוד עובר לכותרת המסך החדש, וגם כותרת
+          <li><b>מקלדת:</b> אפשר לעשות הכל באמצעות המקלדת בלבד. <span lang="en">Tab</span> עובר בין הפקדים, <span lang="en">Enter</span> או רווח מפעילים
+            אותם, ו־<span lang="en">Escape</span> סוגר חלונות. הפקד שבמיקוד מסומן במסגרת ברורה.</li>
+          <li><b>דילוג לתוכן:</b> כשלוחצים <span lang="en">Tab</span>, הקישור "<span lang="en">Skip to main content</span>" מופיע ראשון.</li>
+          <li><b>מעבר בין מסכים:</b> במעבר בין המסכים <span lang="en">Fridge</span>, ‏<span lang="en">Shop</span> ו־<span lang="en">Cook</span>, המיקוד עובר לכותרת המסך החדש, וגם כותרת
             הדף מתעדכנת.</li>
           <li><b>קוראי מסך:</b> לכפתורים ולאייקונים יש תוויות טקסט, אימוג'י קישוטיים מוסתרים מקוראי מסך, ועדכונים
-            כמו "Item removed" או הפרס בגלגל המזל מוקראים.</li>
-          <li><b>צבע:</b> מצב התוקף אף פעם לא מוצג בצבע בלבד. לכל מוצר יש גם תווית כתובה, כמו "Expires today" או
-            "3 days left".</li>
-          <li><b>ניגודיות:</b> יחס הניגודיות בין הטקסט לרקע הוא 4.5:1 לפחות, במצב בהיר ובמצב כהה.</li>
+            כמו "<span lang="en">Item removed</span>" או הפרס בגלגל המזל מוקראים.</li>
+          <li><b>טפסים:</b> בהוספת מוצר, שדות החובה מסומנים ב־"<span lang="en">(required)</span>", והמוצר והתאריך שבחרתם מסומנים גם לקוראי
+            מסך ולא רק בצבע.</li>
+          <li><b>כניסה וחשבון:</b> לכל שדה יש תווית כתובה, הדפדפן יכול למלא את שם המשתמש והסיסמה, והודעות שגיאה כתובות
+            בטקסט ומסומנות כך שקוראי מסך יקריאו אותן. אין חידות תמונה (<span lang="en">CAPTCHA</span>).</li>
+          <li><b>רשימת קניות:</b> לכל מוצר יש תיבת סימון ותווית כתובה, "<span lang="en">To buy</span>" או "<span lang="en">Bought</span>". אחרי סימון או הסרה של מוצר,
+            המיקוד נשאר ברשימה, ו־"<span lang="en">Undo</span>" מחזיר את מה שהוסר.</li>
+          <li><b>צבע:</b> מצב התוקף אף פעם לא מוצג בצבע בלבד. לכל מוצר יש גם תווית כתובה, כמו "<span lang="en">Expires today</span>" או
+            "<span lang="en">3 days left</span>".</li>
+          <li><b>ניגודיות:</b> יחס הניגודיות בין הטקסט לרקע הוא 4.5:1 לפחות, במצב בהיר ובמצב כהה, חוץ
+            ממקום אחד שמפורט במגבלות הידועות.</li>
           <li><b>הגדלה:</b> אפשר להגדיל עד 200% בלי לאבד תוכן או פעולות, גם בטלפון.</li>
           <li><b>הגדרות תצוגה:</b> האפליקציה מתאימה את עצמה להגדרות המערכת של מצב כהה ושל "הפחתת תנועה". כשהתנועה
             מופחתת, האנימציות (כולל גלגל המזל) מבוטלות.</li>
-          <li><b>ביטול פעולה:</b> הודעת "Undo" נשארת 10 שניות, ולא נעלמת כל עוד העכבר או המיקוד נמצאים עליה.</li>
+          <li><b>ביטול פעולה:</b> הודעת "<span lang="en">Undo</span>" נשארת 10 שניות, ולא נעלמת כל עוד העכבר או המיקוד נמצאים עליה.</li>
           <li><b>הגדרות נגישות:</b> <b>כפתור ♿</b> בראש האפליקציה פותח הגדרות של <b>טקסט גדול</b>,
             <b>ניגודיות גבוהה</b> (שחור על לבן עם מסגרות בולטות), <b>עצירת אנימציות</b> ו<b>קו תחתון לקישורים</b>.
             ההגדרות נשמרות במכשיר שלך וחלות גם על הדף הזה.</li>
@@ -152,39 +194,63 @@
 
         <h2>דרך תפעול האפליקציה</h2>
         <ul>
-          <li>בסרגל התחתון יש שלושה כפתורים: <b>Fridge</b> (המוצרים שלך), <b>＋</b> (הוספת מוצר) ו־<b>Cook</b>
-            (רעיונות למתכונים).</li>
+          <li>באתר, קודם נכנסים לחשבון או יוצרים חשבון עם שם משתמש וסיסמה. הכפתור <b>👤</b> למעלה פותח את החשבון, ושם
+            אפשר גם לצאת ממנו.</li>
+          <li>בסרגל התחתון יש ארבעה כפתורים: <b><span lang="en">Fridge</span></b> (המוצרים שלך), <b><span lang="en">Shop</span></b> (רשימת הקניות), <b>＋</b> (הוספת
+            מוצר) ו־<b><span lang="en">Cook</span></b> (רעיונות למתכונים).</li>
           <li>בכל שורת מוצר יש כפתור <b>‎−1</b> (השתמשתי ביחידה אחת) וכפתור <b>✓</b> (נגמר או נזרק). בחירה
             בשם המוצר פותחת עריכה.</li>
+          <li>במסך <b><span lang="en">Shop</span></b> מקלידים מוצר ובוחרים <b><span lang="en">Add</span></b>. מסמנים אותו אחרי הקנייה, או בוחרים <b>✕</b> כדי להסיר
+            אותו.</li>
           <li>הכפתור <b>🎙️</b> פותח את העוזר הקולי. כל מה שהוא עושה אפשר לעשות גם בכפתורים הרגילים.</li>
         </ul>
 
-        <h2>שירותים שלא הונגשו ודרכים חלופיות לקבלת המידע</h2>
+        <h2>מגבלות ידועות ודרכים חלופיות (<span lang="en">Known limitations</span>)</h2>
         <div class="card">
           <ul>
-            <li><b>עוזר קולי:</b> מחייב דיבור ומיקרופון, ופועל רק כששרת הקבוצה פועל עם מפתח API. <i>חלופה:</i> כל
+            <li><b>אחרי כניסה לחשבון:</b> מיקוד המקלדת לא עובר למקרר, והוא הולך לאיבוד גם כשמופיעה שגיאה אחרי בחירה
+              ב־"<span lang="en">Sign in</span>". ייתכן שקורא מסך לא יודיע שהמסך התחלף. <i>חלופה:</i> אחרי הכניסה, לחיצה אחת על <span lang="en">Tab</span> מגיעה
+              ל־"<span lang="en">Skip to main content</span>". כדי לשלוח את טופס הכניסה בלי לאבד את המקום, אפשר ללחוץ <span lang="en">Enter</span> בשדה הסיסמה.</li>
+            <li><b>מעבר בין "<span lang="en">Sign in</span>", ‏"<span lang="en">Create your account</span>" ו־"<span lang="en">Choose a new password</span>":</b> הכותרת מתחלפת, אבל המיקוד
+              עובר ישר לשדה שם המשתמש, ולכן ייתכן שקורא מסך לא יקריא את הכותרת החדשה. <i>חלופה:</i> לחזור לכותרת שמעל
+              השדה כדי לשמוע איזה טופס פתוח.</li>
+            <li><b>קוד שחזור:</b> הקוד מוצג פעם אחת בלבד, והוא הדרך היחידה להיכנס אם שכחתם את הסיסמה. <i>חלופה:</i> הקוד
+              הוא טקסט רגיל, ולכן אפשר להעתיק אותו למקום בטוח או להקריא אותו לפני שממשיכים.</li>
+            <li><b>ניגודיות בכרטיס "<span lang="en">Use it soon</span>":</b> במקום שבו עיגול בהיר ברקע עובר מאחורי שם של מוצר, הניגודיות היא
+              בערך 4.4:1, מעט מתחת ל־4.5:1. <i>חלופה:</i> להפעיל <b>ניגודיות גבוהה</b> בהגדרות ♿, או לקרוא את אותו מוצר
+              ותאריך ברשימה שמתחת.</li>
+            <li><b>כפתורים קטנים:</b> חלק מהכפתורים, כמו ✕ לסגירת חלון וכפתורי התאריך המהירים, הם בגובה 33–36 פיקסלים,
+              ויכול להיות קשה ללחוץ עליהם. <i>חלופה:</i> <b>טקסט גדול</b> בהגדרות ♿ מגדיל אותם, <span lang="en">Escape</span> סוגר חלונות,
+              ואפשר גם להקליד את התאריך.</li>
+            <li><b>אימוג'י בתוך טקסט:</b> חלק מהסימנים, כמו ⏰ ו־⏱, לא מוסתרים מקוראי מסך וייתכן שיוקראו. <i>חלופה:</i>
+              הטקסט שלידם מוסר את אותו מידע, ואפשר להתעלם מהם.</li>
+            <li><b>עוזר קולי:</b> מחייב דיבור ומיקרופון, ופועל רק כששרת הקבוצה פועל עם מפתח <span lang="en">API</span>. <i>חלופה:</i> כל
               מה שהוא עושה (בדיקת המקרר, הוספה או שימוש במוצרים, חיפוש מתכונים) אפשר לעשות גם בכפתורים ובטפסים
               הרגילים. השיחה מוצגת גם כטקסט.</li>
             <li><b>גלגל המזל:</b> הגלגל עצמו הוא אנימציה ויזואלית. <i>חלופה:</i> הפרס שזכית בו כתוב מתחת לגלגל
               ומוקרא לקוראי מסך, ורשימת הפרסים הקודמים מוצגת כטקסט.</li>
             <li><b>בחירת תאריך:</b> תאריך התפוגה משתמש בשדה התאריך המובנה של הדפדפן, שהנגישות שלו תלויה בדפדפן.
-              <i>חלופה:</i> כפתורי הבחירה המהירה (מחר, 3 ימים, שבוע, …) או הקלדת התאריך.</li>
-            <li><b>גופן:</b> הגופן Nunito נטען מ־Google Fonts. בלי אינטרנט, האפליקציה משתמשת בגופן המערכת ועובדת
+              <i>חלופה:</i> כפתורי הבחירה המהירה (<span lang="en">Tomorrow</span>, <span lang="en">3 days</span>, <span lang="en">1 week</span>, …) או הקלדת התאריך.</li>
+            <li><b>גופן:</b> הגופן <span lang="en">Nunito</span> נטען מ־<span lang="en">Google Fonts</span>. בלי אינטרנט, האפליקציה משתמשת בגופן המערכת ועובדת
               באותו אופן.</li>
+            <li><b>יצירת קשר:</b> כדי לדווח על בעיה ב־<span lang="en">GitHub</span> צריך חשבון חינמי, ועדיין אין לנו כתובת אחרת לפנייה.
+              <i>חלופה:</i> מי שיש לו חשבון יכול לפתוח את הדיווח בשבילכם.</li>
           </ul>
         </div>
 
         <h2>איך בדקנו</h2>
-        <p>בדקנו את האפליקציה בדפדפן מבוסס Chromium (כמו Chrome או Edge) ברוחב טלפון (375px), בהגדלה של 200%
-          ובגודל מחשב, במצב בהיר ובמצב כהה. השתמשנו בה עם המקלדת בלבד, וידאנו שלכל פקד יש תווית טקסט, ומדדנו את
-          ניגודיות הצבעים של כל הטקסט. עדיין לא בדקנו אותה עם קורא מסך כמו NVDA או VoiceOver, והיא לא נבדקה על ידי
-          מורשה נגישות.</p>
+        <p>הבדיקה האחרונה נעשתה ב־31 בדצמבר 2026 בדפדפן מבוסס <span lang="en">Chromium</span> (כמו <span lang="en">Chrome</span> או <span lang="en">Edge</span>), ברוחב טלפון (375px),
+          ברוחב שמתאים להגדלה של 200% בטלפון (187px) ובגודל מחשב, במצב בהיר ובמצב כהה. בדקנו שלכל פקד יש שם, מדדנו את
+          ניגודיות הטקסט, וניסינו את הכניסה לחשבון ואת רשימת הקניות עם מקשי המקלדת. הכניסה נבדקה בעותק בדיקה עם חשבון
+          מומצא.</p>
+        <p>עדיין לא בדקנו את האפליקציה עם קורא מסך כמו <span lang="en">NVDA</span> או <span lang="en">VoiceOver</span>, בטלפון אמיתי, ב־<span lang="en">Firefox</span> או ב־<span lang="en">Safari</span>, ולא עברנו
+          על כולה עם מקלדת פיזית בלבד. היא לא נבדקה על ידי מורשה נגישות.</p>
 
         <h2>יצירת קשר בנושא נגישות</h2>
-        <p>אם משהו קשה לשימוש או לא עובד בשבילך, או שיש לך צורך לקבל את המידע בדרך אחרת, נשמח לשמוע. פתחו Issue
-          בעמוד ה־GitHub של הפרויקט, וציינו את המסך, מה ניסיתם לעשות, ואת המכשיר, הדפדפן והטכנולוגיה המסייעת שבהם
+        <p>אם משהו קשה לשימוש או לא עובד בשבילך, או שיש לך צורך לקבל את המידע בדרך אחרת, נשמח לשמוע. פתחו <span lang="en">Issue</span>
+          בעמוד ה־<span lang="en">GitHub</span> של הפרויקט, וציינו את המסך, מה ניסיתם לעשות, ואת המכשיר, הדפדפן והטכנולוגיה המסייעת שבהם
           השתמשתם:</p>
-        <p><a href="https://github.com/adansaabni-web/group-/issues">דיווח על בעיית נגישות ב־GitHub</a></p>
+        <p><a href="https://github.com/adansaabni-web/group-/issues">דיווח על בעיית נגישות ב־<span lang="en">GitHub</span></a></p>
         <p>ננסה לחזור אליכם ולתקן את הבעיה בהקדם האפשרי.</p>
       </section>
     </main>

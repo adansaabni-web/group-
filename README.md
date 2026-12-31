@@ -2,6 +2,8 @@
 
 **What should I cook today?**
 
+**🌐 Open the app: [frontend-production-6261ab13.up.railway.app](https://frontend-production-6261ab13.up.railway.app)**
+
 FridgeWise is a simple web app that helps you manage the food in your fridge, keep track of expiry dates and decide what to cook with what you already have. Recipes that use food about to expire come first, which cuts food waste and saves time and money.
 
 > A student group project. This is the first version (MVP) from our project spec.
