@@ -7,7 +7,8 @@
   var listFilter = null;            // null | "orange" | "red"
   var placeFilter = null;           // null | "fridge" | "freezer"
   var sortMode = "category";        // "category" | "expiry"
-  var monthOffset = 0;              // monthly summary: 0 = this month, -1 = last month
+  var MONTHS_SHOWN = 6;
+  var monthOffset = 0;              // statistics sheet: 0 = this month, -1 = last month
   var recipeFilters = {};           // ready / quick / vegetarian
   var editingId = null;
   var expiryTouched = false;
@@ -156,16 +157,72 @@
   }
 
   function renderMonth() {
-    var now = L.monthStats(state.removed, 0), s = L.monthStats(state.removed, monthOffset);
-    $("#month").hidden = !now.total && !L.monthStats(state.removed, -1).total;
+    var now = L.monthStats(state.removed, 0);
+    $("#month").hidden = !state.items.length && !state.removed.length && !state.cooking.log.length;
     $("#month-line").textContent = now.label + ": " + now.used + " used · " + now.wasted + " thrown away";
-    $$("[data-month]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.dataset.month) === monthOffset); });
-    $("#month-stats").innerHTML = s.total
-      ? '<p><b>' + s.percentUsed + '% used</b> in ' + esc(s.label) + '</p>' +
-        '<div class="month-bar" aria-hidden="true"><i style="width:' + s.percentUsed + '%"></i></div>' +
-        '<ul><li>✓ ' + s.used + ' used</li><li>🗑️ ' + s.wasted + ' thrown away' +
-          (s.wastedNames.length ? ': ' + esc(s.wastedNames.slice(0, 5).join(", ")) + (s.wastedNames.length > 5 ? '…' : '') : '') + '</li></ul>'
-      : '<p>Nothing recorded in ' + esc(s.label) + '.</p>';
+    if ($("#stats-dialog").open) renderStats();
+  }
+
+  function renderStats() {
+    var s = L.monthStats(state.removed, monthOffset, state.cooking), before = L.monthStats(state.removed, monthOffset - 1);
+    function tile(emoji, n, label) {
+      return '<li><span aria-hidden="true">' + emoji + '</span> <b>' + n + '</b> ' + label + '</li>';
+    }
+    function topList(title, list, text) {
+      return list.length ? '<h3>' + title + '</h3><ol class="top-list">' + list.slice(0, 5).map(function (p) {
+        return '<li><span>' + esc(p.name) + '</span><b>' + text(p) + '</b></li>';
+      }).join("") + '</ol>' : '';
+    }
+    function times(n) { return n + (n === 1 ? " time" : " times"); }
+    function bar(percent) { return '<span class="month-bar" aria-hidden="true"><i style="width:' + percent + '%"></i></span>'; }
+
+    $("#stats-month").textContent = s.title;
+    // aria-disabled keeps the focus on the button at the first and last month
+    $("#stats-prev").setAttribute("aria-disabled", monthOffset <= 1 - MONTHS_SHOWN);
+    $("#stats-next").setAttribute("aria-disabled", monthOffset >= 0);
+
+    var html = s.total
+      ? '<p class="stats-main"><b>' + s.percentUsed + '%</b> of the products you finished were used, not thrown away</p>' + bar(s.percentUsed)
+      : '<p class="stats-empty">Nothing recorded in ' + esc(s.label) + '. When you remove a product, choose “Used it” or “Thrown away”.</p>';
+    if (s.total && before.total) {
+      var diff = s.percentUsed - before.percentUsed;
+      html += '<p class="stats-diff">' + (diff > 0 ? '📈 Better than ' : diff < 0 ? '📉 Lower than ' : '👍 Same as ') +
+        esc(before.label) + ' (' + before.percentUsed + '%)</p>';
+    }
+    html += topList('<span aria-hidden="true">🗑️</span> Not used well', s.notUsedWell, function (p) {
+        return p.used ? "thrown away " + p.wasted + " of " + times(p.used + p.wasted) : "thrown away " + times(p.wasted);
+      }) +
+      topList('<span aria-hidden="true">🌟</span> Used best', s.usedWell, function (p) { return "used " + times(p.used); }) +
+      '<ul class="stat-tiles">' + tile("✅", s.used, "used") + tile("⏰", s.savedInTime, "used just in time") +
+      tile("🗑️", s.wasted, "thrown away") + tile("🍳", s.cooked, s.cooked === 1 ? "dish cooked" : "dishes cooked") + '</ul>' +
+      (s.savedInTime ? '<p class="hint">Just in time: used in the last ' + L.SOON_DAYS + ' days before the expiry date.</p>' : '');
+
+    html += '<h3>Last ' + MONTHS_SHOWN + ' months</h3><ul class="month-list">';
+    for (var o = 0; o > -MONTHS_SHOWN; o--) {
+      var m = L.monthStats(state.removed, o);
+      html += '<li><span>' + esc(m.label) + '</span>' + (m.total ? bar(m.percentUsed) + '<b>' + m.percentUsed + '% used</b>'
+        : '<span class="no-data">No data</span>') + '</li>';
+    }
+    $("#stats-body").innerHTML = html + '</ul>';
+  }
+
+  function openStats() {
+    monthOffset = 0;
+    renderStats();
+    openSheet($("#stats-dialog"));
+  }
+
+  function bindStats() {
+    var d = $("#stats-dialog");
+    function move(by) {
+      if (monthOffset + by > 0 || monthOffset + by <= -MONTHS_SHOWN) return;
+      monthOffset += by;
+      renderStats();
+    }
+    $("#stats-prev").addEventListener("click", function () { move(-1); });
+    $("#stats-next").addEventListener("click", function () { move(1); });
+    $("#stats-close").addEventListener("click", function () { d.close(); });
+    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
   }
 
   function itemRow(it) {
@@ -438,7 +495,7 @@
     if (i === -1) return;
     var removed = state.items.splice(i, 1)[0], entry = null;
     if (how === "used" || how === "wasted") {
-      entry = { id: "r-" + removed.id, name: removed.name, date: L.todayISO(), how: how };
+      entry = { id: "r-" + removed.id, name: removed.name, date: L.todayISO(), how: how, left: L.daysLeft(removed.expiry) };
       var yearAgo = L.addDays(-366);
       state.removed = state.removed.filter(function (r) { return r.date >= yearAgo; }).concat(entry);
     }
@@ -756,6 +813,7 @@
       if (!t) return;
       if (t.dataset.action === "open-add") return openAdd();
       if (t.dataset.action === "open-spin") return openSpin();
+      if (t.dataset.action === "open-stats") return openStats();
       if (t.dataset.cooked) return cookRecipe(t.dataset.cooked);
       if (t.dataset.go) return showScreen(t.dataset.go, { focus: true });
       if (t.dataset.edit) return openEdit(t.dataset.edit);
@@ -768,7 +826,6 @@
         return renderFridge();
       }
       if (t.dataset.place) { placeTouched = true; return setPlace(t.dataset.place); }
-      if (t.dataset.month) { monthOffset = Number(t.dataset.month); return renderMonth(); }
       if (t.dataset.how) {
         confirmDialog.close();
         dialog.close();
@@ -994,6 +1051,7 @@
   bind();
   bindVoice();
   bindSpin();
-  [dialog, confirmDialog, $("#voice-dialog"), $("#spin-dialog")].forEach(bindSheetClose);
+  bindStats();
+  [dialog, confirmDialog, $("#voice-dialog"), $("#spin-dialog"), $("#stats-dialog")].forEach(bindSheetClose);
   render();
 })();
