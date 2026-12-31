@@ -136,7 +136,7 @@ FW.voice = (function () {
       return it ? { added: it.name, quantity: it.qty, unit: it.unit, storage_place: it.place, expiry: L.daysLabel(it.expiry) } : { error: "Missing product name." };
     },
     use_item: function (a) {
-      var r = FW.app.useItem(a.name, a.quantity, a.thrown_away === true);
+      var r = FW.app.useItem(a.name, a.quantity, a.thrown_away === true ? "wasted" : "used");
       return r || { error: "There is no '" + a.name + "' in the fridge." };
     }
   };
@@ -344,7 +344,9 @@ FW.voice = (function () {
   var VERBS = [
     ["shop", /^(?:(?:remind me|need|want|have) to (?:buy|get)|buy|need(?! (?:to|help|something)\b| .*\b(?:recipes?|ideas?)\b)) /],
     ["add", /^(?:bought|got|purchased|picked up|add|added|put) /],
-    ["gone", /^(?:finished|used up|ate up|threw away|threw out|threw|throw away|throw out|ran out of|out of|removed?|deleted?) /],
+    ["gone", /^(?:finished|used up|ate up|ran out of|out of) /],
+    ["wasted", /^(?:threw away|threw out|threw|throw away|throw out) /],
+    ["removed", /^(?:removed?|deleted?) /],
     ["use", /^(?:used|ate|drank|cooked with) /]
   ];
   var HELP = "Try “I bought milk and 6 eggs”, “I finished the tomatoes”, “Search for cheese” or “What can I cook?”";
@@ -400,6 +402,7 @@ FW.voice = (function () {
   // Adding, using and finishing products. One sentence can hold several: "I bought milk and finished the eggs".
   function change(parts) {
     var what = null, added = [], before = [], ids = [], shop = [], less = [], gone = [], notes = [];
+    var counted = FW.app.getRemoved().map(function (r) { return r.id; });   // already in the monthly summary
 
     parts.forEach(function (part) {
       var v = verbOf(part);
@@ -427,7 +430,7 @@ FW.voice = (function () {
       var old = {}, k;
       for (k in have) old[k] = have[k];
       if (!before.some(function (b) { return b.id === old.id; })) before.push(old);
-      var r = FW.app.useItem(have.name, amount);
+      var r = FW.app.useItem(have.name, amount, what === "wasted" || what === "removed" ? what : "used");
       if (r.removed) gone.push(r.removed); else less.push(r.updated + ": " + r.left + " " + r.unit + " left");
     });
 
@@ -435,7 +438,8 @@ FW.voice = (function () {
     if (added.length) said.push("Added " + list(added) + ".");
     if (gone.length) said.push("Removed " + list(gone) + ".");
     if (less.length) said.push(less.join(", ") + ".");
-    if (added.length || before.length) FW.app.undoable("Fridge updated", ids, before.filter(function (b) { return ids.indexOf(b.id) === -1; }));
+    if (added.length || before.length) FW.app.undoable("Fridge updated", ids, before.filter(function (b) { return ids.indexOf(b.id) === -1; }),
+      FW.app.getRemoved().map(function (r) { return r.id; }).filter(function (id) { return counted.indexOf(id) === -1; }));
     if (shop.length) said.push("On your shopping list: " + list(shop) + ".");
     return said.concat(notes).join(" ") || HELP;
   }
@@ -457,7 +461,7 @@ FW.voice = (function () {
     var verb = parts.length ? verbOf(parts[0]) : null, m;
 
     if (/\b(?:shopping|grocery) list\b/.test(t)) {
-      if (!verb || verb.what === "gone" || verb.what === "use") {
+      if (!verb || (verb.what !== "shop" && verb.what !== "add")) {
         FW.app.openScreen("shop");
         return "Here is your shopping list.";
       }

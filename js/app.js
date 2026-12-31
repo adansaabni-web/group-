@@ -851,6 +851,7 @@
   FW.app = {
     ui: { esc: esc, emojiFor: emojiFor, toast: toast }, // shared with js/shopping.js
     getItems: function () { return state.items.slice(); },
+    getRemoved: function () { return state.removed.slice(); },
     getDiet: function () { return state.diet.slice(); },
     addItem: function (o) {
       var raw = String(o.name || "").trim();
@@ -867,7 +868,8 @@
       toast("🎙️ " + emojiFor(it.name, it.category) + " " + it.name + " added");
       return it;
     },
-    useItem: function (name, amount, wasted) {
+    // how: "used", "wasted" or "removed" (not counted in the monthly summary)
+    useItem: function (name, amount, how) {
       var it = findByName(name);
       if (!it) return null;
       if (Number(amount) > 0 && Number(amount) < Number(it.qty)) {
@@ -876,15 +878,17 @@
         toast("🎙️ " + it.name + ": " + fmtQty(it) + " left");
         return { updated: it.name, left: it.qty, unit: it.unit };
       }
-      removeItem(it.id, wasted ? "wasted" : "used");
-      return { removed: it.name, counted_as: wasted ? "thrown away" : "used" };
+      removeItem(it.id, how);
+      return { removed: it.name, counted_as: how === "wasted" ? "thrown away" : how === "used" ? "used" : "not counted" };
     },
     findItem: findByName,
     findProduct: matchProduct,
-    // One Undo for everything a sentence changed: added = new ids, before = copies of changed or removed items.
-    undoable: function (msg, added, before) {
+    // One Undo for everything a sentence changed: added = new ids, before = copies of changed or removed items,
+    // counted = ids of the new entries in the monthly summary.
+    undoable: function (msg, added, before, counted) {
       toast(msg, "Undo", function () {
         state.items = state.items.filter(function (it) { return added.indexOf(it.id) === -1; });
+        state.removed = state.removed.filter(function (r) { return counted.indexOf(r.id) === -1; });
         before.forEach(function (old) {
           var i = findItem(old.id);
           if (i === -1) state.items.push(old); else state.items[i].qty = old.qty;
