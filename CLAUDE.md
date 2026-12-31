@@ -32,6 +32,7 @@ Script load order matters: `data.js` → `storage.js` → `logic.js` → `voice.
 
 ## Key rules (from the spec)
 - **Expiry colours (§6.3):** green when more than 3 days are left, orange at 1–3 days, red when it expires today or has already expired. The threshold is `SOON_DAYS` in `logic.js`.
+- **Storage place:** a product's `place` is `"fridge"` or `"freezer"` (`FW.PLACES`). Older saved products have none, so always read it with `FW.logic.placeOf(item)`: "Frozen" category means freezer, anything else fridge. It doesn't affect expiry dates or recipe scores.
 - **Never suggest expired food:** items with `daysLeft < 0` are not counted as available. Items expiring today still count.
 - **Recipe score** = % of required ingredients you have, plus 5 for each optional ingredient you have, plus an urgency bonus (+40 for an item expiring today, +30 for one expiring in 1–3 days).
 - Pantry basics (`FW.STAPLES`) are assumed to be at home and are never shown as missing.

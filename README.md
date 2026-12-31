@@ -15,7 +15,7 @@ FridgeWise is a simple web app that helps you manage the food in your fridge, ke
 | | Feature | What it does |
 |---|---|---|
 | ➕ | **Quick add** | Tap a common product tile or type a name (with autocomplete). Category, unit and a suggested expiry date fill in automatically. Quick buttons set the expiry: tomorrow / 3 days / 1 week / 2 weeks / 1 month. |
-| 🧊 | **My Fridge** | Every product with an emoji icon, quantity and expiry, grouped by category or sorted by expiry date. You can search and filter. |
+| 🧊 | **My Fridge** | Every product with an emoji icon, quantity and expiry, grouped by category or sorted by expiry date. You can search, and filter by expiry or by storage place (fridge or freezer). |
 | 🚦 | **Expiry colours** | 🟢 more than 3 days left · 🟠 1–3 days · 🔴 expires today or already expired |
 | ⏰ | **Use it soon** | A card at the top of the home screen shows what's about to expire, with a button to cook with it. |
 | 🍳 | **What Should I Cook Today?** | Recipes ranked by how well they match your fridge, with a match %, what you have ✓ and what you still need. |
