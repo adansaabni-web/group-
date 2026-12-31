@@ -451,81 +451,36 @@ dialog.sheet::backdrop { background: rgba(10, 20, 45, .45); }
 .voice-sheet .btn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
 .orb:disabled { cursor: not-allowed; }
 
-/* ---------- Cook & win: chef card + lucky spin ---------- */
-.chef-card {
+/* ---------- Daily Boost ---------- */
+.boost-card {
   background: var(--surface); border-radius: var(--radius); padding: 14px; margin: 2px 0 14px; box-shadow: var(--shadow);
   border: 1.5px solid transparent;
 }
-.chef-card.ready { border-color: var(--accent); background: var(--accent-soft); }
-.chef-top { display: flex; gap: 12px; align-items: center; }
-.chef-ico {
+.boost-card.done { border-color: var(--green); }
+.boost-top { display: flex; gap: 12px; align-items: flex-start; }
+.boost-ico {
   flex-shrink: 0; width: 50px; height: 50px; border-radius: 16px; display: grid; place-items: center;
   font-size: 28px; background: var(--accent-soft);
 }
-.chef-card.ready .chef-ico { background: var(--surface); animation: wiggle 1.6s ease-in-out infinite; }
-@keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
-.chef-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.chef-kicker { font-size: 12px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
-.chef-text b { font-size: 17px; font-weight: 800; }
-.chef-text span { font-size: 13px; color: var(--muted); font-weight: 600; }
-.chef-dots { display: flex; gap: 6px; margin: 12px 0; }
-.chef-dots i { flex: 1; height: 8px; border-radius: 99px; background: var(--surface-2); }
-.chef-dots i.on { background: var(--accent); }
-.chef-btn {
-  width: 100%; border: 0; border-radius: 14px; padding: 11px 16px; font-weight: 800; font-size: 15px;
-  background: var(--surface-2); color: var(--text);
-}
-.chef-card.ready .chef-btn { background: var(--accent); color: var(--brand-ink); }
-.chef-btn:active { transform: scale(.985); }
+.boost-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.boost-kicker { margin: 0; font-size: 12px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
+.boost-main b { display: block; font-size: 17px; font-weight: 800; }
+.boost-main span { font-size: 14px; color: var(--muted); font-weight: 600; }
+.boost-dots { display: flex; gap: 6px; margin: 12px 0 4px; }
+.boost-dots i { flex: 1; height: 8px; border-radius: 99px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); }
+.boost-dots i.on { background: var(--green); }
+.boost-week { margin: 0 0 12px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.boost-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.boost-actions .btn { flex: 1 1 auto; }
+#boost-done[aria-disabled="true"] { background: var(--green-soft); color: var(--green); box-shadow: none; cursor: default; }
 
+/* ---------- "I cooked this!" on a recipe ---------- */
 .cooked-btn {
   width: 100%; min-height: 44px; margin-top: 14px; border: 1.5px dashed var(--brand); border-radius: 14px;
   background: var(--brand-soft); color: var(--brand-text); font-weight: 800; font-size: 15px;
 }
 .cooked-btn:active { transform: scale(.985); }
 .cooked-btn.done { border-style: solid; border-color: transparent; background: var(--surface-2); color: var(--muted); cursor: default; }
-
-/* clip: the corners of the turned wheel's box stick out of narrow sheets and would add sideways scrolling */
-.spin-wrap { padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; overflow-x: clip; }
-.spin-sub { margin: 0 0 6px; color: var(--muted); font-weight: 600; font-size: 14px; }
-.wheel-box { --wheel: 270px; position: relative; width: var(--wheel); height: var(--wheel); margin: 14px auto 6px; }
-.wheel {
-  position: absolute; inset: 0; border-radius: 50%; border: 6px solid var(--surface); box-shadow: var(--shadow);
-  background: conic-gradient(
-    var(--accent-soft) 0 45deg, var(--surface) 0 90deg, var(--surface-2) 0 135deg, var(--brand-soft) 0 180deg,
-    var(--accent-soft) 0 225deg, var(--surface) 0 270deg, var(--surface-2) 0 315deg, var(--brand-soft) 0 360deg);
-  transition: transform 4s cubic-bezier(.12,.75,.15,1);
-}
-.wheel-label {
-  position: absolute; left: 50%; top: 50%; width: 58px; height: 64px; margin: -32px 0 0 -29px;
-  display: flex; flex-direction: column; align-items: center; text-align: center;
-  transform: rotate(var(--a)) translateY(-84px);
-}
-.wheel-label b { font-size: 24px; line-height: 1.15; }
-.wheel-label small { font-size: 10px; font-weight: 800; color: var(--text); line-height: 1.1; }
-.wheel-pointer {
-  position: absolute; left: 50%; top: -10px; z-index: 2; width: 0; height: 0; margin-left: -13px;
-  border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 24px solid var(--brand);
-  filter: drop-shadow(0 2px 2px rgba(0,0,0,.25));
-}
-.wheel-hub {
-  position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; z-index: 2;
-  border-radius: 50%; display: grid; place-items: center; font-size: 26px;
-  background: var(--surface); box-shadow: var(--shadow);
-}
-.spin-result { min-height: 3.2em; text-align: center; font-weight: 700; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; margin-top: 6px; }
-.spin-result.win { color: var(--text); animation: pop .35s ease; }
-.spin-result b { font-size: 19px; font-weight: 800; color: var(--accent); }
-.spin-result span { font-size: 14px; }
-.prize-emoji { font-size: 34px; }
-@keyframes pop { from { transform: scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
-.spin-sheet .btn:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
-.prize-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
-.prize-list li {
-  display: flex; gap: 10px; align-items: center; background: var(--surface-2); border-radius: 12px;
-  padding: 8px 12px; font-weight: 700; font-size: 14px;
-}
-.prize-list small { margin-left: auto; color: var(--muted); font-weight: 600; }
 
 /* ---------- Shopping list ---------- */
 .shop-label { display: block; font-size: 14px; font-weight: 800; margin: 4px 0 6px; }
@@ -597,12 +552,11 @@ dialog .toast { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
 .hero :focus-visible { outline-color: #fff; }           /* blue on the blue card would not show */
 .toast :focus-visible { outline-color: currentColor; }
 @media (hover: hover) {
-  .btn:not(.primary):not(.danger):not(:disabled):hover, .icon-btn:hover, .icon-close:hover, .chef-btn:hover,
+  .btn:not(.primary):not(.danger):not(:disabled):hover, .icon-btn:hover, .icon-close:hover,
   .chip:not([aria-pressed="true"]):hover, .tiles button:hover, .date-chips button:not(.on):hover, .stepper button:hover,
   .voice-btn:hover, .voice-examples button:hover, .shop-remove:hover, .a11y-opt:hover { background: var(--brand-soft); color: var(--text); }
   .btn.primary:not(:disabled):hover, .tab-add:hover { background: var(--brand-text); color: var(--brand-ink); }
   .btn.danger:hover { background: var(--red); color: var(--on-red); }
-  .chef-card.ready .chef-btn:hover { background: var(--brand-strong); color: var(--brand-ink); }
   .cooked-btn:not(.done):hover { border-style: solid; }
   .hero-btn:hover { background: #e0f2fe; }
   .stat:hover { border-color: var(--brand); }
@@ -685,10 +639,10 @@ html.a11y-contrast {
   --shadow-sm: none; --shadow: none;
   color-scheme: light;
 }
-html.a11y-contrast .item, html.a11y-contrast .stat, html.a11y-contrast .recipe, html.a11y-contrast .chef-card,
+html.a11y-contrast .item, html.a11y-contrast .stat, html.a11y-contrast .recipe, html.a11y-contrast .boost-card,
 html.a11y-contrast .banner, html.a11y-contrast .search, html.a11y-contrast .chip, html.a11y-contrast .btn,
 html.a11y-contrast .icon-btn, html.a11y-contrast .ing, html.a11y-contrast .badge, html.a11y-contrast .tabbar,
-html.a11y-contrast .segmented, html.a11y-contrast .a11y-opt, html.a11y-contrast .chef-btn, html.a11y-contrast .cooked-btn,
+html.a11y-contrast .segmented, html.a11y-contrast .a11y-opt, html.a11y-contrast .cooked-btn,
 html.a11y-contrast .voice-btn, html.a11y-contrast .auth-card input, html.a11y-contrast .auth-code, html.a11y-contrast .shop-row, html.a11y-contrast .shop-add input,
 html.a11y-contrast dialog.sheet, html.a11y-contrast .doc .card { border: 2px solid #000 !important; }
 html.a11y-contrast .hero, html.a11y-contrast .hero.hero--alert { background: #000; color: #fff; }
@@ -704,9 +658,6 @@ html.a11y-contrast .toast button { color: #ffe066; }
 /* Larger text on a small phone (320-360px) */
 @media (max-width: 360px) {
   html.a11y-big .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  html.a11y-big .spin-wrap { padding-left: 12px; padding-right: 12px; }
-  html.a11y-big .wheel-box { --wheel: 230px; }
-  html.a11y-big .wheel-label { transform: rotate(var(--a)) translateY(-72px); }
 }
 @media (max-width: 300px) {
   .topbar { padding-left: 12px; padding-right: 12px; }
@@ -722,11 +673,11 @@ html.a11y-contrast .toast button { color: #ffe066; }
   .recipe-hero { flex-wrap: wrap; gap: 8px; padding: 12px; }
   .recipe-title { order: 1; flex: 1 1 100%; overflow-wrap: break-word; }
   .ring { margin-left: auto; }
-  .chef-top { flex-wrap: wrap; }
-  .chef-text { flex: 1 1 100%; }
+  .boost-top { flex-wrap: wrap; }
+  .boost-main { flex: 1 1 100%; }
 
   /* Sheets */
-  #item-form, .voice-wrap, .spin-wrap, .a11y-wrap, .account-wrap, .confirm-wrap, .stats-wrap { padding-left: 12px; padding-right: 12px; }
+  #item-form, .voice-wrap, .a11y-wrap, .account-wrap, .confirm-wrap, .stats-wrap { padding-left: 12px; padding-right: 12px; }
   .sheet-head { gap: 8px; }
   .sheet-head h2 { min-width: 0; font-size: 19px; overflow-wrap: break-word; }
   .icon-close { flex-shrink: 0; }
@@ -742,29 +693,13 @@ html.a11y-contrast .toast button { color: #ffe066; }
   #item-form .qty-row select { flex: 1 1 100%; width: auto; }
   .a11y-options { grid-template-columns: minmax(0, 1fr); }
 
-  /* Smaller wheel: names at the rim, where a slice is widest, and emoji towards the middle */
-  .wheel-box { --wheel: 160px; }
-  .wheel { border-width: 3px; }
-  .wheel-pointer { margin-left: -8px; border-width: 14px 8px 0; } /* short, so it doesn't cover the name below it */
-  .wheel-label {
-    flex-direction: column-reverse; justify-content: flex-end; width: 46px; height: 42px; margin: -21px 0 0 -23px;
-    transform: rotate(var(--a)) translateY(calc(var(--wheel) * -.33));
-  }
-  .wheel-label b { font-size: 16px; }
-  .wheel-hub { width: 32px; height: 32px; margin: -16px 0 0 -16px; font-size: 16px; }
-
   html.a11y-big .sheet-head { gap: 4px; }
   html.a11y-big .sheet-head h2 { font-size: 14px; }
   html.a11y-big .recipe-hero { gap: 6px 4px; }
   html.a11y-big .recipe-emoji { width: 40px; height: 40px; border-radius: 12px; font-size: 24px; }
   html.a11y-big #item-form #f-expiry { padding-left: 6px; padding-right: 6px; font-size: 14px; }
-  html.a11y-big .wheel-box { --wheel: 130px; }
   html.a11y-big .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
   html.a11y-big .tiles button { font-size: 11px; }
-  html.a11y-big .wheel-label { height: 34px; margin-top: -17px; transform: rotate(var(--a)) translateY(calc(var(--wheel) * -.33)); }
-  html.a11y-big .wheel-label b { font-size: 13px; }
-  html.a11y-big .wheel-label small { font-size: 8.5px; line-height: 1; }
-  html.a11y-big .wheel-hub { width: 26px; height: 26px; margin: -13px 0 0 -13px; font-size: 13px; }
   html.a11y-big .tabbar { width: calc(100% - 8px); padding: 4px 3px; }
   html.a11y-big .tab { padding: 4px 0; }
   html.a11y-big .tab-add { width: 40px; height: 40px; margin: -16px 0 0; border-width: 2px; }

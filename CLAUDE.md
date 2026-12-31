@@ -39,7 +39,7 @@ Script load order matters: `data.js` → `storage.js` → `logic.js` → `voice.
 - **Recipe score** = % of required ingredients you have, plus 5 for each optional ingredient you have, plus an urgency bonus (+40 for an item expiring today, +30 for one expiring in 1–3 days).
 - Pantry basics (`FW.STAPLES`) are assumed to be at home and are never shown as missing.
 - Ingredient names are matched after `normalize()` using `FW.ALIASES`. Generic "cheese" can be satisfied by several kinds of cheese (`GENERIC` in `logic.js`).
-- **Cook & win (lucky spin):** "I cooked this!" on a recipe card logs it in `state.cooking` (once per recipe per day). Every `COOKS_PER_SPIN` (3) dishes earn a spin; `FW.logic.cookStats()` derives spins left. Prizes are `FW.SPIN_PRIZES` in `data.js` (keep 8, one per 45° slice). The spin uses up the spin and saves the prize before the animation starts.
+- **Daily Boost:** one idea a day on the Cook screen for using food better (it replaced the lucky spin). `FW.logic.boosts()` puts ideas about the user's own fridge first, then `FW.BOOSTS` in `data.js`. "I did it!" adds `{ id: date, title }` to `state.boosts` (kept for a month) without changing `lastUpdated`. "I cooked this!" on a recipe card is separate: it is logged in `state.cooking.log` (once per recipe per day) for the monthly statistics. Old accounts still have spin fields in `state.cooking`; leave them.
 - **Retention ideas (§7.3):** autocomplete with default expiry dates, a recipe hint after 2–3 items, one-tap −1, ✓ that asks before removing (`askDelete()`, also used by Delete in the edit sheet), Undo for both removals, and a gentle reminder after 3 days without updates. Keep these when changing the UI.
 
 ## Design system ("fresh & friendly")
