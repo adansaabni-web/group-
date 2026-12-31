@@ -97,7 +97,7 @@ main { padding: 0 16px; }
   background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius-sm);
   padding: 10px 12px; margin: 4px 0 12px; font-size: 14px;
 }
-.banner .close { margin-left: auto; background: none; border: 0; font-size: 18px; color: var(--muted); }
+.banner .close { flex-shrink: 0; width: 40px; height: 40px; margin-left: auto; padding: 0; background: none; border: 0; font-size: 18px; color: var(--muted); }
 .banner.welcome { border-style: solid; background: var(--brand-soft); border-color: transparent; }
 .welcome-heart { font-size: 20px; }
 
@@ -148,6 +148,8 @@ main { padding: 0 16px; }
   flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
   background: var(--surface); border-radius: 14px; padding: 0 12px; box-shadow: var(--shadow-sm);
 }
+/* The input has no outline of its own, so the whole field shows the focus */
+.search:focus-within { outline: 3px solid var(--brand); outline-offset: 2px; }
 .search input { flex: 1; min-width: 0; border: 0; background: none; padding: 11px 0; outline: none; }
 .segmented { display: flex; background: var(--surface-2); border-radius: 14px; padding: 3px; }
 .segmented button {
@@ -220,7 +222,7 @@ main { padding: 0 16px; }
 .chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 14px; padding: 0 16px 2px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
-  flex-shrink: 0; border: 0; background: var(--surface); border-radius: 999px;
+  flex-shrink: 0; min-height: 40px; border: 0; background: var(--surface); border-radius: 999px;
   padding: 8px 14px; font-size: 14px; font-weight: 700; box-shadow: var(--shadow-sm);
 }
 .chip[aria-pressed="true"] { background: var(--text); color: var(--bg); }
@@ -428,9 +430,10 @@ dialog.sheet::backdrop { background: rgba(10, 20, 45, .45); }
 .cooked-btn:active { transform: scale(.985); }
 .cooked-btn.done { border-style: solid; border-color: transparent; background: var(--surface-2); color: var(--muted); cursor: default; }
 
-.spin-wrap { padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+/* clip: the corners of the turned wheel's box stick out of narrow sheets and would add sideways scrolling */
+.spin-wrap { padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; overflow-x: clip; }
 .spin-sub { margin: 0 0 6px; color: var(--muted); font-weight: 600; font-size: 14px; }
-.wheel-box { position: relative; width: 270px; height: 270px; margin: 14px auto 6px; }
+.wheel-box { --wheel: 270px; position: relative; width: var(--wheel); height: var(--wheel); margin: 14px auto 6px; }
 .wheel {
   position: absolute; inset: 0; border-radius: 50%; border: 6px solid var(--surface); box-shadow: var(--shadow);
   background: conic-gradient(
@@ -520,9 +523,9 @@ dialog .toast { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
 .topbar > div:first-child { min-width: 0; }
 .stats { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
 .toolbar { flex-wrap: wrap; }
-.search { min-width: 150px; }
+.search { min-width: min(150px, 100%); }
 .item { flex-wrap: wrap; }
-.item-main { min-width: 120px; }
+.item-main { min-width: min(120px, 100%); }
 .item-name { white-space: normal; overflow-wrap: anywhere; }
 .tab { min-width: 0; }
 @media (max-width: 300px) {
@@ -593,6 +596,7 @@ dialog .toast { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
 /* Larger text */
 html.a11y-big .app, html.a11y-big .auth-card, html.a11y-big dialog, html.a11y-big .toast, html.a11y-big .doc { zoom: 1.2; }
 html.a11y-big dialog .toast { zoom: 1; } /* already enlarged by the sheet */
+html.a11y-big dialog.sheet { max-height: calc(92vh / 1.2); } /* vh is enlarged too: keep the top and its close button on screen */
 
 /* Underline links */
 html.a11y-links a { text-decoration: underline !important; }
@@ -622,3 +626,74 @@ html.a11y-contrast .chip[aria-pressed="true"] { background: #000; color: #fff; }
 html.a11y-contrast .tab-ico { filter: none; opacity: 1; }
 html.a11y-contrast .toast { background: #000; color: #fff; border: 2px solid #fff; }
 html.a11y-contrast .toast button { color: #ffe066; }
+
+/* ---------- 200% zoom on a phone (about 187px): sheets, recipes and larger text (WCAG 1.4.4) ----------
+   Last in the file, so it wins over the component rules above. */
+/* Larger text on a small phone (320-360px) */
+@media (max-width: 360px) {
+  html.a11y-big .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html.a11y-big .spin-wrap { padding-left: 12px; padding-right: 12px; }
+  html.a11y-big .wheel-box { --wheel: 230px; }
+  html.a11y-big .wheel-label { transform: rotate(var(--a)) translateY(-72px); }
+}
+@media (max-width: 300px) {
+  .topbar { padding-left: 12px; padding-right: 12px; }
+  .top-actions { flex-wrap: wrap; gap: 6px; }
+  .voice-btn, .brand-mark { width: 40px; height: 40px; }
+  /* Icon and close button on the first row, the text below them */
+  .banner { flex-wrap: wrap; }
+  .banner > span:not([aria-hidden]) { order: 1; flex: 1 1 100%; min-width: 0; }
+  .segmented, .segmented button { flex: 1 1 auto; }
+  .segmented button { padding: 6px 8px; }
+
+  /* Recipe: picture and match on the first row, the full name below them */
+  .recipe-hero { flex-wrap: wrap; gap: 8px; padding: 12px; }
+  .recipe-title { order: 1; flex: 1 1 100%; overflow-wrap: break-word; }
+  .ring { margin-left: auto; }
+  .chef-top { flex-wrap: wrap; }
+  .chef-text { flex: 1 1 100%; }
+
+  /* Sheets */
+  #item-form, .voice-wrap, .spin-wrap, .a11y-wrap, .account-wrap { padding-left: 12px; padding-right: 12px; }
+  .sheet-head { gap: 8px; }
+  .sheet-head h2 { min-width: 0; font-size: 19px; overflow-wrap: break-word; }
+  .icon-close { flex-shrink: 0; }
+  .sheet-actions { flex-wrap: wrap; }
+  .sheet-actions .btn { flex: 1 1 auto; min-width: 0; padding: 13px 10px; text-align: center; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tiles button { padding-left: 2px; padding-right: 2px; }
+  .name-emoji { display: none; }
+  #item-form #f-name { padding-left: 10px; padding-right: 10px; }
+  .qty-row { flex-wrap: wrap; }
+  .stepper { flex: 1 1 100%; }
+  .stepper button { flex-shrink: 0; }
+  #item-form .qty-row select { flex: 1 1 100%; width: auto; }
+  .a11y-options { grid-template-columns: minmax(0, 1fr); }
+
+  /* Smaller wheel: names at the rim, where a slice is widest, and emoji towards the middle */
+  .wheel-box { --wheel: 160px; }
+  .wheel { border-width: 3px; }
+  .wheel-pointer { margin-left: -8px; border-width: 14px 8px 0; } /* short, so it doesn't cover the name below it */
+  .wheel-label {
+    flex-direction: column-reverse; justify-content: flex-end; width: 46px; height: 42px; margin: -21px 0 0 -23px;
+    transform: rotate(var(--a)) translateY(calc(var(--wheel) * -.33));
+  }
+  .wheel-label b { font-size: 16px; }
+  .wheel-hub { width: 32px; height: 32px; margin: -16px 0 0 -16px; font-size: 16px; }
+
+  html.a11y-big .sheet-head { gap: 4px; }
+  html.a11y-big .sheet-head h2 { font-size: 14px; }
+  html.a11y-big .recipe-hero { gap: 6px 4px; }
+  html.a11y-big .recipe-emoji { width: 40px; height: 40px; border-radius: 12px; font-size: 24px; }
+  html.a11y-big #item-form #f-expiry { padding-left: 6px; padding-right: 6px; font-size: 14px; }
+  html.a11y-big .wheel-box { --wheel: 130px; }
+  html.a11y-big .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  html.a11y-big .tiles button { font-size: 11px; }
+  html.a11y-big .wheel-label { height: 34px; margin-top: -17px; transform: rotate(var(--a)) translateY(calc(var(--wheel) * -.33)); }
+  html.a11y-big .wheel-label b { font-size: 13px; }
+  html.a11y-big .wheel-label small { font-size: 8.5px; line-height: 1; }
+  html.a11y-big .wheel-hub { width: 26px; height: 26px; margin: -13px 0 0 -13px; font-size: 13px; }
+  html.a11y-big .tabbar { width: calc(100% - 8px); padding: 4px 3px; }
+  html.a11y-big .tab { padding: 4px 0; }
+  html.a11y-big .tab-add { width: 40px; height: 40px; margin: -16px 0 0; border-width: 2px; }
+}
