@@ -116,6 +116,22 @@ describe('accounts', { skip: url ? false : 'no DATABASE_URL' }, () => {
     assert.equal((await state(other)).data.user, a.user);
   });
 
+  test('sign-out from all devices ends every session of this user only', async () => {
+    const a = await signup('logoutall', { items: ['jam'] }), b = await signup('bystander');
+    const phone = cookieOf(await post('/api/login', { user: a.user, pass: PASS, stay: true }));
+    await fails(post('/api/logout-all', {}), 401, 'signed_out'); // needs a session
+    const result = await post('/api/logout-all', {}, a.cookie);
+    assert.match(result.cookie, /^fw_session=;.*Max-Age=0/);
+    for (const old of [a.cookie, phone]) {
+      await fails(state(old), 401, 'signed_out');
+      await fails(save(a.user, old, 0, { items: [] }), 401, 'signed_out');
+    }
+    await fails(post('/api/logout-all', {}, phone), 401, 'signed_out');
+    assert.equal((await state(b.cookie)).data.user, b.user);
+    const again = cookieOf(await post('/api/login', { user: a.user, pass: PASS }));
+    assert.deepEqual((await state(again)).data.data, { items: ['jam'] }); // the data is kept
+  });
+
   test('no cookie or an unknown one is signed out', async () => {
     await fails(state(), 401, 'signed_out');
     await fails(state('fw_session=' + 'A'.repeat(43)), 401, 'signed_out');

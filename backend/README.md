@@ -7,6 +7,7 @@ A small Node server for the online version of FridgeWise. It keeps the user acco
 | `GET /` | Redirects (302) to the app |
 | `GET /health` | Says what is set up, e.g. `{ "voice": false, "model": "...", "accounts": true }`. `503` if the database doesn't answer (see [Health check](#health-check)) |
 | `POST /api/signup`, `/api/login`, `/api/logout` | Create an account, sign in, sign out |
+| `POST /api/logout-all` | Sign out on all devices, including this one |
 | `POST /api/reset` | New password, using the recovery code shown when the account was created |
 | `GET` / `POST /api/state` | Read and save the signed-in user's fridge and shopping list |
 | `POST /token` | Creates a 10-minute OpenAI key for the browser. The real key stays on the server. |

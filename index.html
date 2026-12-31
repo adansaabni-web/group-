@@ -295,8 +295,20 @@
       </div>
       <p>Signed in as <b id="account-name"></b></p>
       <p class="auth-error" id="account-note" role="alert"></p>
-      <div class="sheet-actions">
-        <button type="button" class="btn danger wide" id="account-out">Sign out</button>
+      <div id="account-actions">
+        <div class="sheet-actions">
+          <button type="button" class="btn danger wide" id="account-out">Sign out</button>
+        </div>
+        <div class="sheet-actions">
+          <button type="button" class="btn ghost wide" id="account-all">Sign out on all devices</button>
+        </div>
+      </div>
+      <div id="account-confirm" role="group" aria-labelledby="account-confirm-text" hidden>
+        <p id="account-confirm-text"><b>Sign out on all devices?</b> You'll need your password to sign in again, on this device too. Your fridge stays saved in your account.</p>
+        <div class="sheet-actions">
+          <button type="button" class="btn" id="account-all-no">Cancel</button>
+          <button type="button" class="btn danger wide" id="account-all-yes">Yes, sign out everywhere</button>
+        </div>
       </div>
     </div>
   </dialog>
