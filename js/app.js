@@ -527,6 +527,7 @@
     if (i === -1) return;
     deletingId = id;
     $("#confirm-name").textContent = state.items[i].name;
+    $("#confirm-place").textContent = L.placeOf(state.items[i]); // "fridge" or "freezer"
     confirmDialog.showModal();
   }
 
