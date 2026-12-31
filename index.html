@@ -103,6 +103,7 @@
           </div>
         </div>
 
+        <p id="fridge-none" class="lead" role="status"></p>
         <div id="fridge-list"></div>
 
         <div id="empty-state" class="empty" hidden>
@@ -181,16 +182,16 @@
       </div>
 
       <label class="field">
-        <span class="sheet-label">Product</span>
-        <div class="name-row">
+        <span class="sheet-label">Product <span class="req">(required)</span></span>
+        <span class="name-row">
           <span class="name-emoji" id="name-emoji" aria-hidden="true">🛒</span>
           <input id="f-name" name="name" list="product-suggestions" required placeholder="e.g. Cottage cheese">
-        </div>
+        </span>
         <datalist id="product-suggestions"></datalist>
       </label>
 
       <div class="field">
-        <span class="sheet-label" id="qty-label">Quantity</span>
+        <span class="sheet-label" id="qty-label">Quantity <span class="req">(required)</span></span>
         <div class="qty-row" role="group" aria-labelledby="qty-label">
           <div class="stepper">
             <button type="button" id="qty-minus" aria-label="Less">−</button>
@@ -206,7 +207,7 @@
       </div>
 
       <div class="field">
-        <span class="sheet-label">Expires</span>
+        <span class="sheet-label">Expires <span class="req">(required)</span></span>
         <div class="date-chips" id="date-chips" role="group" aria-label="Quick expiry">
           <button type="button" data-days="1">Tomorrow</button>
           <button type="button" data-days="3">3 days</button>

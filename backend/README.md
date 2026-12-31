@@ -37,10 +37,16 @@ npm start
 
 ```bash
 cd backend
-node --test
+npm install
+npm test
 ```
 
-The tests use a fake database, and start the server without `DATABASE_URL`, so they never touch real data.
+- **Health check** (`health.test.mjs`): uses a fake database, and starts the server without `DATABASE_URL`.
+- **Accounts** (`accounts.test.mjs`): needs a real, temporary Postgres. Set `DATABASE_URL` to it, e.g. `postgres://postgres@127.0.0.1:5432/fridgewise_test`. Without `DATABASE_URL` these tests are skipped.
+
+The accounts tests stop with an error before connecting if the address isn't `localhost` or `127.0.0.1`, so they never touch the dev or production database.
+
+On every pull request to `dev` or `main`, GitHub runs all the tests with a temporary Postgres (`.github/workflows/test.yml`).
 
 ## Health check
 
