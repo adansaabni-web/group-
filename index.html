@@ -92,17 +92,12 @@
 
         <div class="stats" id="summary" role="group" aria-label="Filter by expiry"></div>
 
-        <!-- Monthly summary: what was used and what was thrown away -->
-        <details class="month" id="month" hidden>
-          <summary><span><span aria-hidden="true">📊</span> <span id="month-line"></span></span></summary>
-          <div class="month-body">
-            <div class="segmented" role="group" aria-label="Month">
-              <button type="button" data-month="0" aria-pressed="true">This month</button>
-              <button type="button" data-month="-1" aria-pressed="false">Last month</button>
-            </div>
-            <div id="month-stats"></div>
-          </div>
-        </details>
+        <!-- Monthly summary: opens the monthly statistics sheet -->
+        <button type="button" class="month" id="month" data-action="open-stats" aria-haspopup="dialog" hidden>
+          <span class="month-ico" aria-hidden="true">📊</span>
+          <span class="month-text"><b id="month-line"></b><span>What was used well, and what wasn’t</span></span>
+          <span aria-hidden="true">›</span>
+        </button>
 
         <div class="toolbar" id="toolbar">
           <label class="search">
@@ -354,6 +349,23 @@
         <button type="button" class="btn primary wide" id="spin-go">Spin!</button>
       </div>
       <div id="prize-history"></div>
+    </div>
+  </dialog>
+
+  <!-- MONTHLY STATISTICS SHEET -->
+  <dialog id="stats-dialog" class="sheet" aria-labelledby="stats-title">
+    <div class="stats-wrap">
+      <div class="grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="stats-title">Monthly statistics</h2>
+        <button type="button" class="icon-close" id="stats-close" aria-label="Close">✕</button>
+      </div>
+      <div class="month-nav" role="group" aria-label="Month">
+        <button type="button" class="icon-btn" id="stats-prev" aria-label="Previous month"><span aria-hidden="true">‹</span></button>
+        <strong id="stats-month" role="status"></strong>
+        <button type="button" class="icon-btn" id="stats-next" aria-label="Next month"><span aria-hidden="true">›</span></button>
+      </div>
+      <div id="stats-body"></div>
     </div>
   </dialog>
 
