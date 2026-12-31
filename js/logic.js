@@ -1,9 +1,10 @@
 /* FridgeWise core logic: expiry status, ingredient matching and recipe scoring.
-   Pure functions only — no DOM access. */
+   No DOM access. Labels come from js/i18n.js in the chosen language. */
 
 window.FW = window.FW || {};
 
 FW.logic = (function () {
+  var t = FW.i18n.t;
   var SOON_DAYS = 3; // spec §6.3: "close to expiry" = 3 days or less
 
   // Generic ingredients that several specific products can satisfy.
@@ -48,16 +49,16 @@ FW.logic = (function () {
 
   function daysLabel(expiryISO) {
     var d = daysLeft(expiryISO);
-    if (d === Infinity) return "No date";
-    if (d < -1) return "Expired " + (-d) + " days ago";
-    if (d === -1) return "Expired yesterday";
-    if (d === 0) return "Expires today";
-    if (d === 1) return "Expires tomorrow";
-    return d + " days left";
+    if (d === Infinity) return t("days.none");
+    if (d < 0) return t("days.ago", { n: -d });
+    if (d === 0) return t("days.today");
+    if (d === 1) return t("days.tomorrow");
+    return t("days.left", { n: d });
   }
 
+  // The canonical English ingredient name, whatever language the product was typed in
   function normalize(name) {
-    var s = String(name || "").toLowerCase().trim().replace(/\s+/g, " ");
+    var s = FW.i18n.toEnglish(name);
     if (FW.ALIASES[s]) return FW.ALIASES[s];
     // try singular/plural variants
     var alt = s.endsWith("s") ? s.slice(0, -1) : s + "s";
@@ -173,8 +174,8 @@ FW.logic = (function () {
 
   // cooking = { log: [{ id, date }] }. Older accounts also have fields of the lucky spin, which are not used any more.
   function cookedToday(cooking, recipeId) {
-    var t = todayISO();
-    return cooking.log.some(function (c) { return c.id === recipeId && c.date === t; });
+    var today = todayISO();
+    return cooking.log.some(function (c) { return c.id === recipeId && c.date === today; });
   }
 
   /* Daily Boost: kind words, today's first. They change every day, and every second day start with
@@ -185,11 +186,11 @@ FW.logic = (function () {
       .sort(function (a, b) { return daysLeft(a.expiry) - daysLeft(b.expiry); })[0];
     var used = monthStats(removed, 0).used, own = [];
     if (soon) {
-      var f = FW.FOOD_BOOSTS[Math.floor(day / 2) % FW.FOOD_BOOSTS.length];
-      own.push({ food: soon, title: f.title.split("{name}").join(soon.name), text: f.text });
+      own.push(FW.i18n.foodBoost(Math.floor(day / 2) % FW.FOOD_BOOSTS.length, soon));
     }
-    if (used > 1) own.push({ emoji: "🎉", title: "Wow, look at you!", text: "You've already used up " + used + " products this month. Be proud of yourself!" });
-    var start = day % FW.BOOSTS.length, general = FW.BOOSTS.slice(start).concat(FW.BOOSTS.slice(0, start));
+    if (used > 1) own.push({ emoji: "🎉", title: FW.i18n.t("boost.used"), text: FW.i18n.t("boost.usedText", { n: used }) });
+    var start = day % FW.BOOSTS.length, all = FW.BOOSTS.map(function (b, i) { return FW.i18n.boost(i); });
+    var general = all.slice(start).concat(all.slice(0, start));
     return day % 2 ? general.slice(0, 1).concat(own, general.slice(1)) : own.concat(general);
   }
 
@@ -210,8 +211,8 @@ FW.logic = (function () {
     var used = all.filter(function (r) { return r.how === "used"; });
     var wasted = all.filter(function (r) { return r.how !== "used"; });
     return {
-      label: first.toLocaleDateString("en-GB", { month: "long" }),
-      title: first.toLocaleDateString("en-GB", { month: "long", year: "numeric" }),
+      label: FW.i18n.date(first, { month: "long" }),
+      title: FW.i18n.date(first, { month: "long", year: "numeric" }),
       used: used.length, wasted: wasted.length, total: all.length,
       percentUsed: all.length ? Math.round(used.length / all.length * 100) : 0,
       // Used in the last days before it expired
@@ -225,8 +226,9 @@ FW.logic = (function () {
     };
   }
 
+  // A product of FW.PRODUCTS by its name in any of the app's languages
   function findProduct(name) {
-    var s = String(name || "").toLowerCase().trim();
+    var s = FW.i18n.toEnglish(name);
     for (var i = 0; i < FW.PRODUCTS.length; i++) {
       if (FW.PRODUCTS[i].name.toLowerCase() === s) return FW.PRODUCTS[i];
     }

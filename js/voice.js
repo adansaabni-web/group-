@@ -1,7 +1,8 @@
 /* FridgeWise voice assistant. Two ways to work, chosen by checkAvailable():
    "realtime": when the server has an OpenAI key (/health says voice: true). A spoken conversation.
    "browser":  otherwise. The browser's own Web Speech API turns one sentence into text, and
-               runText() below turns the text into an action. Free, English only, no server needed.
+               runText() below turns the text into an action. Free, no server needed.
+   Both speak the language chosen in the settings (js/i18n.js).
 
    Realtime: OpenAI Realtime API over WebRTC (speech-to-speech).
    Flow: ask our local server for a short-lived key (POST /token) -> WebRTC offer to
@@ -11,7 +12,7 @@
 window.FW = window.FW || {};
 
 FW.voice = (function () {
-  var L = FW.logic;
+  var L = FW.logic, I = FW.i18n, t = I.t;
   var pc = null, dc = null, mic = null, audioEl = null;
   var state = "idle";            // idle | connecting | listening | thinking | speaking | error
   var listeners = [];
@@ -19,10 +20,11 @@ FW.voice = (function () {
   var mode = "realtime";         // realtime | browser
   var rec = null;                // the browser's speech recognition, while it listens
 
-  var INSTRUCTIONS = [
+  // The model gets its instructions in English and answers in the app's language.
+  function instructions() { return [
     "You are FridgeWise, a friendly kitchen helper for students who cook for themselves.",
     "You help the user decide what to cook from what is already in their fridge, and keep the fridge list up to date.",
-    "Always speak English. Keep answers short and natural for speech: 1-3 sentences, no lists longer than 3 items, no markdown.",
+    "Always speak " + I.englishName() + ", unless the user asks for another language. Keep answers short and natural for speech: 1-3 sentences, no lists longer than 3 items, no markdown.",
     "Use the tools for any fact about the fridge or recipes. Never invent items or recipes.",
     "Prefer recipes that use food expiring soon, and mention that it's a good way to use it up.",
     "Never suggest using food that has already expired; if asked, say it's safer to throw it away.",
@@ -30,10 +32,11 @@ FW.voice = (function () {
     "When the user says they used, ate, finished or threw away something, call use_item.",
     "The user's saved diet is always applied to suggestions. If a recipe has leave_out, always say what to leave out.",
     "Never say a recipe is vegan or gluten-free unless the tools say so, and remind people avoiding gluten to check labels.",
+    "Product and recipe names in tool results may be in English or Hebrew. Say them in " + I.englishName() + ", but pass product names to use_item exactly as get_fridge gives them.",
     "After changing the fridge, confirm briefly what you did."
-  ].join(" ");
+  ].join(" "); }
 
-  var TOOLS = [
+  function toolList() { return [
     { type: "function", name: "get_fridge",
       description: "List everything currently in the user's fridge with quantity and how many days until it expires.",
       parameters: { type: "object", properties: {}, required: [] } },
@@ -49,12 +52,12 @@ FW.voice = (function () {
     { type: "function", name: "get_recipe",
       description: "Get the ingredients (have / missing) and the steps for one recipe.",
       parameters: { type: "object", properties: {
-        name: { type: "string", description: "Recipe name, e.g. 'Shakshuka'." }
+        name: { type: "string", description: "Recipe name, as suggest_recipes gives it." }
       }, required: ["name"] } },
     { type: "function", name: "add_item",
       description: "Add a product the user bought to the fridge.",
       parameters: { type: "object", properties: {
-        name: { type: "string", description: "Product name in English, e.g. 'Milk', 'Eggs', 'Cottage cheese'." },
+        name: { type: "string", description: "Product name in " + I.englishName() + ", e.g. " + ["Milk", "Eggs", "Cottage cheese"].map(function (p) { return "'" + I.product(p) + "'"; }).join(", ") + "." },
         quantity: { type: "number", description: "Amount. Optional." },
         unit: { type: "string", enum: ["units", "g", "ml"], description: "Optional." },
         expires_in_days: { type: "number", description: "Days until expiry. Optional; a typical default is used." },
@@ -67,7 +70,7 @@ FW.voice = (function () {
         quantity: { type: "number", description: "How much was used. Omit if all of it." },
         thrown_away: { type: "boolean", description: "True only if the product was thrown away and not eaten or used." }
       }, required: ["name"] } }
-  ];
+  ]; }
 
   /* ---------- tools (run locally on the fridge data) ---------- */
   function fridgeSummary() {
@@ -79,16 +82,19 @@ FW.voice = (function () {
   }
 
   function findRecipe(name) {
-    var q = String(name || "").toLowerCase().trim();
+    var q = I.fold(name);
     var best = null;
+    if (!q) return null;
+    // Each recipe has its English name and its name in the app's language
+    function named(r, test) { return [r.name, I.recipe(r).name].some(function (n) { return test(I.fold(n)); }); }
     FW.RECIPES.forEach(function (r) {
-      var n = r.name.toLowerCase();
-      if (!best && (n === q || n.indexOf(q) !== -1 || q.indexOf(n) !== -1)) best = r;
+      if (!best && named(r, function (n) { return n === q || n.indexOf(q) !== -1 || q.indexOf(n) !== -1; })) best = r;
     });
     if (!best) {
-      var words = q.split(/\s+/).filter(function (w) { return w.length > 3; });
+      // Hebrew words are shorter
+      var words = q.split(/\s+/).filter(function (w) { return w.length > (/[א-ת]/.test(w) ? 2 : 3); });
       FW.RECIPES.forEach(function (r) {
-        if (!best && words.some(function (w) { return r.name.toLowerCase().indexOf(w) !== -1; })) best = r;
+        if (!best && named(r, function (n) { return words.some(function (w) { return n.indexOf(w) !== -1; }); })) best = r;
       });
     }
     return best;
@@ -108,12 +114,13 @@ FW.voice = (function () {
         if (a.vegetarian && r.recipe.tags.indexOf("vegetarian") === -1) return false;
         if (a.ready_only && r.missingRequired > 0) return false;
         if (a.using && !a.using.every(function (n) { return r.have.some(function (h) { return h.name === n || L.normalize(h.item.name) === n; }); })) return false;
+        if (a.without && a.without.some(function (n) { return r.recipe.ingredients.some(function (i) { return i.n === n; }); })) return false;
         return true;
       }).slice(0, 5);
       return { diet: diets, recipes: list.map(function (r) {
-        return { name: r.recipe.name, minutes: r.recipe.minutes, match_percent: Math.round(r.ratio * 100),
-          missing: r.missing.filter(function (m) { return !m.opt; }).map(function (m) { return m.name; }),
-          leave_out: r.skip, uses_soon_expiring: r.urgent };
+        return { name: I.recipe(r.recipe).name, minutes: r.recipe.minutes, match_percent: Math.round(r.ratio * 100),
+          missing: r.missing.filter(function (m) { return !m.opt; }).map(function (m) { return I.ingredient(m.name); }),
+          leave_out: r.skip.map(I.ingredient), uses_soon_expiring: r.urgent };
       }) };
     },
     get_recipe: function (a) {
@@ -123,13 +130,14 @@ FW.voice = (function () {
       var diets = {};
       FW.DIETS.forEach(function (d) {
         var skip = L.dietFit(r, d.id);
-        diets[d.id] = !skip ? "no" : skip.length ? "yes, without " + skip.join(", ") : "yes";
+        diets[d.id] = !skip ? "no" : skip.length ? "yes, without " + skip.map(I.ingredient).join(", ") : "yes";
       });
-      return { name: r.name, minutes: r.minutes, diets: diets, user_diet: FW.app.getDiet(),
-        have: scored ? scored.have.map(function (h) { return h.name; }) : [],
-        missing: scored ? scored.missing.map(function (m) { return m.name + (m.opt ? " (optional)" : ""); })
-                        : r.ingredients.map(function (i) { return i.n; }),
-        steps: r.steps };
+      var text = I.recipe(r);
+      return { name: text.name, minutes: r.minutes, diets: diets, user_diet: FW.app.getDiet(),
+        have: scored ? scored.have.map(function (h) { return I.ingredient(h.name); }) : [],
+        missing: scored ? scored.missing.map(function (m) { return m.opt ? t("say.optional", { name: I.ingredient(m.name) }) : I.ingredient(m.name); })
+                        : r.ingredients.map(function (i) { return I.ingredient(i.n); }),
+        steps: text.steps };
     },
     add_item: function (a) {
       var it = FW.app.addItem({ name: a.name, qty: a.quantity, unit: a.unit, expiresInDays: a.expires_in_days, place: a.storage_place });
@@ -153,21 +161,21 @@ FW.voice = (function () {
   function emit(e) { listeners.forEach(function (fn) { fn(e); }); }
 
   function errorText(err) {
-    if (err && err.name === "NotAllowedError") return "Microphone permission was blocked. Allow it in the browser and try again.";
-    if (err && err.name === "NotFoundError") return "No microphone was found.";
-    return (err && err.message) || "Something went wrong.";
+    if (err && err.name === "NotAllowedError") return t("voice.blocked");
+    if (err && err.name === "NotFoundError") return t("voice.noMic");
+    return (err && err.message) || t("voice.wrong");
   }
 
   function start() {
     if (mode === "browser") { listen(); return Promise.resolve(); }
     if (pc) return Promise.resolve();
     handledCalls = {};
-    setState("connecting", "Connecting…");
+    setState("connecting", t("voice.connecting"));
 
     return fetch("/token", { method: "POST" })
       .then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (j) {
-          if (!res.ok || !j.value) throw new Error(j.error || "Couldn't get a voice session from the server.");
+          if (!res.ok || !j.value) throw new Error(t([401, 429, 503].indexOf(res.status) !== -1 ? "voice.server" + res.status : "voice.server"));
           return j.value;
         });
       })
@@ -181,7 +189,7 @@ FW.voice = (function () {
           pc.addTrack(stream.getTracks()[0]);
           pc.onconnectionstatechange = function () {
             if (pc && (pc.connectionState === "failed" || pc.connectionState === "disconnected")) {
-              stop(); setState("error", "The connection dropped. Tap start to try again.");
+              stop(); setState("error", t("voice.dropped"));
             }
           };
           dc = pc.createDataChannel("oai-events");
@@ -196,7 +204,7 @@ FW.voice = (function () {
             });
           });
         }).then(function (res) {
-          if (!res.ok) throw new Error("OpenAI refused the voice connection (" + res.status + ").");
+          if (!res.ok) throw new Error(t("voice.refused", { code: res.status }));
           return res.text();
         }).then(function (sdp) {
           return pc.setRemoteDescription({ type: "answer", sdp: sdp });
@@ -212,43 +220,43 @@ FW.voice = (function () {
     var items = FW.app.getItems();
     send({ type: "session.update", session: {
       type: "realtime",
-      instructions: INSTRUCTIONS + " Today is " + new Date().toDateString() + ". The fridge has " + items.length + " products.",
-      tools: TOOLS,
+      instructions: instructions() + " Today is " + new Date().toDateString() + ". The fridge has " + items.length + " products.",
+      tools: toolList(),
       tool_choice: "auto",
-      audio: { input: { transcription: { model: "gpt-4o-transcribe" } } }
+      audio: { input: { transcription: { model: "gpt-4o-transcribe", language: I.lang() } } }
     } });
     send({ type: "response.create", response: {
       instructions: "Greet the user in one short sentence. If something in the fridge expires within 3 days (check with get_fridge), mention it and offer a recipe idea."
     } });
-    setState("listening", "Listening… ask me anything");
+    setState("listening", t("voice.listeningAsk"));
   }
 
   function onEvent(e) {
     switch (e.type) {
       case "input_audio_buffer.speech_started":
-        setState("listening", "Listening…");
+        setState("listening", t("voice.listening"));
         break;
       case "input_audio_buffer.speech_stopped":
-        setState("thinking", "Thinking…");
+        setState("thinking", t("voice.thinking"));
         break;
       case "conversation.item.input_audio_transcription.completed":
         if (e.transcript && e.transcript.trim()) emit({ kind: "user", text: e.transcript.trim() });
         break;
       case "response.output_audio_transcript.delta":
         emit({ kind: "assistant-delta", id: e.response_id || e.item_id, text: e.delta });
-        if (state !== "speaking") setState("speaking", "Speaking…");
+        if (state !== "speaking") setState("speaking", t("voice.speaking"));
         break;
       case "response.output_audio_transcript.done":
         emit({ kind: "assistant-done", id: e.response_id || e.item_id, text: e.transcript });
         break;
       case "output_audio_buffer.stopped":
-        setState("listening", "Listening…");
+        setState("listening", t("voice.listening"));
         break;
       case "response.done":
         handleToolCalls(e.response);
         break;
       case "error":
-        emit({ kind: "error", text: (e.error && e.error.message) || "Voice error" });
+        emit({ kind: "error", text: (e.error && e.error.message) || t("voice.wrong") });
         break;
     }
   }
@@ -258,7 +266,7 @@ FW.voice = (function () {
       return o.type === "function_call" && !handledCalls[o.call_id];
     });
     if (!calls.length) {
-      if (state === "thinking") setState("listening", "Listening…");
+      if (state === "thinking") setState("listening", t("voice.listening"));
       return;
     }
     calls.forEach(function (c) {
@@ -276,19 +284,15 @@ FW.voice = (function () {
 
   /* ---------- browser mode: speech to text ---------- */
   var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var IDLE_TEXT = "Tap the microphone and say what you need";
-  var NO_SPEECH_TEXT = "Your browser doesn't support voice input. You can type as usual.";
   var SPEECH_ERRORS = {
-    "not-allowed": "Microphone permission was blocked. Allow it in the browser and try again.",
-    "service-not-allowed": "This browser doesn't allow voice input here. You can type as usual.",
-    "audio-capture": "No microphone was found.",
-    "network": "Voice input couldn't connect. Check your internet, or type as usual."
+    "not-allowed": "voice.blocked", "service-not-allowed": "voice.notAllowed",
+    "audio-capture": "voice.noMic", "network": "voice.network"
   };
 
   function listen() {
     if (rec || !Recognition) return;
     var r = new Recognition(), done = false;   // done: this recording already gave a text or an error
-    r.lang = "en-US";
+    r.lang = I.speech();
     r.continuous = false;
     r.interimResults = false;
     r.onresult = function (e) {
@@ -303,17 +307,17 @@ FW.voice = (function () {
       if (rec !== r || done || e.error === "no-speech") return;   // no-speech: onend says so
       done = true;
       rec = null;
-      setState("error", SPEECH_ERRORS[e.error] || "Voice input didn't work. Try again, or type as usual.");
+      setState("error", t(SPEECH_ERRORS[e.error] || "voice.failed"));
     };
     r.onend = function () {
       if (rec !== r) return;
       rec = null;
-      setState("idle", "I didn't hear anything. Tap the microphone to try again.");
+      setState("idle", t("voice.silence"));
     };
     rec = r;
     try { r.start(); }
-    catch (e) { rec = null; setState("error", "Voice input didn't work. Try again, or type as usual."); return; }
-    setState("listening", "Listening…");
+    catch (e) { rec = null; setState("error", t("voice.failed")); return; }
+    setState("listening", t("voice.listening"));
   }
 
   function stopListening() {
@@ -324,92 +328,35 @@ FW.voice = (function () {
 
   // The main button while active: in browser mode, use what was said so far.
   function finish() {
-    if (mode === "browser" && rec) { setState("thinking", "Thinking…"); try { rec.stop(); } catch (e) {} }
+    if (mode === "browser" && rec) { setState("thinking", t("voice.thinking")); try { rec.stop(); } catch (e) {} }
     else stop();
   }
 
   function answer(text) {
     emit({ kind: "user", text: text });
     var reply;
-    try { reply = runText(text); } catch (e) { reply = "Something went wrong. You can type as usual."; }
+    try { reply = runText(text); } catch (e) { reply = t("voice.wrongType"); }
     emit({ kind: "assistant-done", text: reply });
-    setState("idle", Recognition ? IDLE_TEXT : NO_SPEECH_TEXT);
+    setState("idle", t(Recognition ? "voice.idle" : "voice.unsupported"));
   }
 
   /* ---------- browser mode: text to action ---------- */
-  var NUMBERS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
-    eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, half: 0.5 };
-  var LEAD = /^(?:(?:hey|hi|ok|okay|please|also|so|can you|could you|i've|i have|i'm|i am|we've|we have|we're|we are|i|we|just|now|already|fridgewise) )+/;
-  // What a part of a sentence asks for, by how it starts. The first match wins.
-  var VERBS = [
-    ["shop", /^(?:(?:remind me|need|want|have) to (?:buy|get)|buy|need(?! (?:to|help|something)\b| .*\b(?:recipes?|ideas?)\b)) /],
-    ["add", /^(?:bought|got|purchased|picked up|add|added|put) /],
-    ["gone", /^(?:finished|used up|ate up|ran out of|out of) /],
-    ["wasted", /^(?:threw away|threw out|threw|throw away|throw out) /],
-    ["removed", /^(?:removed?|deleted?) /],   // not counted in the monthly summary
-    ["use", /^(?:used|ate|drank|cooked with) /]
-  ];
-  var HELP = "Try “I bought milk and 6 eggs”, “I finished the tomatoes”, “Search for cheese” or “What can I cook?”";
-
-  var LABELS = "Always check the label: packaged food can contain gluten.";
-
-  function verbOf(part) {
-    var p = part.replace(LEAD, "");
-    for (var i = 0; i < VERBS.length; i++) {
-      var m = (p + " ").match(VERBS[i][1]);
-      if (m) return { what: VERBS[i][0], rest: p.slice(m[0].length).trim() };
-    }
-    return null;
-  }
-
-  function number(word) { return word in NUMBERS ? NUMBERS[word] : parseFloat(word); }
-  function list(names) { return names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1]; }
-
-  // "2 bottles of milk in the freezer that expire in 5 days" -> { name, n, unit, days, place, all }
-  function parseItem(s) {
-    var o = {}, m;
-    m = s.match(/\b(?:(?:that|which|it) )?(?:expir(?:es?|ing)|good for)(?: (?:in|on))? (?:(today)|(tomorrow)|(\S+) (day|week|month)s?)\b/);
-    if (m) {
-      var days = m[1] ? 0 : m[2] ? 1 : number(m[3]) * { day: 1, week: 7, month: 30 }[m[4]];
-      if (days >= 0) o.days = days;
-    }
-    s = s.replace(/\b(?:(?:that|which|it) )?(?:expir(?:es?|ing)|good for)\b.*$/, "");
-    if (/\bfreezer\b/.test(s)) o.place = "freezer"; else if (/\bfridge\b/.test(s)) o.place = "fridge";
-    s = s.replace(/\b(?:to|in|into|from|on|at) (?:(?:my|the|our) )?(?:fridge|freezer|(?:shopping |grocery )?list|store|shop|supermarket)\b/g, " ")
-      .replace(/\s+/g, " ").trim().replace(/(?: (?:please|today|yesterday|now|again|too|away|out))+$/, "");
-
-    if (/^(?:all|the last|the rest|the whole|last)\b/.test(s)) o.all = true;
-    s = s.replace(/^(?:(?:all|the|my|our|some|more|last|rest|whole|of) )+/, "").replace(/^a (?:bit|little|few)(?: of)? /, "");
-
-    m = s.match(/^(?:(half a dozen|a dozen|a couple)|(\d+(?:\.\d+)?)|(half)(?: an?)?|([a-z]+)) ?(.*)$/);
-    var rest = m && m[5];
-    if (m && rest && (m[1] || m[2] || m[3] || m[4] in NUMBERS)) {
-      o.n = m[1] ? { "half a dozen": 6, "a dozen": 12, "a couple": 2 }[m[1]] : m[2] ? parseFloat(m[2]) : m[3] ? 0.5 : NUMBERS[m[4]];
-      s = rest;
-      if (/^dozen /.test(s)) { o.n *= 12; s = s.slice(6); }
-      m = s.match(/^(?:(ml|millilit(?:er|re)s?)|(l|lit(?:er|re)s?)|(g|gr|grams?)|(kg|kilos?|kilograms?))\b(?: of)? ?/);
-      if (m) {
-        o.unit = m[1] || m[2] ? "ml" : "g";
-        o.n *= m[2] || m[4] ? 1000 : 1;
-        s = s.slice(m[0].length);
-      }
-      s = s.replace(/^(?:bottle|carton|pack|package|packet|bag|box|can|jar|loaf|loave|bunch|container|cup|slice|piece|head|tub)(?:e?s)? of /, "");
-    }
-    o.name = s.replace(/^(?:(?:of|the|my|our) )+/, "").trim();
-    return o;
+  // Understanding a sentence depends on the language: js/voice-en.js and js/voice-he.js. Doing it and answering is here.
+  function language(text) {
+    var own = FW.VOICE_LANGS[I.lang()];
+    // Hebrew chosen, but the sentence has no Hebrew letters: read it as English
+    return own && !(I.lang() === "he" && !/[א-ת]/.test(text)) ? own : FW.VOICE_LANGS.en;
   }
 
   // Adding, using and finishing products. One sentence can hold several: "I bought milk and finished the eggs".
   function change(parts) {
-    var what = null, added = [], before = [], ids = [], shop = [], less = [], gone = [], notes = [];
+    var added = [], before = [], ids = [], shop = [], less = [], gone = [], notes = [];
 
-    parts.forEach(function (part) {
-      var v = verbOf(part);
-      if (v) what = v.what;
-      var p = parseItem(v ? v.rest : part.replace(LEAD, ""));
+    parts.forEach(function (p) {
+      var what = p.what;
       if (!p.name) return;
       if (what === "shop" || what === "add") {
-        if (p.name.length > 60 || (!FW.app.findProduct(p.name) && p.name.split(" ").length > 4)) { notes.push("I didn't catch “" + p.name + "”."); return; }
+        if (p.name.length > 60 || (!FW.app.findProduct(p.name) && p.name.split(" ").length > 4)) { notes.push(t("say.notCaught", { name: p.name })); return; }
         if (what === "shop") { FW.shopping.add(p.name); shop.push(p.name); return; }
         // A plain count ("2 milk") means units, also for products usually measured in g or ml.
         var counted = p.unit || (p.n && p.n !== 1);
@@ -419,97 +366,103 @@ FW.voice = (function () {
         return;
       }
       var have = FW.app.findItem(p.name);
-      if (!have) { notes.push("There is no “" + p.name + "” in your fridge."); return; }
+      if (!have) { notes.push(t("say.notInFridge", { name: p.name })); return; }
       var amount;
       if (!p.all && p.n && (p.unit || "units") === have.unit) amount = p.n;
       else if (!p.all && (what === "use" || p.unit)) {
-        notes.push("How much " + have.name + " did you use? You have " + have.qty + " " + have.unit + ". You can also say “I finished the " + have.name.toLowerCase() + "”.");
+        notes.push(t("say.howMuch", { name: have.name, qty: FW.app.fmtQty(have), lower: have.name.toLowerCase() }));
         return;
       }
       var old = {}, k;
       for (k in have) old[k] = have[k];
       if (!before.some(function (b) { return b.id === old.id; })) before.push(old);
       var r = FW.app.useItem(have.name, amount, what === "wasted" || what === "removed" ? what : "used");
-      if (r.removed) gone.push(r.removed); else less.push(r.updated + ": " + r.left + " " + r.unit + " left");
+      if (r.removed) gone.push(r.removed); else less.push(t("say.left", { name: r.updated, qty: FW.app.fmtQty({ qty: r.left, unit: r.unit }) }));
     });
 
     var said = [];
-    if (added.length) said.push("Added " + list(added) + ".");
-    if (gone.length) said.push("Removed " + list(gone) + ".");
+    if (added.length) said.push(t("say.added", { items: I.list(added) }));
+    if (gone.length) said.push(t("say.removed", { items: I.list(gone) }));
     if (less.length) said.push(less.join(", ") + ".");
-    if (added.length || before.length) FW.app.undoable("Fridge updated", ids, before.filter(function (b) { return ids.indexOf(b.id) === -1; }));
-    if (shop.length) said.push("On your shopping list: " + list(shop) + ".");
-    return said.concat(notes).join(" ") || HELP;
+    if (added.length || before.length) FW.app.undoable(t("say.updated"), ids, before.filter(function (b) { return ids.indexOf(b.id) === -1; }));
+    if (shop.length) said.push(t("say.onList", { items: I.list(shop) }));
+    return said.concat(notes).join(" ") || t("say.help");
   }
 
-  function mentioned(t) {
-    return FW.PRODUCTS.map(function (p) { return p.name; }).concat(FW.app.getItems().map(function (it) { return it.name; }))
-      .filter(function (n) {
-        var w = n.toLowerCase().replace(/ \(.*/, "");
-        return (" " + t + " ").indexOf(" " + w + " ") !== -1 || (/s$/.test(w) && (" " + t + " ").indexOf(" " + w.replace(/(?:oe)?s$/, function (e) { return e === "s" ? "" : "o"; }) + " ") !== -1);
+  // The known products named in a text, as ingredient names. Longer names first, so "cream cheese" isn't also "cream".
+  function mentionedIn(speech) {
+    return function (text) {
+      var names = FW.PRODUCTS.map(function (p) { return p.name; })
+        .concat(FW.PRODUCTS.map(function (p) { return I.product(p.name); }), speech.names || [], FW.app.getItems().map(function (it) { return it.name; }));
+      return names.sort(function (a, b) { return b.length - a.length; }).filter(function (n) {
+        var found = speech.pattern(n).test(text);
+        if (found) text = text.replace(speech.pattern(n), "$1|");
+        return found;
       }).map(L.normalize).filter(function (n, i, all) { return all.indexOf(n) === i; });
+    };
   }
+
+  function sentences(list) { return list.filter(Boolean).join(" "); }
+  function names(items) { return I.list(items.map(function (i) { return i.name; })); }
 
   // Turns a sentence into an action in the app, and returns the answer to show.
   function runText(text) {
-    var t = String(text || "").toLowerCase().replace(/’/g, "'").replace(/[“”"!?]/g, "").replace(/(\d),(?=\d{3})/g, "$1")
-      .replace(/(\d)(ml|l|gr?|kg)\b/g, "$1 $2").replace(/\s+/g, " ").trim().replace(/[.,]+$/, "");
-    if (!t) return HELP;
-    var parts = t.split(/\s*(?:[.,;](?!\d)|\band\b|\bplus\b|\bthen\b|&)\s*/).filter(Boolean);
-    var verb = parts.length ? verbOf(parts[0]) : null, m;
+    var speech = language(text), a = speech.understand(text, mentionedIn(speech));
 
-    if (/\b(?:shopping|grocery) list\b/.test(t)) {
-      if (!verb || (verb.what !== "shop" && verb.what !== "add")) {
-        FW.app.openScreen("shop");
-        return "Here is your shopping list.";
-      }
-      parts[0] = "buy " + verb.rest;
-      verb = verbOf(parts[0]);
-    }
-    if (/\b(?:not|never|\w+n't)\b/.test(t) && (verb || /\b(?:buy|bought|get|add|finish|use|eat|drink|throw|remove|delete)\b/.test(t))) return "I didn't change anything. " + HELP;
-    if (verb) return change(parts);
+    if (a.do === "help") return t("say.help");
+    if (a.do === "none") return sentences([t("say.noChange"), t("say.help")]);
+    if (a.do === "change") return change(a.parts);
+    if (a.do === "list") { FW.app.openScreen("shop"); return t("say.list"); }
 
-    if (/\b(?:expir\w*|go(?:ing)? (?:bad|off)|use (?:up )?(?:first|soon))\b/.test(t)) {
+    if (a.do === "expiring") {
       var all = fridgeSummary();
       var soon = all.filter(function (i) { return i.status === "use soon"; }), old = all.filter(function (i) { return i.status === "expired"; });
-      return (soon.length ? "Use soon: " + list(soon.map(function (i) { return i.name + " (" + i.expiry.toLowerCase() + ")"; })) + "." : "Nothing expires in the next " + L.SOON_DAYS + " days.") +
-        (old.length ? " Already expired, safer to throw away: " + list(old.map(function (i) { return i.name; })) + "." : "");
+      return sentences([
+        soon.length ? t("say.soon", { items: I.list(soon.map(function (i) { return i.name + " (" + i.expiry.toLowerCase() + ")"; })) }) : t("say.noSoon", { n: L.SOON_DAYS }),
+        old.length && t("say.expired", { items: names(old) })
+      ]);
     }
 
-    m = t.match(/\b(?:recipe for|how (?:do i|do we|can i|can we|to) (?:make|cook)) (?:an? |the )?(.+)/);
-    if (m) {
-      var r = tools.get_recipe({ name: m[1] });
-      if (r.error) return "I don't have a recipe for “" + m[1] + "”.";
-      var diet = r.user_diet.map(function (d) {
-        var fit = r.diets[d];
-        return fit === "no" ? "Careful: this recipe isn't " + d + ". " : fit === "yes" ? "" : "To keep it " + d + ", leave out " + fit.replace("yes, without ", "") + ". ";
-      }).join("");
-      return r.name + ", " + r.minutes + " minutes. " + diet + (r.user_diet.indexOf("gluten-free") !== -1 ? LABELS + " " : "") + (r.missing.length ? "Missing: " + r.missing.join(", ") + ". " : "You have everything. ") +
-        r.steps.map(function (s, i) { return (i + 1) + ". " + s; }).join(" ");
+    if (a.do === "recipe") {
+      var recipe = findRecipe(a.name);
+      if (!recipe) return t("say.noRecipe", { name: a.name });
+      var r = tools.get_recipe({ name: a.name }), diets = FW.app.getDiet();
+      return sentences([t("say.recipe", { name: r.name, n: r.minutes })].concat(
+        diets.map(function (d) {
+          var skip = L.dietFit(recipe, d), diet = t("diet." + d).toLowerCase();
+          return !skip ? t("say.notDiet", { diet: diet }) : skip.length ? t("say.keepDiet", { diet: diet, items: I.commas(skip.map(I.ingredient)) }) : "";
+        }),
+        diets.indexOf("gluten-free") !== -1 ? t("diet.hint") : "",
+        r.missing.length ? t("say.missing", { items: I.commas(r.missing) }) : t("say.haveAll"),
+        r.steps.map(function (s, i) { return (i + 1) + ". " + s; })
+      ));
     }
 
-    if (/\b(?:cook|make|eat|recipes?|breakfast|lunch|dinner|meals?|hungry|vegetarian|veggie|vegan|gluten)\b/.test(t)) {
-      m = t.match(/(\S+) min/);
-      var res = tools.suggest_recipes({ vegan: /\bvegan\b/.test(t), gluten_free: /\bgluten\b/.test(t), max_minutes: m ? number(m[1]) || 0 : 0, vegetarian: /\b(?:vegetarian|veggie)\b/.test(t), ready_only: /\bready\b|\bmissing\b/.test(t), using: mentioned(t) });
-      var found = res.recipes.slice(0, 3);
-      if (!found.length) return "I didn't find a recipe like that for what's in your fridge.";
-      return "You could make " + list(found.map(function (f) { return f.name + " (" + f.minutes + " min" + (f.missing.length ? ", missing " + f.missing.join(", ") : "") + (f.leave_out.length ? ", leave out " + f.leave_out.join(", ") : "") + ")"; })) + "." +
-        (res.diet.indexOf("gluten-free") !== -1 ? " " + LABELS : "") + " The steps are on the Cook screen.";
+    if (a.do === "suggest") {
+      var res = tools.suggest_recipes(a), found = res.recipes.slice(0, 3);
+      if (!found.length) return t("say.noMatch");
+      return sentences([
+        t("say.couldMake", { items: I.list(found.map(function (f) {
+          return f.name + " (" + [t("recipe.minutes", { n: f.minutes }), f.missing.length && t("say.missingShort", { items: f.missing.join(", ") }),
+            f.leave_out.length && t("say.leaveOut", { items: f.leave_out.join(", ") })].filter(Boolean).join(", ") + ")";
+        })) }),
+        res.diet.indexOf("gluten-free") !== -1 && t("diet.hint"),
+        t("say.steps")
+      ]);
     }
 
-    if (/\bbuy\b/.test(t)) { FW.app.openScreen("shop"); return "Here is your shopping list."; }
-    if (/^(?:what|show|list)\b.*\b(?:fridge|freezer|have)\b/.test(t)) {
-      var items = fridgeSummary();
-      return items.length ? "You have " + list(items.map(function (i) { return i.name; }).filter(function (n, i, all) { return all.indexOf(n) === i; })) + "." : "Your fridge is empty.";
+    if (a.do === "fridge") {
+      var items = fridgeSummary().filter(function (i, n, all) { return all.map(function (x) { return x.name; }).indexOf(i.name) === n; });
+      return items.length ? t("say.have", { items: names(items) }) : t("say.empty");
     }
 
-    m = t.replace(LEAD, "").match(/^(?:search(?: for)?|find|look for|show(?: me)?|where(?:'s| is| are)|do (?:i|we) have(?: any)?|(?:is|are) there(?: any)?|how (?:much|many)) (.+)/);
-    var term = m ? parseItem(m[1].replace(/ (?:(?:do|have) (?:i|we)(?: have| got)?|(?:is|are) (?:there|left)|left)\b.*$/, "")).name : mentioned(t).length ? parseItem(t.replace(LEAD, "")).name : "";
-    if (!term) return "I heard “" + text + "”, but I don't know what to do with it. " + HELP;
-    var hit = FW.app.findItem(term);
-    if (hit && hit.name.toLowerCase().indexOf(term) === -1) term = hit.name;   // "egg" said, "Eggs" saved, and aliases
-    FW.app.search(term);
-    return "Searching your fridge for “" + term + "”.";
+    if (a.do === "search") {
+      var term = a.name, hit = FW.app.findItem(term);
+      if (hit && hit.name.toLowerCase().indexOf(term) === -1) term = hit.name;   // "egg" said, "Eggs" saved, and aliases
+      FW.app.search(term);
+      return t("say.searching", { name: term });
+    }
+    return sentences([t("say.unknown", { text: text }), t("say.help")]);
   }
 
   // Typed question (used by the example chips): same conversation, no microphone needed to speak it.
@@ -519,18 +472,18 @@ FW.voice = (function () {
     emit({ kind: "user", text: text });
     send({ type: "conversation.item.create", item: { type: "message", role: "user", content: [{ type: "input_text", text: text }] } });
     send({ type: "response.create" });
-    setState("thinking", "Thinking…");
+    setState("thinking", t("voice.thinking"));
     return true;
   }
 
   function stop() {
-    if (mode === "browser") { stopListening(); if (state !== "error") setState("idle", IDLE_TEXT); return; }
+    if (mode === "browser") { stopListening(); if (state !== "error") setState("idle", t("voice.idle")); return; }
     try { if (dc) dc.close(); } catch (e) {}
     try { if (pc) pc.close(); } catch (e) {}
     if (mic) mic.getTracks().forEach(function (t) { t.stop(); });
     if (audioEl) audioEl.srcObject = null;
     pc = dc = mic = audioEl = null;
-    if (state !== "error") setState("idle", "Tap start and talk to me");
+    if (state !== "error") setState("idle", t("voice.ready"));
   }
 
   // Picks the mode. Without an OpenAI key, a server or WebRTC, the browser's speech recognition is used.
@@ -542,9 +495,9 @@ FW.voice = (function () {
     return realtime.then(function (yes) {
       mode = yes ? "realtime" : "browser";
       state = "idle";
-      if (yes) return { ok: true, mode: mode, text: "Tap start and talk to me" };
-      return Recognition ? { ok: true, mode: mode, text: IDLE_TEXT }
-                         : { ok: false, mode: mode, text: NO_SPEECH_TEXT };
+      if (yes) return { ok: true, mode: mode, text: t("voice.ready") };
+      return Recognition ? { ok: true, mode: mode, text: t("voice.idle") }
+                         : { ok: false, mode: mode, text: t("voice.unsupported") };
     });
   }
 
