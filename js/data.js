@@ -53,6 +53,13 @@ FW.PRODUCTS = [
   { name: "Frozen vegetables", category: "Frozen", shelf: 180, unit: "g" }
 ];
 
+// Where a product is kept. The first place is the default (see placeOf() in logic.js).
+// index.html has a filter button and a form button for each place.
+FW.PLACES = [
+  { id: "fridge", label: "Fridge", emoji: "🧊" },
+  { id: "freezer", label: "Freezer", emoji: "❄️" }
+];
+
 // Emoji icons (UI only). Products by lowercase name, with a category fallback.
 FW.CATEGORY_EMOJI = {
   "Dairy": "🥛", "Vegetables": "🥬", "Fruit": "🍎", "Meat & Fish": "🍗", "Eggs": "🥚",
