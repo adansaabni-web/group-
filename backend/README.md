@@ -132,6 +132,7 @@ In the `Fridgewise new` project, the `frontend` service serves the app and passe
 
 - Tables are created on start, in their own schema: `fridgewise_app`.
 - Each user has one row in `fridgewise_app.users`: `data` holds the fridge and shopping list, `version` goes up by 1 on every save, and `updated_at` is the time of the last save (empty for older accounts until they save again).
+- The view `public.users` shows the registered users in the Neon console: username, when they joined, last save, and how many products and shopping items they have. It is created on start, is read-only, and holds no data of its own. The usernames belong to real people, so don't share screenshots of it. The app doesn't collect phone numbers.
 - `public.fridges`, if it exists, belongs to an earlier test backend. This server never uses it.
 - Passwords and recovery codes are stored only as scrypt hashes. The session is a cookie that page scripts can't read.
 - 10 wrong passwords for a username block it for 10 minutes.
