@@ -127,6 +127,7 @@ FW.LANGS.en = {
     "tag.meat": "Meat",
     "tag.fish": "Fish",
     "filter.label": "Filters",
+    "filter.favorite": "❤️ Favorites",
     "filter.ready": "✅ Ready now",
     "filter.quick": "⏱ Under 20 min",
     "filter.vegetarian": "🌱 Vegetarian",
@@ -146,6 +147,15 @@ FW.LANGS.en = {
     "recipe.staples": "Pantry basics",
     "recipe.cooked": "✅ Cooked today",
     "recipe.cook": "🍳 I cooked this!",
+    "fav.save": "Save",
+    "fav.saved": "Saved",
+    "fav.saveLabel": "Save {name} to favorites",
+    "fav.savedLabel": "Saved. Remove {name} from favorites",
+    "fav.added": "❤️ {name} saved to favorites",
+    "fav.removed": "{name} removed from favorites",
+    "fav.empty": "No favorites yet",
+    "fav.emptyText": "Tap 🤍 Save on a recipe you love, and it will always be here.",
+    "fav.hidden": { one: "{n} favorite is hidden because it doesn't fit your diet preferences.", other: "{n} favorites are hidden because they don't fit your diet preferences." },
     "recipe.how": "How to make it",
 
     /* ---------- Daily Boost and cooked dishes ---------- */
