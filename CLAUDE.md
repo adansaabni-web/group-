@@ -27,11 +27,12 @@ Guidance for Claude Code when working in this repository.
 | `js/logic.js` | Functions with no DOM access: `daysLeft`, `status`, `daysLabel`, `normalize`, `scoreRecipes`, `findProduct` |
 | `js/app.js` | Rendering and event wiring (one IIFE, delegated click handler using `data-*` attributes) |
 | `js/shopping.js` | Shopping list screen. Saved separately under `fridgewise.shopping.v1`; uses `FW.app.ui` |
+| `js/chat.js` | Written AI assistant ("Ask the AI assistant"). Uses `POST /api/chat` when the server has an OpenAI key, otherwise `FW.voice.runText()` |
 | `js/account.js` | Sign-in screen and syncing with `backend/`. Does nothing on `file://` or when `/health` has no `accounts: true` |
 | `backend/` | Node server on Railway (the one part with a dependency, `pg`): `/api` accounts and data, `/health`, `/token` |
 | `js/a11y.js` | Settings sheet: accessibility options (larger text, high contrast, stop animations, underline links), also loaded by `accessibility.html` |
 
-Script load order matters: `data.js` → `lang-en.js` → `lang-he.js` → `i18n.js` → `storage.js` → `logic.js` → `voice-en.js` → `voice-he.js` → `voice.js` → `a11y.js` → `app.js` → `shopping.js` → `account.js`. Everything hangs off the global `window.FW`.
+Script load order matters: `data.js` → `lang-en.js` → `lang-he.js` → `i18n.js` → `storage.js` → `logic.js` → `voice-en.js` → `voice-he.js` → `voice.js` → `a11y.js` → `app.js` → `shopping.js` → `chat.js` → `account.js`. Everything hangs off the global `window.FW`.
 
 ## Languages
 - **No text in code.** Every text the user sees is a key in `js/lang-en.js` **and** `js/lang-he.js`. In HTML use `data-i18n="key"` (whole text of the element) or `data-i18n-attr="aria-label:key; placeholder:key"`, and keep the English text in `index.html` the same as in `lang-en.js`. In code use `FW.i18n.t(key, params)` for `textContent` and toasts, and `FW.i18n.html(key, params)` for `innerHTML` (it escapes the params). A text with a number is `{ one, two, other }`, chosen by `n`.
@@ -51,6 +52,7 @@ Script load order matters: `data.js` → `lang-en.js` → `lang-he.js` → `i18n
 - **Recipe score** = % of required ingredients you have, plus 5 for each optional ingredient you have, plus an urgency bonus (+40 for an item expiring today, +30 for one expiring in 1–3 days).
 - Pantry basics (`FW.STAPLES`) are assumed to be at home and are never shown as missing.
 - Ingredient names are matched after `normalize()` using `FW.ALIASES`. Generic "cheese" can be satisfied by several kinds of cheese (`GENERIC` in `logic.js`).
+- **Written AI assistant:** `js/chat.js` runs the tools in the browser; `backend/chat.mjs` holds the instructions, the tool list and the limits. A tool added to `js/voice.js` must be added to both lists. Conversations are kept in memory only and cleared when the sign-in screen appears. Each message gets one Undo.
 - **Favorite recipes:** "Save" on a recipe card adds `{ id }` to `state.favorites` (merged by `id` between devices, doesn't change `lastUpdated`). The Favorites filter shows all of them, also when nothing in the fridge fits, but still follows the diet preferences and says how many are hidden.
 - **Daily Boost:** kind, motivating words on the Cook screen, a new one every day (it replaced the lucky spin). They are not tasks: nothing to complete, count or save. `FW.logic.boosts()` mixes `FW.BOOSTS` with `FW.FOOD_BOOSTS` (about a product that expires soon). Never comment on weight, body or how much someone eats. The Hebrew words are `boosts` and `foodBoosts` in `js/lang-he.js`, in the same order. "I cooked this!" on a recipe card is separate: it is logged in `state.cooking.log` (once per recipe per day) for the monthly statistics. Old accounts still have spin fields in `state.cooking`; leave them.
 - **Retention ideas (§7.3):** autocomplete with default expiry dates, a recipe hint after 2–3 items, one-tap −1, ✓ that asks before removing (`askDelete()`, also used by Delete in the edit sheet), Undo for both removals, and a gentle reminder after 3 days without updates. Keep these when changing the UI.

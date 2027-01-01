@@ -858,10 +858,12 @@
     return null;
   }
 
-  function closeVoiceSheet() { if ($("#voice-dialog").open) $("#voice-dialog").close(); }
+  function closeAssistants() {
+    [$("#voice-dialog"), $("#chat-dialog")].forEach(function (d) { if (d.open) d.close(); });
+  }
 
   FW.app = {
-    ui: { esc: esc, emojiFor: emojiFor, toast: toast }, // shared with js/shopping.js
+    ui: { esc: esc, emojiFor: emojiFor, toast: toast, openSheet: openSheet, bindSheetClose: bindSheetClose }, // shared with js/shopping.js and js/chat.js
     getItems: function () { return state.items.slice(); },
     getDiet: function () { return state.diet.slice(); },
     addItem: function (o) {
@@ -905,18 +907,18 @@
           if (i === -1) state.items.push(old); else state.items[i].qty = old.qty;
         });
         persist();
-        if (focusLost()) ($("#voice-dialog").open ? $("#voice-toggle") : $("#screen-heading")).focus();
+        if (focusLost()) ($("#voice-dialog").open ? $("#voice-toggle") : $("#chat-dialog").open ? $("#chat-input") : $("#screen-heading")).focus();
       });
     },
     search: function (text) {
-      closeVoiceSheet();
+      closeAssistants();
       listFilter = null; placeFilter = null;
       $("#search").value = text;
       render();
       showScreen("fridge", { focus: true });
       toast(t("toast.search", { text: text }));
     },
-    openScreen: function (name) { closeVoiceSheet(); showScreen(name, { focus: true }); },
+    openScreen: function (name) { closeAssistants(); showScreen(name, { focus: true }); },
     showScreen: showScreen,
     reload: function () { state = loadState(); render(); }   // after js/account.js changed the saved data
   };

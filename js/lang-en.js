@@ -293,6 +293,27 @@ FW.LANGS.en = {
     "account.unsaved": "Your last changes aren't saved yet. Check your connection and try again.",
     "account.failed": "We couldn't sign you out. Check your connection and try again.",
 
+    /* ---------- Written AI assistant ---------- */
+    "chat.open": "Ask the AI assistant",
+    "chat.openText": "Write what you need",
+    "chat.title": "AI assistant",
+    "chat.log": "Conversation",
+    "chat.try": "For example",
+    "chat.example1": "What can I cook in 20 minutes?",
+    "chat.example2": "What expires soon?",
+    "chat.example3": "I bought milk and 6 eggs",
+    "chat.label": "What do you need?",
+    "chat.send": "Send",
+    "chat.you": "You:",
+    "chat.assistant": "Assistant:",
+    "chat.thinking": "Thinking…",
+    "chat.noteAI": "AI can make mistakes. Your messages and your fridge list are sent to OpenAI to answer you.",
+    "chat.noteBasic": "Basic mode: short sentences about your fridge, recipes and shopping list work best.",
+    "chat.signIn": "Please sign in again to use the assistant.",
+    "chat.limit": "The assistant has answered a lot today. Please try again later.",
+    "chat.failed": "I couldn't answer just now. Please try again.",
+    "chat.tool.add_to_shopping_list": "Shopping list: {name}",
+
     /* ---------- Voice assistant: the sheet ---------- */
     "voice.title": "Voice assistant",
     "voice.start": "Start talking",
@@ -365,7 +386,7 @@ FW.LANGS.en = {
     "say.steps": "The steps are on the Cook screen.",
     "say.have": "You have {items}.",
     "say.empty": "Your fridge is empty.",
-    "say.unknown": "I heard “{text}”, but I don't know what to do with it.",
+    "say.unknown": "I didn't understand “{text}”.",
     "say.searching": "Searching your fridge for “{name}”.",
 
     /* ---------- Accessibility statement (accessibility.html) ---------- */

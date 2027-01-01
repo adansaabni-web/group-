@@ -27,6 +27,7 @@ FridgeWise is a simple web app that helps you manage the food in your fridge, ke
 | 🛒 | **Shopping list** | Write down what you need and tick each product when you've bought it. Bought products get a ✓ **Bought** label and move to the bottom. |
 | 👤 | **Accounts** | On the online version you sign in with a username and password, and your fridge and shopping list open on any device. |
 | 👋 | **Gentle reminder** | A friendly nudge appears if you haven't updated your fridge for 3+ days. |
+| ✨ | **AI assistant** | Write what you need: *"What can I cook in 20 minutes?"*, *"I bought milk and 6 eggs"*. It answers, and updates your fridge and shopping list. Without an OpenAI key on the server it works in a basic mode that understands short sentences. |
 | ❤️ | **Favorite recipes** | Tap **Save** on a recipe you love. The **Favorites** filter shows your saved recipes at any time, even when your fridge is empty. |
 | 💙 | **Daily Boost** | Kind words for the day that make you feel like cooking, sometimes about the food in your own fridge. Tap **One more** for another. |
 | 🌗 | **Light & dark mode** | Follows your device setting. Mobile-first design. |
@@ -107,6 +108,7 @@ score = % of required ingredients you have
 │   ├── lang-en.js    English texts
 │   ├── lang-he.js    Hebrew texts, product names and recipes
 │   ├── i18n.js       Language choice and translation
+│   ├── chat.js       Written AI assistant
 │   ├── voice*.js     Voice assistant, and understanding each language
 │   ├── storage.js    Save/load with localStorage
 │   ├── logic.js      Expiry status, ingredient matching, recipe scoring

@@ -10,6 +10,7 @@ A small Node server for the online version of FridgeWise. It keeps the user acco
 | `POST /api/logout-all` | Sign out on all devices, including this one |
 | `POST /api/reset` | New password, using the recovery code shown when the account was created |
 | `GET` / `POST /api/state` | Read and save the signed-in user's fridge and shopping list |
+| `POST /api/chat` | The next step of the written AI assistant (`chat.mjs`), for signed-in users. Conversations aren't saved here, and are sent to OpenAI with `store: false`. |
 | `POST /token` | Creates a 10-minute OpenAI key for the browser. The real key stays on the server. |
 
 ## Settings (environment variables)
@@ -17,9 +18,11 @@ A small Node server for the online version of FridgeWise. It keeps the user acco
 | Name | Needed | Meaning |
 |---|---|---|
 | `DATABASE_URL` | For accounts | Postgres address (Neon). Use a different database branch for dev and production. **Never commit it.** |
-| `OPENAI_API_KEY` | For voice | Set it in Railway, on the `backend` service. **Never commit it.** |
+| `OPENAI_API_KEY` | For the AI voice and the AI chat | Set it in Railway, on the `backend` service. **Never commit it.** |
 | `PORT` | No | Default 8080 |
 | `VOICE_DAILY_LIMIT` | No | Most voice sessions a day for everyone together. Default 100. |
+| `CHAT_MODEL` | No | Model of the written assistant. Default `gpt-6-luna`. |
+| `CHAT_DAILY_LIMIT` | No | Most chat requests a day for everyone together. Default 1000. One message takes 1-4 requests, and each user can make 100 an hour. |
 | `VOICE_MODEL`, `VOICE_NAME` | No | Same defaults as `server/serve.ps1` |
 
 Each visitor can start 10 voice sessions an hour. The counters are kept in memory, so they start again when the server restarts.
@@ -43,6 +46,7 @@ npm test
 ```
 
 - **Health check** (`health.test.mjs`): uses a fake database, and starts the server without `DATABASE_URL`.
+- **AI chat** (`chat.test.mjs`): uses a fake OpenAI, so it needs no key and costs nothing.
 - **Accounts** (`accounts.test.mjs`): needs a real, temporary Postgres. Set `DATABASE_URL` to it, e.g. `postgres://postgres@127.0.0.1:5432/fridgewise_test`. Without `DATABASE_URL` these tests are skipped.
 
 The accounts tests stop with an error before connecting if the address isn't `localhost` or `127.0.0.1`, so they never touch the dev or production database.
