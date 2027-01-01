@@ -31,7 +31,7 @@ export async function setup() {
 export class Fail extends Error { constructor(status, code, wait) { super(code); Object.assign(this, { status, code, wait }); } }
 const sha = s => createHash('sha256').update(s).digest('hex');
 const scryptP = promisify(scrypt), cost = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
-async function hash(secret) { const salt = randomBytes(16); return salt.toString('hex') + ':' + (await scryptP(secret, salt, 32, cost)).toString('hex'); }
+export async function hash(secret) { const salt = randomBytes(16); return salt.toString('hex') + ':' + (await scryptP(secret, salt, 32, cost)).toString('hex'); }
 async function check(secret, stored) {
   const [salt, want] = stored.split(':');
   return timingSafeEqual(await scryptP(secret, Buffer.from(salt, 'hex'), 32, cost), Buffer.from(want, 'hex'));

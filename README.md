@@ -50,6 +50,8 @@ Run this way, there is no sign-in: your data is saved in the browser on your own
 
 The **online version** on Railway asks you to sign in and saves each user's fridge and shopping list in a database. Passwords are stored only as hashes. See [backend/README.md](backend/README.md).
 
+For a presentation or for testing there are **50 made-up demo users**, in a database on your own computer only. See [Demo data](backend/README.md#demo-data).
+
 ### Try the demo
 On the empty screen, click **Try a sample fridge**. This loads the scenario from our spec: Daniel the student has milk, eggs, cucumbers, yellow cheese, tomatoes that expire in 2 days and cottage cheese that expires **today**.
 
@@ -116,6 +118,7 @@ score = % of required ingredients you have
 │   ├── shopping.js   Shopping list screen
 │   └── account.js    Sign in, and saving to the account (online version)
 ├── backend/          Server for the online version: accounts, saved data, voice key
+│   └── demo/         50 made-up users for presentations and testing, local only
 ├── CLAUDE.md         Guidance for AI-assisted development
 └── README.md
 ```
