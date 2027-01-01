@@ -55,17 +55,6 @@ describe('accounts', { skip: url ? false : 'no DATABASE_URL' }, () => {
     assert.deepEqual((await state(a.cookie)).data.data, { items: ['milk'] });
   });
 
-  test('the view public.users lists the users without secrets, and is read-only', async () => {
-    const a = await signup('view', { fridge: { items: [{ name: 'Milk' }, { name: 'Eggs' }] }, shop: [{ name: 'Rice' }] });
-    const b = await signup('view-odd', { fridge: { items: 'none' } });
-    const { rows } = await db.query('select * from public.users where username = any($1) order by id', [[a.user, b.user]]);
-    assert.deepEqual(Object.keys(rows[0]), ['id', 'username', 'joined', 'last_saved', 'products', 'shopping_items']);
-    assert.deepEqual(rows.map(r => [r.username, r.products, r.shopping_items]), [[a.user, 2, 1], [b.user, 0, 0]]);
-    await assert.rejects(db.query('delete from public.users where username = $1', [a.user]), { code: '55000' });
-    await assert.rejects(db.query("update public.users set username = 'x' where username = $1", [a.user]), { code: '55000' });
-    assert.ok(await row(a.user));
-  });
-
   test('sign-up creates the account, signs in and gives a recovery code', async () => {
     const a = await signup('signup', { items: ['eggs'] });
     assert.equal(a.result.data.user, a.user);

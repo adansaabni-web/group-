@@ -26,20 +26,7 @@ export async function setup() {
     create table if not exists fridgewise_app.sessions (
       token_hash text primary key, user_id bigint not null references fridgewise_app.users(id) on delete cascade, expires_at timestamptz not null);
     create table if not exists fridgewise_app.counters (key text primary key, n int not null, resets_at timestamptz not null);`);
-  // Only for people looking at the database, so a problem here never stops the server.
-  await pool.query(USERS_VIEW).catch(e => console.error('view public.users', e.message));
 }
-
-// The registered users, easy to read in the Neon console: no password hashes and no fridge contents.
-// "offset 0" makes it read-only. Without it, deleting a row in the console would delete the real account.
-const USERS_VIEW = `select pg_advisory_xact_lock(72701);
-  create or replace view public.users as
-  select id, username,
-    (created_at at time zone 'Asia/Jerusalem')::timestamp(0) as joined,
-    (updated_at at time zone 'Asia/Jerusalem')::timestamp(0) as last_saved,
-    case when jsonb_typeof(data->'fridge'->'items') = 'array' then jsonb_array_length(data->'fridge'->'items') else 0 end as products,
-    case when jsonb_typeof(data->'shop') = 'array' then jsonb_array_length(data->'shop') else 0 end as shopping_items
-  from fridgewise_app.users order by created_at desc offset 0`;
 
 export class Fail extends Error { constructor(status, code, wait) { super(code); Object.assign(this, { status, code, wait }); } }
 const sha = s => createHash('sha256').update(s).digest('hex');
