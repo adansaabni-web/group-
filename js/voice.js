@@ -17,6 +17,7 @@ FW.voice = (function () {
   var state = "idle";            // idle | connecting | listening | thinking | speaking | error
   var listeners = [];
   var handledCalls = {};
+  var attempt = 0;               // goes up on every start and stop, so a cancelled connection can tell
   var mode = "realtime";         // realtime | browser
   var rec = null;                // the browser's speech recognition, while it listens
 
@@ -168,19 +169,24 @@ FW.voice = (function () {
 
   function start() {
     if (mode === "browser") { listen(); return Promise.resolve(); }
-    if (pc) return Promise.resolve();
+    if (pc || state === "connecting") return Promise.resolve();
     handledCalls = {};
+    var mine = ++attempt;
+    // Connecting takes a few steps. After stop() (the window was closed) the next step must not run.
+    function still(value) { if (mine !== attempt) throw new Error("cancelled"); return value; }
     setState("connecting", t("voice.connecting"));
 
     return fetch("/token", { method: "POST" })
-      .then(function (res) {
+      .then(still).then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (j) {
           if (!res.ok || !j.value) throw new Error(t([401, 429, 503].indexOf(res.status) !== -1 ? "voice.server" + res.status : "voice.server"));
           return j.value;
         });
       })
-      .then(function (key) {
+      .then(still).then(function (key) {
         return navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+          if (mine !== attempt) stream.getTracks().forEach(function (track) { track.stop(); });   // allowed too late
+          still();
           mic = stream;
           pc = new RTCPeerConnection();
           audioEl = document.createElement("audio");
@@ -196,21 +202,22 @@ FW.voice = (function () {
           dc.onopen = onOpen;
           dc.onmessage = function (m) { try { onEvent(JSON.parse(m.data)); } catch (e) {} };
           return pc.createOffer();
-        }).then(function (offer) {
-          return pc.setLocalDescription(offer).then(function () {
+        }).then(still).then(function (offer) {
+          return pc.setLocalDescription(offer).then(still).then(function () {
             return fetch("https://api.openai.com/v1/realtime/calls", {
               method: "POST", body: offer.sdp,
               headers: { Authorization: "Bearer " + key, "Content-Type": "application/sdp" }
             });
           });
-        }).then(function (res) {
+        }).then(still).then(function (res) {
           if (!res.ok) throw new Error(t("voice.refused", { code: res.status }));
           return res.text();
-        }).then(function (sdp) {
+        }).then(still).then(function (sdp) {
           return pc.setRemoteDescription({ type: "answer", sdp: sdp });
         });
       })
       .catch(function (err) {
+        if (mine !== attempt) return;
         stop();
         setState("error", errorText(err));
       });
@@ -477,6 +484,7 @@ FW.voice = (function () {
   }
 
   function stop() {
+    attempt++;
     if (mode === "browser") { stopListening(); if (state !== "error") setState("idle", t("voice.idle")); return; }
     try { if (dc) dc.close(); } catch (e) {}
     try { if (pc) pc.close(); } catch (e) {}
