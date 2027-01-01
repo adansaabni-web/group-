@@ -8,7 +8,7 @@
   var sortMode = "category";        // "category" | "expiry"
   var MONTHS_SHOWN = 6;
   var monthOffset = 0;              // statistics sheet: 0 = this month, -1 = last month
-  var recipeFilters = {};           // ready / quick / vegetarian
+  var recipeFilters = {};           // favorite / ready / quick / vegetarian
   var editingId = null;
   var expiryTouched = false;
   var formPlace = "fridge";         // storage place chosen in the add / edit form
@@ -27,6 +27,8 @@
     data.cooking = Object.assign({}, ck, { log: Array.isArray(ck.log) ? ck.log : [] });
     // Products that were used or thrown away, for the monthly summary. Older saved data has none.
     if (!Array.isArray(data.removed)) data.removed = [];
+    // Favorite recipes, [{ id: recipe id }]. Older saved data has none.
+    if (!Array.isArray(data.favorites)) data.favorites = [];
     // Diet preferences (ids from FW.DIETS). Older saved data has no "diet" field yet.
     data.diet = (Array.isArray(data.diet) ? data.diet : []).filter(function (id) {
       return FW.DIETS.some(function (d) { return d.id === id; });
@@ -58,7 +60,7 @@
   /* ---------- Keyboard focus ---------- */
   // Lists are rebuilt with innerHTML, which deletes the focused button. Run the rebuild through
   // keepFocus() so focus returns to the same button, or to the nearest product if it's gone.
-  var FOCUS_KEYS = ["edit", "dec", "used", "stat", "cooked", "go", "action"];
+  var FOCUS_KEYS = ["edit", "dec", "used", "stat", "cooked", "fav", "go", "action"];
 
   function focusHeading() { $("#screen-heading").focus(); }
   // A button that was just hidden can stay document.activeElement for a moment, so check it's visible.
@@ -300,6 +302,28 @@
     put("#boost-text", b.text);
   }
 
+  function isFavorite(id) { return state.favorites.some(function (f) { return f.id === id; }); }
+
+  function toggleFavorite(id) {
+    var recipe = FW.RECIPES.filter(function (r) { return r.id === id; })[0];
+    if (!recipe) return;
+    var before = state.favorites, name = I.recipe(recipe).name, on = isFavorite(id);
+    state.favorites = on ? before.filter(function (f) { return f.id !== id; }) : before.concat({ id: id });
+    saveFavorites();
+    if (!on) return toast(t("fav.added", { name: name }));
+    toast(t("fav.removed", { name: name }), t("app.undo"), function () {
+      if (!isFavorite(id)) state.favorites = state.favorites.concat({ id: id });
+      saveFavorites();
+      (byData("fav", id) || $("#screen-heading")).focus();
+    });
+  }
+
+  // Favorites don't change the fridge, so "last updated" stays
+  function saveFavorites() {
+    FW.storage.save(state, true);
+    render();
+  }
+
   function renderRecipes() { keepFocus(buildRecipes); }
 
   function ingredients(names) { return I.commas(names.map(I.ingredient)); }
@@ -328,7 +352,10 @@
     $$("[data-diet]").forEach(function (b) { b.setAttribute("aria-pressed", state.diet.indexOf(b.dataset.diet) !== -1); });
     var hint = state.diet.indexOf("gluten-free") !== -1 ? t("diet.hint") : "";
     if ($("#diet-hint").textContent !== hint) $("#diet-hint").textContent = hint;
-    var results = L.scoreRecipes(state.items, state.diet).filter(function (r) {
+    // Favorites are always shown, also when nothing in the fridge fits them
+    var favorites = !!recipeFilters.favorite;
+    var results = L.scoreRecipes(state.items, state.diet, favorites).filter(function (r) {
+      if (favorites && !isFavorite(r.recipe.id)) return false;
       if (recipeFilters.ready && r.missingRequired > 0) return false;
       if (recipeFilters.quick && r.recipe.minutes > 20) return false;
       if (recipeFilters.vegetarian && r.recipe.tags.indexOf("vegetarian") === -1) return false;
@@ -336,18 +363,27 @@
     });
 
     var el = $("#recipe-list");
-    if (!state.items.length) {
+    if (favorites && !state.favorites.length) {
+      el.innerHTML = '<div class="empty"><div class="empty-art" aria-hidden="true">❤️</div><h2>' + html("fav.empty") + '</h2><p>' + html("fav.emptyText") + '</p></div>';
+      return;
+    }
+    if (!state.items.length && !favorites) {
       el.innerHTML = '<div class="empty"><div class="empty-art" aria-hidden="true">🍳</div><h2>' + html("cook.empty") + '</h2>' +
         '<p>' + html("cook.emptyText") + '</p>' +
         '<div class="empty-actions"><button class="btn primary" type="button" data-action="open-add">' + html("empty.add") + '</button></div></div>';
       return;
     }
+    var hidden = favorites ? state.favorites.filter(function (f) {
+      return FW.RECIPES.some(function (r) { return r.id === f.id && state.diet.some(function (d) { return !L.dietFit(r, d); }); });
+    }).length : 0;
+    var note = hidden ? '<p class="lead">' + html("fav.hidden", { n: hidden }) + '</p>' : "";
     if (!results.length) {
-      el.innerHTML = '<p class="lead" style="text-align:center;padding:24px">' + html("cook.none") + '</p>';
+      el.innerHTML = note || '<p class="lead" style="text-align:center;padding:24px">' + html("cook.none") + '</p>';
       return;
     }
 
-    el.innerHTML = results.map(function (r, i) {
+    el.innerHTML = note + results.map(function (r, i) {
+      var best = i === 0 && !favorites, saved = isFavorite(r.recipe.id);
       var pct = Math.round(r.ratio * 100), text = I.recipe(r.recipe);
       var label = function (ing) { return ing.opt ? t("recipe.optional", { name: I.ingredient(ing.name) }) : I.ingredient(ing.name); };
       var haveChips = r.have.map(function (h) {
@@ -360,11 +396,11 @@
       var ok = r.missingRequired === 0;
       var status = ok ? html("recipe.all") : html("recipe.missing", { n: r.missingRequired });
 
-      return '<article class="recipe' + (i === 0 ? " top" : "") + '">' +
+      return '<article class="recipe' + (best ? " top" : "") + '">' +
         '<div class="recipe-hero">' +
           '<div class="recipe-emoji" aria-hidden="true">' + (FW.RECIPE_EMOJI[r.recipe.id] || "🍽️") + '</div>' +
           '<div class="recipe-title">' +
-            (i === 0 ? '<div class="best">' + html("recipe.best") + '</div>' : '') +
+            (best ? '<div class="best">' + html("recipe.best") + '</div>' : '') +
             '<h2>' + esc(text.name) + '</h2>' +
             '<div class="recipe-meta">⏱ ' + html("recipe.minutes", { n: r.recipe.minutes }) + '</div>' +
           '</div>' +
@@ -374,12 +410,17 @@
           (r.skip.length ? '<div class="urgent"><span aria-hidden="true">🍽️</span><span>' + html("recipe.skip", { items: ingredients(r.skip) }) + '</span></div>' : '') +
           '<div class="status-line ' + (ok ? "ok" : "miss") + '">' + status + '</div>' +
           (r.urgent.length ? '<div class="urgent"><span aria-hidden="true">⏰</span><span>' + html("recipe.urgent", { items: I.commas(r.urgent) }) + '</span></div>' : '') +
-          '<div class="ing-label">' + html("recipe.have") + '</div><ul class="ing-list">' + haveChips + '</ul>' +
+          (haveChips ? '<div class="ing-label">' + html("recipe.have") + '</div><ul class="ing-list">' + haveChips + '</ul>' : '') +
           (missChips ? '<div class="ing-label">' + html("recipe.need") + '</div><ul class="ing-list">' + missChips + '</ul>' : '') +
           (stapleChips ? '<div class="ing-label">' + html("recipe.staples") + '</div><ul class="ing-list">' + stapleChips + '</ul>' : '') +
+          '<div class="recipe-actions">' +
           (L.cookedToday(state.cooking, r.recipe.id)
             ? '<button type="button" class="cooked-btn done" aria-disabled="true" data-cooked="' + esc(r.recipe.id) + '">' + html("recipe.cooked") + '</button>'
             : '<button type="button" class="cooked-btn" data-cooked="' + esc(r.recipe.id) + '">' + html("recipe.cook") + '</button>') +
+          '<button type="button" class="fav-btn' + (saved ? " on" : "") + '" data-fav="' + esc(r.recipe.id) + '" aria-label="' +
+            html(saved ? "fav.savedLabel" : "fav.saveLabel", { name: text.name }) + '"><span aria-hidden="true">' + (saved ? "❤️" : "🤍") + '</span> ' +
+            html(saved ? "fav.saved" : "fav.save") + '</button>' +
+          '</div>' +
         '</div>' +
         '<details><summary>' + html("recipe.how") + '</summary><ol>' +
           text.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") +
@@ -721,6 +762,7 @@
       if (t.dataset.action === "open-add") return openAdd();
       if (t.dataset.action === "boost-next") { boostSkip++; return renderBoost(); }
       if (t.dataset.action === "open-stats") return openStats();
+      if (t.dataset.fav) return toggleFavorite(t.dataset.fav);
       if (t.dataset.cooked) return cookRecipe(t.dataset.cooked);
       if (t.dataset.go) return showScreen(t.dataset.go, { focus: true });
       if (t.dataset.edit) return openEdit(t.dataset.edit);
