@@ -53,6 +53,64 @@ The accounts tests stop with an error before connecting if the address isn't `lo
 
 On every pull request to `dev` or `main`, GitHub runs all the tests with a temporary Postgres (`.github/workflows/test.yml`).
 
+- **Demo data** (`demo/demo.test.mjs`): the safety checks and the data run without a database. The rest needs the same `DATABASE_URL`; it creates its own databases there and drops them.
+
+## Demo data
+
+50 made-up users with products, shopping lists and up to three months of activity, for presentations and manual testing. **Nobody in it is a real person.** It works only with a database on your own computer, never with dev or production.
+
+Needs Node 24 or later. In PowerShell, from `backend`:
+
+1. Install. The second line is only for a computer without Postgres, and doesn't change `package.json`:
+
+   ```powershell
+   npm install
+   npm install --no-save @electric-sql/pglite@0.6.4 @electric-sql/pglite-socket@0.3.5
+   ```
+
+2. Start the small local database and leave it running. With your own Postgres, create an empty database named `fridgewise_demo` instead.
+
+   ```powershell
+   node demo/database.mjs
+   ```
+
+3. In a second terminal, create the users and open the app at http://localhost:5179:
+
+   ```powershell
+   $env:DEMO_DATABASE_URL = "postgres://postgres@127.0.0.1:5433/fridgewise_demo"
+   npm run demo:seed
+   npm run demo:serve
+   ```
+
+4. Sign in, in Chrome, Edge or Firefox. The password of every demo user is `fridgewise-demo`; it isn't a secret, because these accounts exist only on your computer. The demo site has no OpenAI key, so the AI chat is off and voice uses the browser.
+
+| Command | What it does |
+|---|---|
+| `npm run demo:seed` | Creates the users. Run it again to replace them with fresh ones, with dates relative to today. |
+| `npm run demo:seed -- --low-stock` | The same, plus the alert fields `lowOn` and `lowAt` on about 60% of the products |
+| `npm run demo:status` | Counts what is in the database |
+| `npm run demo:clear` | Deletes the demo users only. Accounts you created yourself stay. |
+
+| Users | Pattern |
+|---|---|
+| `demo-01` to `10-balanced` | Regular use. The first two have every state at once: expired, expiring, low amounts, fridge and freezer. |
+| `demo-11` to `18-careful` | Almost nothing is thrown away |
+| `demo-19` to `25-wasteful` | Much of the food is thrown away |
+| `demo-26` to `32-family` | Large amounts, frequent shopping |
+| `demo-33` to `37-freezer` | Keeps meat and bread in the freezer |
+| `demo-38` to `42-vegan`, `demo-43` to `45-gluten-free` | Diet preferences |
+| `demo-46` to `48-lapsed` | Stopped using the app 18 days ago |
+| `demo-49` and `50-new` | Joined this week |
+
+Even numbers have product names in Hebrew, odd numbers in English. Early in a month "this month" is nearly empty, so show the month before.
+
+**What keeps it away from real data** (`demo/guard.mjs`; there is no option to skip it):
+
+- It reads only `DEMO_DATABASE_URL`, never `DATABASE_URL`, and refuses to run on Railway.
+- The address must be this computer, and the database name must contain `demo`.
+- The database must be empty the first time. It is then marked in the schema `fridgewise_demo`, and any other database with tables is refused. This also covers a tunnel to a real database.
+- `fridgewise_demo.users` lists the users the script created, and only they are ever deleted. Each run is one transaction: if it fails, no user is changed.
+
 ## Health check
 
 `GET /health` runs `SELECT 1` on the database and waits up to 3 seconds:

@@ -30,6 +30,7 @@ Guidance for Claude Code when working in this repository.
 | `js/chat.js` | Written AI assistant ("Ask the AI assistant"). Uses `POST /api/chat` when the server has an OpenAI key, otherwise `FW.voice.runText()` |
 | `js/account.js` | Sign-in screen and syncing with `backend/`. Does nothing on `file://` or when `/health` has no `accounts: true` |
 | `backend/` | Node server on Railway (the one part with a dependency, `pg`): `/api` accounts and data, `/health`, `/token` |
+| `backend/demo/` | 50 synthetic users in a **local** database, and a local site to show them (see `backend/README.md`). Every script there must go through `guard.mjs`; never add a way around it. When the saved data gets a new field, add it to `data.mjs` |
 | `js/a11y.js` | Settings sheet: accessibility options (larger text, high contrast, stop animations, underline links), also loaded by `accessibility.html` |
 
 Script load order matters: `data.js` → `lang-en.js` → `lang-he.js` → `i18n.js` → `storage.js` → `logic.js` → `voice-en.js` → `voice-he.js` → `voice.js` → `a11y.js` → `app.js` → `shopping.js` → `chat.js` → `account.js`. Everything hangs off the global `window.FW`.
