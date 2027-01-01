@@ -128,6 +128,7 @@ FW.LANGS.he = {
     "tag.meat": "בשרי",
     "tag.fish": "דגים",
     "filter.label": "מסננים",
+    "filter.favorite": "❤️ מועדפים",
     "filter.ready": "✅ מוכן להכנה",
     "filter.quick": "⏱ עד 20 דקות",
     "filter.vegetarian": "🌱 צמחוני",
@@ -147,6 +148,15 @@ FW.LANGS.he = {
     "recipe.staples": "מצרכי יסוד",
     "recipe.cooked": "✅ בושל היום",
     "recipe.cook": "🍳 בישלתי את זה!",
+    "fav.save": "שמירה",
+    "fav.saved": "נשמר",
+    "fav.saveLabel": "שמירה של {name} במועדפים",
+    "fav.savedLabel": "נשמר. הסרה של {name} מהמועדפים",
+    "fav.added": "❤️ {name}: נשמר במועדפים",
+    "fav.removed": "{name}: הוסר מהמועדפים",
+    "fav.empty": "עדיין אין מועדפים",
+    "fav.emptyText": "לחיצה על 🤍 שמירה במתכון שאוהבים, והוא תמיד יחכה כאן.",
+    "fav.hidden": { one: "מתכון מועדף אחד מוסתר, כי הוא לא מתאים להעדפות התזונה.", other: "{n} מתכונים מועדפים מוסתרים, כי הם לא מתאימים להעדפות התזונה." },
     "recipe.how": "אופן ההכנה",
 
     /* ---------- Daily Boost and cooked dishes ---------- */

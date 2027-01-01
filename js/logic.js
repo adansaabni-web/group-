@@ -115,7 +115,8 @@ FW.logic = (function () {
            + 5 per optional ingredient available
            + urgency bonus for each used item that expires soon (spec §6.5)
      diets: ids from FW.DIETS. Only recipes that fit all of them, without the ingredients to leave out. */
-  function scoreRecipes(items, diets) {
+  // all: also return recipes that use nothing from the fridge (for the favorites)
+  function scoreRecipes(items, diets, all) {
     var idx = usableIndex(items);
     var results = [];
 
@@ -147,7 +148,7 @@ FW.logic = (function () {
         }
       });
 
-      if (have.length === 0) return; // nothing from the fridge is used
+      if (have.length === 0 && !all) return; // nothing from the fridge is used
 
       var ratio = reqTotal ? reqHave / reqTotal : 1;
       var score = Math.round(ratio * 100 + optHave * 5 + bonus);
