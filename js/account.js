@@ -160,6 +160,7 @@
     $("#auth").hidden = false;
   }
   function lock(message) {
+    FW.chat.reset();   // the next person to sign in must not see this conversation
     on = false;
     clearTimeout(timer);
     Array.prototype.forEach.call(document.querySelectorAll("dialog[open]"), function (d) { d.close(); });

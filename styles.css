@@ -463,6 +463,22 @@ dialog.sheet::backdrop { background: rgba(10, 20, 45, .45); }
 .voice-sheet .btn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
 .orb:disabled { cursor: not-allowed; }
 
+/* ---------- Written AI assistant ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.chat-open {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin-bottom: 14px; padding: 10px 16px; text-align: start;
+  background: var(--surface); color: var(--text); border: 1.5px solid var(--brand-text); border-radius: 18px; box-shadow: var(--shadow-sm); font-size: 15px;
+}
+.chat-open > span:first-child { font-size: 22px; }
+.chat-open-sub { display: block; color: var(--muted); font-size: 13px; }
+.chat-open:active { transform: scale(.98); }
+.chat-log { max-height: 46vh; }
+.chat-log .bubble { white-space: pre-line; overflow-wrap: anywhere; }
+.chat-sheet .voice-status { margin: 6px 0 0; }
+.chat-sheet .voice-status:empty { min-height: 0; margin: 0; }
+.chat-note { margin: 12px 0 0; }
+.chat-sheet [aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+
 /* ---------- Daily Boost ---------- */
 .boost-card {
   background: linear-gradient(135deg, var(--brand-soft), var(--surface) 75%); border-radius: var(--radius); padding: 16px;
@@ -667,7 +683,7 @@ html.a11y-contrast .item, html.a11y-contrast .stat, html.a11y-contrast .recipe, 
 html.a11y-contrast .banner, html.a11y-contrast .search, html.a11y-contrast .chip, html.a11y-contrast .btn,
 html.a11y-contrast .icon-btn, html.a11y-contrast .ing, html.a11y-contrast .badge, html.a11y-contrast .tabbar,
 html.a11y-contrast .segmented, html.a11y-contrast .segmented button[aria-pressed="true"], html.a11y-contrast .a11y-opt, html.a11y-contrast .cooked-btn,
-html.a11y-contrast .voice-btn, html.a11y-contrast .auth-card input, html.a11y-contrast .auth-code, html.a11y-contrast .shop-row, html.a11y-contrast .shop-add input,
+html.a11y-contrast .voice-btn, html.a11y-contrast .chat-open, html.a11y-contrast .auth-card input, html.a11y-contrast .auth-code, html.a11y-contrast .shop-row, html.a11y-contrast .shop-add input,
 html.a11y-contrast dialog.sheet, html.a11y-contrast .doc .card { border: 2px solid #000 !important; }
 html.a11y-contrast .hero, html.a11y-contrast .hero.hero--alert { background: #000; color: #fff; }
 html.a11y-contrast .hero::after { display: none; }
