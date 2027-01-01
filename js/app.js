@@ -964,7 +964,8 @@
       }
     });
 
-    $("#voice-btn").addEventListener("click", function () {
+    // A fresh window: used when it opens, and when the language changes while it is open
+    function prepare() {
       log.innerHTML = ""; bubbles = {};
       $("#voice-examples").hidden = false;
       orb.dataset.state = "idle";
@@ -974,13 +975,18 @@
       orb.setAttribute("aria-label", t("voice.start"));
       toggle.classList.add("primary"); toggle.classList.remove("danger");
       status.textContent = t("voice.checking");
-      openSheet(vd);
       FW.voice.checkAvailable().then(function (r) {
         status.textContent = r.text;
         toggle.disabled = orb.disabled = !r.ok;
         if (!r.ok) orb.dataset.state = "error";
         $("#voice-note").hidden = !r.ok || r.mode !== "browser";
       });
+    }
+    $("#voice-btn").addEventListener("click", function () { prepare(); openSheet(vd); });
+    I.onChange(function () {
+      if (!vd.open) return;
+      FW.voice.stop();                          // it was listening in the previous language
+      prepare();
     });
     function talk() { if (FW.voice.isActive()) FW.voice.finish(); else FW.voice.start(); }
     toggle.addEventListener("click", talk);

@@ -143,10 +143,14 @@ FW.i18n = (function () {
   }
 
   /* ---------- Start ---------- */
-  // Every <div data-lang-options> gets a button for each language, named in that language
+  // Every <div data-lang-options> gets a button for each language, named in that language.
+  // data-lang-options="short" shows the short name ("EN"), and screen readers still get the full one.
   Array.prototype.forEach.call(document.querySelectorAll("[data-lang-options]"), function (box) {
+    var short = box.getAttribute("data-lang-options") === "short";
     box.innerHTML = Object.keys(FW.LANGS).map(function (code) {
-      return '<button type="button" data-lang="' + code + '" lang="' + code + '" aria-pressed="false">' + esc(FW.LANGS[code].name) + '</button>';
+      var l = FW.LANGS[code];
+      return '<button type="button" data-lang="' + code + '" lang="' + code + '" aria-pressed="false"' +
+        (short ? ' aria-label="' + esc(l.name) + '"' : '') + '>' + esc((short && l.short) || l.name) + '</button>';
     }).join("");
   });
   document.addEventListener("click", function (e) {

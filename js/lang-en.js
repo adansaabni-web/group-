@@ -7,6 +7,7 @@ FW.LANGS = FW.LANGS || {};
 
 FW.LANGS.en = {
   name: "English",          // in the language itself, for the language buttons
+  short: "EN",              // the same, where there is little room (the voice assistant)
   englishName: "English",   // for the instructions of the voice agent
   dir: "ltr",
   locale: "en-GB",          // dates

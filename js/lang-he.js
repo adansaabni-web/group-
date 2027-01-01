@@ -7,6 +7,7 @@ FW.LANGS = FW.LANGS || {};
 
 FW.LANGS.he = {
   name: "עברית",
+  short: "עב",
   englishName: "Hebrew",
   dir: "rtl",
   locale: "he-IL",

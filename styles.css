@@ -447,6 +447,8 @@ dialog.sheet::backdrop { background: rgba(10, 20, 45, .45); }
 @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 @keyframes talk { from { transform: scale(1); } to { transform: scale(1.1); } }
 @keyframes spin-pulse { 0%,100% { transform: scale(.94); opacity: .7; } 50% { transform: scale(1); opacity: 1; } }
+.voice-wrap .lang-options { align-self: center; }
+.voice-wrap .lang-options button { min-width: 64px; }
 .voice-status { text-align: center; color: var(--muted); font-weight: 700; margin: 4px 0 10px; min-height: 1.4em; }
 .voice-note { text-align: center; color: var(--muted); font-size: 13px; margin: 0 0 10px; }
 .voice-log { display: flex; flex-direction: column; gap: 6px; max-height: 34vh; overflow-y: auto; }
