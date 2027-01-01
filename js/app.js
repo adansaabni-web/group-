@@ -60,7 +60,7 @@
   /* ---------- Keyboard focus ---------- */
   // Lists are rebuilt with innerHTML, which deletes the focused button. Run the rebuild through
   // keepFocus() so focus returns to the same button, or to the nearest product if it's gone.
-  var FOCUS_KEYS = ["edit", "dec", "used", "stat", "cooked", "fav", "go", "action"];
+  var FOCUS_KEYS = ["edit", "dec", "used", "stat", "cooked", "fav", "less", "more", "go", "action"];
 
   function focusHeading() { $("#screen-heading").focus(); }
   // A button that was just hidden can stay document.activeElement for a moment, so check it's visible.
@@ -288,10 +288,6 @@
   }
 
   /* ---------- Cook screen ---------- */
-  function ingChip(cls, label) {
-    return '<li class="ing ' + cls + '">' + esc(label) + '</li>';
-  }
-
   /* ---------- Daily Boost: kind words for the day ---------- */
   function renderBoost() {
     var all = L.boosts(state.items, state.removed), b = all[boostSkip % all.length];
@@ -347,6 +343,40 @@
     render();
   }
 
+  /* ---------- Servings ---------- */
+  // Chosen servings by recipe id, until the page is closed. The recipe and the fridge never change.
+  var servings = {};
+  function servingsOf(recipe) { return servings[recipe.id] || recipe.servings; }
+
+  function servingsRow(recipe, name) {
+    var n = servingsOf(recipe), id = esc(recipe.id);
+    return '<div class="servings" role="group" aria-label="' + html("servings.label", { name: name }) + '">' +
+      '<div class="stepper">' +
+        '<button type="button" data-less="' + id + '" aria-label="' + html("servings.less", { name: name }) + '" aria-disabled="' + (n <= L.MIN_SERVINGS) + '">−</button>' +
+        '<span class="servings-n" role="status">' + html("servings.n", { n: n }) + '</span>' +
+        '<button type="button" data-more="' + id + '" aria-label="' + html("servings.more", { name: name }) + '" aria-disabled="' + (n >= L.MAX_SERVINGS) + '">+</button>' +
+      '</div>' +
+      '<button type="button" class="servings-reset" data-servings-reset="' + id + '"' + (n === recipe.servings ? " hidden" : "") + '>' +
+        html("servings.reset", { n: recipe.servings }) + '</button>' +
+    '</div>';
+  }
+
+  // n: the new number, or null for the original. Updates the card in place, so focus stays and the number is announced.
+  function setServings(button, id, n) {
+    var recipe = FW.RECIPES.filter(function (r) { return r.id === id; })[0], card = button.closest(".recipe");
+    n = n === null ? recipe.servings : L.clampServings(n);
+    servings[id] = n;
+    card.querySelector(".servings-n").textContent = t("servings.n", { n: n });
+    card.querySelector("[data-less]").setAttribute("aria-disabled", n <= L.MIN_SERVINGS);
+    card.querySelector("[data-more]").setAttribute("aria-disabled", n >= L.MAX_SERVINGS);
+    Array.prototype.forEach.call(card.querySelectorAll("[data-amount]"), function (el) {
+      el.textContent = L.amountText(recipe, el.dataset.amount, n);
+    });
+    var reset = card.querySelector(".servings-reset");
+    if (n === recipe.servings && document.activeElement === reset) card.querySelector("[data-more]").focus();
+    reset.hidden = n === recipe.servings;
+  }
+
   function buildRecipes() {
     renderBoost();
     $$("[data-diet]").forEach(function (b) { b.setAttribute("aria-pressed", state.diet.indexOf(b.dataset.diet) !== -1); });
@@ -386,13 +416,17 @@
       var best = i === 0 && !favorites, saved = isFavorite(r.recipe.id);
       var pct = Math.round(r.ratio * 100), text = I.recipe(r.recipe);
       var label = function (ing) { return ing.opt ? t("recipe.optional", { name: I.ingredient(ing.name) }) : I.ingredient(ing.name); };
+      var chip = function (cls, text, name) {
+        return '<li class="ing ' + cls + '">' + esc(text) + ' <span class="ing-qty" data-amount="' + esc(name) + '">' +
+          esc(L.amountText(r.recipe, name, servingsOf(r.recipe))) + '</span></li>';
+      };
       var haveChips = r.have.map(function (h) {
-        return ingChip("have" + (h.opt ? " opt" : ""), "✓ " + label(h));
+        return chip("have" + (h.opt ? " opt" : ""), "✓ " + label(h), h.name);
       }).join("");
       var missChips = r.missing.map(function (m) {
-        return ingChip("miss" + (m.opt ? " opt" : ""), "+ " + label(m));
+        return chip("miss" + (m.opt ? " opt" : ""), "+ " + label(m), m.name);
       }).join("");
-      var stapleChips = r.staples.map(function (s) { return ingChip("staple", I.ingredient(s)); }).join("");
+      var stapleChips = r.staples.map(function (s) { return chip("staple", I.ingredient(s), s); }).join("");
       var ok = r.missingRequired === 0;
       var status = ok ? html("recipe.all") : html("recipe.missing", { n: r.missingRequired });
 
@@ -410,6 +444,7 @@
           (r.skip.length ? '<div class="urgent"><span aria-hidden="true">🍽️</span><span>' + html("recipe.skip", { items: ingredients(r.skip) }) + '</span></div>' : '') +
           '<div class="status-line ' + (ok ? "ok" : "miss") + '">' + status + '</div>' +
           (r.urgent.length ? '<div class="urgent"><span aria-hidden="true">⏰</span><span>' + html("recipe.urgent", { items: I.commas(r.urgent) }) + '</span></div>' : '') +
+          servingsRow(r.recipe, text.name) +
           (haveChips ? '<div class="ing-label">' + html("recipe.have") + '</div><ul class="ing-list">' + haveChips + '</ul>' : '') +
           (missChips ? '<div class="ing-label">' + html("recipe.need") + '</div><ul class="ing-list">' + missChips + '</ul>' : '') +
           (stapleChips ? '<div class="ing-label">' + html("recipe.staples") + '</div><ul class="ing-list">' + stapleChips + '</ul>' : '') +
@@ -791,6 +826,12 @@
         return renderRecipes();
       }
       if (t.dataset.diet) return toggleDiet(t.dataset.diet);
+      var change = t.dataset.more ? 1 : t.dataset.less ? -1 : 0;
+      if (change) {
+        var id = t.dataset.more || t.dataset.less, recipe = FW.RECIPES.filter(function (r) { return r.id === id; })[0];
+        return setServings(t, id, servingsOf(recipe) + change);
+      }
+      if (t.dataset.servingsReset) return setServings(t, t.dataset.servingsReset, null);
       if (t.dataset.pick) {
         $("#f-name").value = t.dataset.pick;
         return applyProductDefaults();

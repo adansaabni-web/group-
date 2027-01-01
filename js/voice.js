@@ -134,7 +134,9 @@ FW.voice = (function () {
         diets[d.id] = !skip ? "no" : skip.length ? "yes, without " + skip.map(I.ingredient).join(", ") : "yes";
       });
       var text = I.recipe(r);
-      return { name: text.name, minutes: r.minutes, diets: diets, user_diet: FW.app.getDiet(),
+      return { name: text.name, minutes: r.minutes, servings: r.servings, diets: diets,
+        amounts: r.ingredients.map(function (i) { return I.ingredient(i.n) + ": " + L.amountText(r, i.n, r.servings); }),
+        user_diet: FW.app.getDiet(),
         have: scored ? scored.have.map(function (h) { return I.ingredient(h.name); }) : [],
         missing: scored ? scored.missing.map(function (m) { return m.opt ? t("say.optional", { name: I.ingredient(m.name) }) : I.ingredient(m.name); })
                         : r.ingredients.map(function (i) { return I.ingredient(i.n); }),

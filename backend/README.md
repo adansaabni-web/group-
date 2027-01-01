@@ -53,6 +53,7 @@ The accounts tests stop with an error before connecting if the address isn't `lo
 
 On every pull request to `dev` or `main`, GitHub runs all the tests with a temporary Postgres (`.github/workflows/test.yml`).
 
+- **Servings** (`servings.test.mjs`): the amounts in the app's recipes (`js/logic.js`, `js/data.js`) for 1–20 people. No database needed.
 - **Demo data** (`demo/demo.test.mjs`): the safety checks and the data run without a database. The rest needs the same `DATABASE_URL`; it creates its own databases there and drops them.
 
 ## Demo data

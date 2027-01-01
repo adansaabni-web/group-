@@ -173,6 +173,38 @@ FW.logic = (function () {
     return results;
   }
 
+  /* Amounts for a number of servings. The recipe itself never changes: the amount is always
+     calculated from the original one, so there are no rounding errors after many changes. */
+  var MIN_SERVINGS = 1, MAX_SERVINGS = 20;
+  var FRACTIONS = [[0, ""], [1 / 8, "⅛"], [1 / 4, "¼"], [1 / 3, "⅓"], [3 / 8, "⅜"], [1 / 2, "½"],
+    [5 / 8, "⅝"], [2 / 3, "⅔"], [3 / 4, "¾"], [7 / 8, "⅞"], [1, ""]];
+
+  function clampServings(n) { return Math.min(MAX_SERVINGS, Math.max(MIN_SERVINGS, Math.round(Number(n)) || MIN_SERVINGS)); }
+  function scaleAmount(q, from, to) { return q * to / from; }
+
+  // 1.5 -> "1½". Never "0".
+  function fractionText(n) {
+    n = Math.max(n, 1 / 8);
+    var whole = Math.floor(n), rest = n - whole;
+    var best = FRACTIONS.reduce(function (a, b) { return Math.abs(b[0] - rest) < Math.abs(a[0] - rest) ? b : a; });
+    if (best[0] === 1) whole++;
+    return (whole || "") + best[1];
+  }
+  // Grams and ml: whole numbers that can be weighed (437.5 -> 440)
+  function roundWeight(n) {
+    var step = n < 20 ? 1 : n < 250 ? 5 : 10;
+    return Math.max(1, Math.round(n / step) * step);
+  }
+
+  // "2 tbsp", or "to taste" for an ingredient without an amount
+  function amountText(recipe, name, servings) {
+    var ing = recipe.ingredients.filter(function (i) { return i.n === name; })[0];
+    if (!ing || !ing.q) return t("amount.taste");
+    var n = scaleAmount(ing.q, recipe.servings, servings);
+    var shown = ing.u === "g" || ing.u === "ml" ? roundWeight(n) : fractionText(n);
+    return t("amount." + ing.u, { n: n < 17 / 16 ? 1 : 3, qty: shown });   // n only chooses "slice" or "slices": "½ slice", "1½ slices"
+  }
+
   // cooking = { log: [{ id, date }] }. Older accounts also have fields of the lucky spin, which are not used any more.
   function cookedToday(cooking, recipeId) {
     var today = todayISO();
@@ -247,7 +279,8 @@ FW.logic = (function () {
   return {
     SOON_DAYS: SOON_DAYS,
     cookedToday: cookedToday,
-    boosts: boosts,
+    boosts: boosts, MIN_SERVINGS: MIN_SERVINGS, MAX_SERVINGS: MAX_SERVINGS,
+    clampServings: clampServings, scaleAmount: scaleAmount, amountText: amountText,
     todayISO: todayISO,
     addDays: addDays,
     daysLeft: daysLeft,

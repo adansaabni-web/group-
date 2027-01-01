@@ -158,6 +158,21 @@ FW.LANGS.en = {
     "fav.emptyText": "Tap 🤍 Save on a recipe you love, and it will always be here.",
     "fav.hidden": { one: "{n} favorite is hidden because it doesn't fit your diet preferences.", other: "{n} favorites are hidden because they don't fit your diet preferences." },
     "recipe.how": "How to make it",
+    "servings.label": "Servings of {name}",
+    "servings.n": { one: "{n} serving", other: "{n} servings" },
+    "servings.less": "Fewer servings of {name}",
+    "servings.more": "More servings of {name}",
+    "servings.reset": "↺ Back to {n}",
+    // Amounts in a recipe. {qty} can hold a fraction: "1½"
+    "amount.taste": "to taste",
+    "amount.units": "{qty}",
+    "amount.g": "{qty} g",
+    "amount.ml": "{qty} ml",
+    "amount.tbsp": "{qty} tbsp",
+    "amount.tsp": "{qty} tsp",
+    "amount.cloves": { one: "{qty} clove", other: "{qty} cloves" },
+    "amount.slices": { one: "{qty} slice", other: "{qty} slices" },
+    "amount.cans": { one: "{qty} can", other: "{qty} cans" },
 
     /* ---------- Daily Boost and cooked dishes ---------- */
     "boost.kicker": "Daily Boost",
