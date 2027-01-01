@@ -295,6 +295,27 @@ FW.LANGS.he = {
     "account.unsaved": "השינויים האחרונים עוד לא נשמרו. כדאי לבדוק את החיבור ולנסות שוב.",
     "account.failed": "היציאה מהחשבון לא הצליחה. כדאי לבדוק את החיבור ולנסות שוב.",
 
+    /* ---------- Written AI assistant ---------- */
+    "chat.open": "שאלה לעוזר ה־AI",
+    "chat.openText": "כותבים מה צריך",
+    "chat.title": "עוזר AI",
+    "chat.log": "השיחה",
+    "chat.try": "לדוגמה",
+    "chat.example1": "מה אפשר לבשל ב־20 דקות?",
+    "chat.example2": "מה עומד לפוג?",
+    "chat.example3": "קניתי חלב ו־6 ביצים",
+    "chat.label": "במה אפשר לעזור?",
+    "chat.send": "שליחה",
+    "chat.you": "ההודעה שנשלחה:",
+    "chat.assistant": "תשובת העוזר:",
+    "chat.thinking": "חושבים…",
+    "chat.noteAI": "AI יכול לטעות. ההודעות ורשימת המקרר נשלחות ל־OpenAI כדי לענות.",
+    "chat.noteBasic": "מצב בסיסי: הכי טוב לכתוב משפטים קצרים על המקרר, המתכונים ורשימת הקניות.",
+    "chat.signIn": "צריך להיכנס שוב לחשבון כדי להשתמש בעוזר.",
+    "chat.limit": "העוזר ענה היום על הרבה שאלות. אפשר לנסות שוב מאוחר יותר.",
+    "chat.failed": "לא הצלחנו לענות כרגע. אפשר לנסות שוב.",
+    "chat.tool.add_to_shopping_list": "רשימת קניות: {name}",
+
     /* ---------- Voice assistant: the sheet ---------- */
     "voice.title": "עוזר קולי",
     "voice.start": "התחלת דיבור",
@@ -367,7 +388,7 @@ FW.LANGS.he = {
     "say.steps": "שלבי ההכנה נמצאים במסך הבישול.",
     "say.have": "יש במקרר: {items}.",
     "say.empty": "המקרר ריק.",
-    "say.unknown": "שמעתי “{text}”, אבל לא הבנתי מה לעשות.",
+    "say.unknown": "לא הבנתי את “{text}”.",
     "say.searching": "מחפשים במקרר “{name}”.",
 
     /* ---------- Accessibility statement (accessibility.html) ---------- */

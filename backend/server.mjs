@@ -4,6 +4,7 @@
 import http from 'node:http';
 import { enabled as accounts, setup, ping, routes, currentUser, Fail } from './accounts.mjs';
 import { createHealth } from './health.mjs';
+import { createChat } from './chat.mjs';
 
 const KEY = (process.env.OPENAI_API_KEY || '').trim();
 const MODEL = process.env.VOICE_MODEL || 'gpt-realtime-2.1', VOICE = process.env.VOICE_NAME || 'marin';
@@ -35,8 +36,9 @@ async function body(req) {
   if (!d || typeof d !== 'object') throw new Fail(400, 'bad_request');
   return d;
 }
+const all = { ...routes, 'POST /api/chat': createChat({ key: KEY, model: process.env.CHAT_MODEL || 'gpt-6-luna', currentUser, base: process.env.OPENAI_BASE_URL || undefined, perDay: +process.env.CHAT_DAILY_LIMIT || undefined }) };
 async function api(req, res, path) {
-  const route = Object.hasOwn(routes, req.method + ' ' + path) && routes[req.method + ' ' + path];
+  const route = Object.hasOwn(all, req.method + ' ' + path) && all[req.method + ' ' + path];
   if (!accounts || !route) return send(res, 404, { error: 'not_found' });
   try {
     const r = await route(req, req.method === 'POST' ? await body(req) : null, visitor(req));
