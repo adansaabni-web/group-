@@ -484,8 +484,15 @@ dialog.sheet::backdrop { background: rgba(10, 20, 45, .45); }
 .boost-next:active { transform: scale(.97); }
 
 /* ---------- "I cooked this!" on a recipe ---------- */
+.recipe-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.fav-btn {
+  flex: 0 1 auto; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 14px;
+  background: var(--surface-2); color: var(--text); font-weight: 800; font-size: 15px;
+}
+.fav-btn.on { background: var(--red-soft); color: var(--red); }
+.fav-btn:active { transform: scale(.97); }
 .cooked-btn {
-  width: 100%; min-height: 44px; margin-top: 14px; border: 1.5px dashed var(--brand); border-radius: 14px;
+  flex: 1 1 auto; min-height: 44px; padding: 8px 12px; border: 1.5px dashed var(--brand); border-radius: 14px;
   background: var(--brand-soft); color: var(--brand-text); font-weight: 800; font-size: 15px;
 }
 .cooked-btn:active { transform: scale(.985); }
@@ -656,7 +663,7 @@ html.a11y-contrast {
   --shadow-sm: none; --shadow: none;
   color-scheme: light;
 }
-html.a11y-contrast .item, html.a11y-contrast .stat, html.a11y-contrast .recipe, html.a11y-contrast .boost-card, html.a11y-contrast .boost-next,
+html.a11y-contrast .item, html.a11y-contrast .stat, html.a11y-contrast .recipe, html.a11y-contrast .boost-card, html.a11y-contrast .boost-next, html.a11y-contrast .fav-btn,
 html.a11y-contrast .banner, html.a11y-contrast .search, html.a11y-contrast .chip, html.a11y-contrast .btn,
 html.a11y-contrast .icon-btn, html.a11y-contrast .ing, html.a11y-contrast .badge, html.a11y-contrast .tabbar,
 html.a11y-contrast .segmented, html.a11y-contrast .segmented button[aria-pressed="true"], html.a11y-contrast .a11y-opt, html.a11y-contrast .cooked-btn,
